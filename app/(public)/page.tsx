@@ -116,7 +116,7 @@ export default async function HomePage() {
       <section className="border-y border-line bg-canvas py-14">
         <div className="container-page">
           <div className="mx-auto max-w-2xl text-center">
-            <h2 className="text-[28px] font-semibold leading-tight text-ink sm:text-[34px]">How Procurify Works For You</h2>
+            <h2 className="text-[28px] font-semibold leading-tight text-ink sm:text-[34px]">How ProcureNow Works For You</h2>
             <p className="mt-2 text-[14px] text-ink-500">Trade simplified - in 3 clicks.</p>
           </div>
           <div className="mt-6 overflow-hidden rounded-2xl shadow-card">
@@ -183,7 +183,7 @@ export default async function HomePage() {
       <section className="border-y border-line bg-canvas py-14">
         <div className="container-page grid gap-8 lg:grid-cols-2">
           <div>
-            <h2 className="text-[28px] font-semibold leading-tight text-ink sm:text-[34px]">Why Choose Procurify?</h2>
+            <h2 className="text-[28px] font-semibold leading-tight text-ink sm:text-[34px]">Why Choose ProcureNow?</h2>
             <p className="mt-4 text-[14px] leading-relaxed text-ink-500">
               Pay and ship in one app. Start today. Discover verified procurement opportunities worldwide, understand
               the bid requirements, and access practical support.
