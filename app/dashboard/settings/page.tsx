@@ -2,6 +2,7 @@ import { Callout, Card, PageHeader } from '@/components/ui'
 import { load } from '@/lib/data/store'
 import { saveSearchAction } from '../actions'
 import { getSession } from '@/lib/auth/session'
+import { brevoEmailConfigured, brevoSmsConfigured, brevoWhatsAppConfigured } from '@/lib/messaging/brevo'
 
 export const dynamic = 'force-dynamic'
 export const metadata = { title: 'Settings' }
@@ -36,9 +37,9 @@ export default async function SettingsPage() {
           <h2 className="text-[15px] font-semibold">Notification channels</h2>
           <ul className="mt-2 space-y-2 text-[13px] text-ink-500">
             <li>In-app: on</li>
-            <li>Email: needs Brevo configured</li>
-            <li>SMS: needs a Brevo sender name approved</li>
-            <li>WhatsApp: needs approved Brevo templates</li>
+            <li>Email: {brevoEmailConfigured() ? 'configured' : 'not configured'}</li>
+            <li>SMS: {brevoSmsConfigured() ? 'configured (sender approval required by Brevo)' : 'not configured'}</li>
+            <li>WhatsApp: {brevoWhatsAppConfigured() ? 'configured (approved templates required)' : 'not configured'}</li>
           </ul>
           <p className="mt-2 text-[12px] text-ink-400">
             A channel is never shown as on when its provider is missing. Opt-in is recorded per channel when the provider

@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import Image from 'next/image'
 import { redirect } from 'next/navigation'
 import { Badge, Callout } from '@/components/ui'
 import { canReview, getSession, isStaff } from '@/lib/auth/session'
@@ -23,9 +24,8 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       <header className="border-b border-line bg-white">
         <div className="container-page flex h-14 items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <Link href="/" className="flex items-center gap-2">
-              <span className="flex h-7 w-7 items-center justify-center rounded-md bg-ink text-[12px] font-bold text-white">PN</span>
-              <span className="text-[14px] font-semibold">ProcureNow</span>
+            <Link href="/" className="flex items-center">
+              <Image src="/procurenow-logo.png" alt="ProcureNow" width={2158} height={436} className="h-7 w-auto" />
             </Link>
             <Badge tone="info">Admin</Badge>
             {session.preview && <Badge tone="warn">Preview staff view</Badge>}

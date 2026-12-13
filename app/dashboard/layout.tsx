@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import Image from 'next/image'
 import { redirect } from 'next/navigation'
 import { Bell, BookmarkCheck, Briefcase, CreditCard, FolderOpen, LifeBuoy, LayoutDashboard, Settings, UserRound } from 'lucide-react'
 import { Badge } from '@/components/ui'
@@ -28,9 +29,8 @@ export default async function DashboardLayout({ children }: { children: React.Re
       <header className="sticky top-0 z-40 border-b border-line bg-white">
         <div className="container-page flex h-14 items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <Link href="/" className="flex items-center gap-2">
-              <span className="flex h-7 w-7 items-center justify-center rounded-md bg-ink text-[12px] font-bold text-white">PN</span>
-              <span className="text-[14px] font-semibold">ProcureNow</span>
+            <Link href="/" className="flex items-center">
+              <Image src="/procurenow-logo.png" alt="ProcureNow" width={2158} height={436} className="h-7 w-auto" />
             </Link>
             {session.preview ? <Badge tone="warn">Preview session</Badge> : <Badge tone="ok">Signed in</Badge>}
             {session.role !== 'supplier_owner' && <Badge tone="info">{session.role.replace(/_/g, ' ')}</Badge>}

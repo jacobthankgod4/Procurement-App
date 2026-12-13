@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation'
 import { z } from 'zod'
 import { getSession } from '@/lib/auth/session'
 import { addSearch, addSupportRequest, markNotificationsRead, toggleRequirement, toggleSaved, updateOrganisation } from '@/lib/data/store'
+import { sendEmail } from '@/lib/messaging/brevo'
 
 export async function toggleSaveAction(formData: FormData) {
   const session = await getSession()
@@ -97,12 +98,24 @@ export async function saveSearchAction(formData: FormData) {
 export async function supportRequestAction(formData: FormData) {
   const session = await getSession()
   if (!session) redirect('/login')
-  addSupportRequest({
-    organisation: session.organisationId,
-    plan: String(formData.get('plan') ?? 'not chosen'),
-    opportunity: String(formData.get('opportunity') ?? 'not named'),
-    scope: String(formData.get('scope') ?? ''),
-  })
+  const plan = String(formData.get('plan') ?? 'not chosen')
+  const opportunity = String(formData.get('opportunity') ?? 'not named')
+  const scope = String(formData.get('scope') ?? '')
+  addSupportRequest({ organisation: session.organisationId, plan, opportunity, scope })
+  // Send a confirmation email when Brevo is configured. Failure is recorded but
+  // does not block the request: the request is already saved in-app.
+  if (session.email && !session.email.endsWith('.test')) {
+    await sendEmail({
+      to: session.email,
+      subject: 'We received your bid support request',
+      text:
+        'Your bid support request has been recorded.\n\n' +
+        'Package: ' + plan + '\n' +
+        'Opportunity: ' + opportunity + '\n\n' +
+        'A specialist will reply with a quotation before any payment.\n\n' +
+        'ProcureNow',
+    }).catch(() => undefined)
+  }
   revalidatePath('/dashboard/support')
   redirect('/dashboard/support?sent=1')
 }

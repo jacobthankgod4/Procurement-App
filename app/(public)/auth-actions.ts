@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation'
 import { z } from 'zod'
 import { SESSION_COOKIE, encodeSession, previewSession, type Session } from '@/lib/auth/session'
 import { signIn, signUp, supabaseConfigured } from '@/lib/auth/supabase-server'
+import { sendEmail } from '@/lib/messaging/brevo'
 
 const credentials = z.object({
   email: z.string().email('Enter a valid email address.'),
@@ -86,6 +87,17 @@ export async function signUpAction(formData: FormData) {
   } else {
     await writeSession({ ...previewSession(parsed.data.email), name: parsed.data.name })
   }
+  // Send a welcome email when Brevo is configured. Failure does not block sign-up.
+  await sendEmail({
+    to: parsed.data.email,
+    subject: 'Welcome to ProcureNow',
+    text:
+      'Hello ' + parsed.data.name + ',\n\n' +
+      'Your ProcureNow account is ready. You can now search published procurement opportunities, ' +
+      'save a shortlist and build a bid workspace.\n\n' +
+      'The original public notice is always one click away from every record.\n\n' +
+      'ProcureNow',
+  }).catch(() => undefined)
   redirect('/dashboard')
 }
 

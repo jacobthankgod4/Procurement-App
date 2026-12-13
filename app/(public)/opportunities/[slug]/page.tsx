@@ -3,10 +3,10 @@ import { notFound } from 'next/navigation'
 import { AlertTriangle, CalendarClock, ExternalLink, MapPin } from 'lucide-react'
 import { Badge, Callout, Card, DemoNotice, KeyValue, LinkButton, PageHeader } from '@/components/ui'
 import { DeadlineCell, StatusBadge, VerificationBadge } from '@/components/opportunity-bits'
-import { getOpportunity, listOpportunities } from '@/lib/data/store'
+import { getOpportunity, listOpportunities, load } from '@/lib/data/store'
 import { formatDeadline, formatLocal, resolveDeadline } from '@/lib/domain/deadline'
 import { scoreMatch, CLASSIFICATION_LABEL } from '@/lib/domain/matching'
-import { DEMO_ORGANISATION } from '@/lib/data/demo'
+import { toggleSaveAction } from '@/app/dashboard/actions'
 import { money, titleCase } from '@/lib/utils'
 
 export const dynamic = 'force-dynamic'
@@ -27,7 +27,7 @@ export default async function OpportunityPage({ params }: { params: Promise<{ sl
   if (!opportunity) notFound()
 
   const resolved = resolveDeadline(opportunity.deadline)
-  const match = scoreMatch(DEMO_ORGANISATION, opportunity)
+  const match = scoreMatch(load().organisation, opportunity)
   const related = (await listOpportunities())
     .filter((o) => o.id !== opportunity.id && (o.category === opportunity.category || o.country === opportunity.country))
     .slice(0, 3)
@@ -48,9 +48,12 @@ export default async function OpportunityPage({ params }: { params: Promise<{ sl
         description={`${opportunity.buyer} · ${opportunity.countryName}${opportunity.state ? ', ' + opportunity.state : ''}`}
         actions={
           <>
-            <LinkButton href={`/dashboard/watchlist`} variant="secondary">
-              Save opportunity
-            </LinkButton>
+            <form action={toggleSaveAction}>
+              <input type="hidden" name="opportunityId" value={opportunity.id} />
+              <button type="submit" className="btn-secondary btn-sm">
+                Save opportunity
+              </button>
+            </form>
             <LinkButton href="/bid-support" variant="primary">
               Request bid support
             </LinkButton>

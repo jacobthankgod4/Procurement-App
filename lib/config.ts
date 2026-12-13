@@ -31,11 +31,17 @@ export function integrations(): Integration[] {
       id: 'supabase',
       name: 'Supabase',
       purpose: 'Accounts, database and private document storage',
-      state: has('NEXT_PUBLIC_SUPABASE_URL', 'NEXT_PUBLIC_SUPABASE_ANON_KEY') ? 'configured' : 'not_configured',
+      state: has('NEXT_PUBLIC_SUPABASE_URL', 'NEXT_PUBLIC_SUPABASE_ANON_KEY', 'SUPABASE_SERVICE_ROLE_KEY')
+        ? 'configured'
+        : has('NEXT_PUBLIC_SUPABASE_URL', 'NEXT_PUBLIC_SUPABASE_ANON_KEY')
+          ? 'test_mode'
+          : 'not_configured',
       requires: ['NEXT_PUBLIC_SUPABASE_URL', 'NEXT_PUBLIC_SUPABASE_ANON_KEY', 'SUPABASE_SERVICE_ROLE_KEY'],
-      note: has('NEXT_PUBLIC_SUPABASE_URL', 'NEXT_PUBLIC_SUPABASE_ANON_KEY')
-        ? 'Auth and storage calls will use this project.'
-        : 'Without this, the app runs on the local preview store and sign-in is a labelled preview session.',
+      note: has('NEXT_PUBLIC_SUPABASE_URL', 'NEXT_PUBLIC_SUPABASE_ANON_KEY', 'SUPABASE_SERVICE_ROLE_KEY')
+        ? 'Auth, database and storage calls will use this project.'
+        : has('NEXT_PUBLIC_SUPABASE_URL', 'NEXT_PUBLIC_SUPABASE_ANON_KEY')
+          ? 'Anon keys only: sign-in works, but sync and server-side storage need the service role key.'
+          : 'Without this, the app runs on the local preview store and sign-in is a labelled preview session.',
     },
     {
       id: 'paystack',
@@ -58,30 +64,54 @@ export function integrations(): Integration[] {
       note: 'Adapter is written and refuses without keys.',
     },
     {
-      id: 'brevo',
-      name: 'Brevo',
-      purpose: 'Email, SMS and WhatsApp messages',
-      state: has('BREVO_API_KEY') || has('BREVO_SMTP_LOGIN', 'BREVO_SMTP_KEY') ? 'configured' : 'not_configured',
+      id: 'brevo_email',
+      name: 'Brevo email',
+      purpose: 'Transactional email',
+      state: has('BREVO_SENDER_EMAIL') && (has('BREVO_API_KEY') || has('BREVO_SMTP_LOGIN', 'BREVO_SMTP_KEY')) ? 'configured' : 'not_configured',
       requires: ['BREVO_API_KEY or BREVO_SMTP_LOGIN+BREVO_SMTP_KEY', 'BREVO_SENDER_EMAIL'],
-      note: has('BREVO_API_KEY') || has('BREVO_SMTP_LOGIN', 'BREVO_SMTP_KEY')
-        ? 'Transactional email can be sent through Brevo. SMS and WhatsApp need their own sender approval and templates.'
-        : 'Messages stay in-app until Brevo credentials are set.',
+      note: has('BREVO_SENDER_EMAIL') && (has('BREVO_API_KEY') || has('BREVO_SMTP_LOGIN', 'BREVO_SMTP_KEY'))
+        ? 'Transactional email can be sent through Brevo.'
+        : 'Email stays in-app until Brevo email credentials are set.',
+    },
+    {
+      id: 'brevo_sms',
+      name: 'Brevo SMS',
+      purpose: 'SMS messages',
+      state: has('BREVO_API_KEY', 'BREVO_SMS_SENDER') ? 'configured' : 'not_configured',
+      requires: ['BREVO_API_KEY', 'BREVO_SMS_SENDER'],
+      note: has('BREVO_API_KEY', 'BREVO_SMS_SENDER')
+        ? 'SMS can be sent. The sender name must still be approved by Brevo before delivery succeeds.'
+        : 'SMS stays off until a Brevo SMS sender name is set and approved.',
+    },
+    {
+      id: 'brevo_whatsapp',
+      name: 'Brevo WhatsApp',
+      purpose: 'WhatsApp messages',
+      state: has('BREVO_API_KEY', 'BREVO_WHATSAPP_SENDER') ? 'configured' : 'not_configured',
+      requires: ['BREVO_API_KEY', 'BREVO_WHATSAPP_SENDER'],
+      note: has('BREVO_API_KEY', 'BREVO_WHATSAPP_SENDER')
+        ? 'WhatsApp can be sent. Approved templates are needed for messages outside a 24-hour session.'
+        : 'WhatsApp stays off until a Brevo WhatsApp sender is set and templates are approved.',
     },
     {
       id: 'openai',
       name: 'OpenAI',
       purpose: 'Document extraction and summaries',
-      state: 'not_configured',
+      state: has('OPENAI_API_KEY') ? 'configured' : 'not_configured',
       requires: ['OPENAI_API_KEY'],
-      note: 'No model key is present. Extraction stays manual and schema-validated.',
+      note: has('OPENAI_API_KEY')
+        ? 'Extraction can use the configured model. Results still need human review.'
+        : 'No model key is present. Extraction stays manual and schema-validated.',
     },
     {
       id: 'jobs',
       name: 'Background jobs',
       purpose: 'Source checks, deadline reminders, digests',
-      state: hasAny('JOB_SECRET') ? 'configured' : 'not_configured',
-      requires: ['JOB_SECRET'],
-      note: 'Scheduled routes reject every call until JOB_SECRET is set.',
+      state: has('JOB_SECRET') || has('CRON_SECRET') ? 'configured' : 'not_configured',
+      requires: ['JOB_SECRET or CRON_SECRET'],
+      note: has('JOB_SECRET') || has('CRON_SECRET')
+        ? 'Scheduled routes accept the configured secret.'
+        : 'Scheduled routes reject every call until JOB_SECRET or CRON_SECRET is set.',
     },
   ]
 }
