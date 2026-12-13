@@ -1,3 +1,4 @@
+import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowRight, CheckCircle2, FileSearch, Search, ShieldCheck, Sparkles, Users } from 'lucide-react'
 import { Badge, Card, LinkButton, SectionHeading } from '@/components/ui'
@@ -47,54 +48,68 @@ export default async function HomePage() {
     <>
       <section className="bg-white">
         <div className="container-page py-14 sm:py-20">
-          <div className="mx-auto max-w-3xl text-center">
-            <Badge tone="brand" className="mx-auto">
-              <Sparkles className="h-3 w-3" aria-hidden /> Discover. Qualify. Bid.
-            </Badge>
-            <h1 className="mt-4 text-[34px] font-semibold leading-[1.1] tracking-[-0.02em] text-ink sm:text-[52px]">
-              The Trusted Bridge for Procurement
-            </h1>
-            <p className="mx-auto mt-4 max-w-2xl text-[16px] leading-relaxed text-ink-500">
-              Discover verified procurement opportunities worldwide, understand the bid requirements, and access
-              practical support to help your business compete for contracts.
-            </p>
-            <div className="mt-8 flex flex-wrap justify-center gap-3">
-              <LinkButton href="/register" variant="primary">
-                Get Started Now
-              </LinkButton>
-              <LinkButton href="/opportunities">Explore Features</LinkButton>
-            </div>
-          </div>
+          <div className="grid items-center gap-10 lg:grid-cols-2">
+            <div>
+              <Badge tone="brand">
+                <Sparkles className="h-3 w-3" aria-hidden /> Discover. Qualify. Bid.
+              </Badge>
+              <h1 className="mt-4 text-[34px] font-semibold leading-[1.1] tracking-[-0.02em] text-ink sm:text-[52px]">
+                The Trusted Bridge for Procurement
+              </h1>
+              <p className="mt-4 max-w-xl text-[16px] leading-relaxed text-ink-500">
+                Discover verified procurement opportunities worldwide, understand the bid requirements, and access
+                practical support to help your business compete for contracts.
+              </p>
+              <div className="mt-8 flex flex-wrap gap-3">
+                <LinkButton href="/register" variant="primary">
+                  Get Started Now
+                </LinkButton>
+                <LinkButton href="/opportunities">Explore Features</LinkButton>
+              </div>
 
-          <form action="/opportunities" className="mx-auto mt-10 max-w-3xl">
-            <div className="card flex flex-col gap-2 p-2 sm:flex-row">
-              <label htmlFor="q" className="sr-only">
-                Search opportunities
-              </label>
-              <div className="flex flex-1 items-center gap-2 px-2">
-                <Search className="h-4 w-4 shrink-0 text-ink-400" aria-hidden />
-                <input
-                  id="q"
-                  name="q"
-                  placeholder="Wheelchairs, solar installation, cleaning, ICT supply…"
-                  className="w-full border-0 bg-transparent py-2.5 text-[14px] placeholder:text-ink-300 focus:outline-none"
+              <form action="/opportunities" className="mt-10 max-w-xl">
+                <div className="card flex flex-col gap-2 p-2 sm:flex-row">
+                  <label htmlFor="q" className="sr-only">
+                    Search opportunities
+                  </label>
+                  <div className="flex flex-1 items-center gap-2 px-2">
+                    <Search className="h-4 w-4 shrink-0 text-ink-400" aria-hidden />
+                    <input
+                      id="q"
+                      name="q"
+                      placeholder="Wheelchairs, solar installation, cleaning, ICT supply…"
+                      className="w-full border-0 bg-transparent py-2.5 text-[14px] placeholder:text-ink-300 focus:outline-none"
+                    />
+                  </div>
+                  <div className="flex gap-2">
+                    <select name="category" aria-label="Category" className="input h-10 w-full sm:w-[170px]">
+                      <option value="">All categories</option>
+                      {categories.map((c) => (
+                        <option key={c} value={c}>
+                          {c.replace(/_/g, ' ')}
+                        </option>
+                      ))}
+                    </select>
+                    <button type="submit" className="btn-primary h-10 shrink-0">
+                      Search
+                    </button>
+                  </div>
+                </div>
+              </form>
+            </div>
+            <div className="relative mx-auto w-full max-w-md">
+              <div className="overflow-hidden rounded-2xl shadow-card">
+                <Image
+                  src="/images/hero.jpg"
+                  alt="A professional woman smiling in an office"
+                  width={1200}
+                  height={675}
+                  className="h-auto w-full object-cover"
+                  priority
                 />
               </div>
-              <div className="flex gap-2">
-                <select name="category" aria-label="Category" className="input h-10 w-full sm:w-[170px]">
-                  <option value="">All categories</option>
-                  {categories.map((c) => (
-                    <option key={c} value={c}>
-                      {c.replace(/_/g, ' ')}
-                    </option>
-                  ))}
-                </select>
-                <button type="submit" className="btn-primary h-10 shrink-0">
-                  Search
-                </button>
-              </div>
             </div>
-          </form>
+          </div>
         </div>
       </section>
 
@@ -103,6 +118,15 @@ export default async function HomePage() {
           <div className="mx-auto max-w-2xl text-center">
             <h2 className="text-[28px] font-semibold leading-tight text-ink sm:text-[34px]">How Procurify Works For You</h2>
             <p className="mt-2 text-[14px] text-ink-500">Trade simplified - in 3 clicks.</p>
+          </div>
+          <div className="mt-6 overflow-hidden rounded-2xl shadow-card">
+            <Image
+              src="/images/logistics.jpg"
+              alt="Shipping containers at a port"
+              width={1200}
+              height={675}
+              className="h-auto w-full object-cover"
+            />
           </div>
           <div className="mt-8 grid gap-4 md:grid-cols-3">
             {STEPS.map((step, index) => (
@@ -128,8 +152,22 @@ export default async function HomePage() {
 
       <section className="bg-white py-14">
         <div className="container-page">
-          <div className="mx-auto max-w-2xl text-center">
-            <h2 className="text-[28px] font-semibold leading-tight text-ink sm:text-[34px]">Who We Serve</h2>
+          <div className="grid items-center gap-8 lg:grid-cols-2">
+            <div className="overflow-hidden rounded-2xl shadow-card">
+              <Image
+                src="/images/sme.jpg"
+                alt="A small business owner at a market stall"
+                width={1200}
+                height={675}
+                className="h-auto w-full object-cover"
+              />
+            </div>
+            <div>
+              <h2 className="text-[28px] font-semibold leading-tight text-ink sm:text-[34px]">Who We Serve</h2>
+              <p className="mt-2 text-[14px] leading-relaxed text-ink-500">
+                Suppliers, contractors and consultants who want a clear path from notice to bid.
+              </p>
+            </div>
           </div>
           <div className="mt-8 grid gap-4 md:grid-cols-3">
             {SERVE.map((s) => (
@@ -157,14 +195,25 @@ export default async function HomePage() {
               <LinkButton href="/opportunities">Explore Features</LinkButton>
             </div>
           </div>
-          <div className="grid gap-4 sm:grid-cols-2">
-            {TRUST.map((t) => (
-              <Card key={t.title} className="p-4">
-                <CheckCircle2 className="h-4 w-4 text-ok" aria-hidden />
-                <p className="mt-2 text-[14px] font-semibold text-ink">{t.title}</p>
-                <p className="mt-1 text-[13px] leading-relaxed text-ink-500">{t.body}</p>
-              </Card>
-            ))}
+          <div className="space-y-4">
+            <div className="overflow-hidden rounded-2xl shadow-card">
+              <Image
+                src="/images/payments.jpg"
+                alt="A payment terminal with a receipt"
+                width={1200}
+                height={675}
+                className="h-auto w-full object-cover"
+              />
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              {TRUST.map((t) => (
+                <Card key={t.title} className="p-4">
+                  <CheckCircle2 className="h-4 w-4 text-ok" aria-hidden />
+                  <p className="mt-2 text-[14px] font-semibold text-ink">{t.title}</p>
+                  <p className="mt-1 text-[13px] leading-relaxed text-ink-500">{t.body}</p>
+                </Card>
+              ))}
+            </div>
           </div>
         </div>
       </section>
