@@ -188,7 +188,8 @@ export async function updateOrganisation(patch: Partial<Organisation>, orgId?: s
     }
   }
   const store = loadFile()
-  store.organisation = { ...store.organisation, ...patch, profileSavedAt: new Date().toISOString() }
+  const countryName = patch.country ? (new Intl.DisplayNames(['en'], { type: 'region' }).of(patch.country) ?? patch.country) : store.organisation.countryName
+  store.organisation = { ...store.organisation, ...patch, countryName, profileSavedAt: new Date().toISOString() }
   store.activity.unshift({ id: crypto.randomUUID(), at: new Date().toISOString(), what: 'Business profile updated.' })
   writeFile(store)
   return store.organisation

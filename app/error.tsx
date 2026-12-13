@@ -2,7 +2,6 @@
 
 import { useEffect } from 'react'
 import Link from 'next/link'
-import { SiteHeader } from '@/components/site-header'
 
 export default function ErrorPage({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   useEffect(() => {
@@ -11,7 +10,11 @@ export default function ErrorPage({ error, reset }: { error: Error & { digest?: 
 
   return (
     <div className="min-h-screen">
-      <SiteHeader />
+      <header className="border-b border-line bg-white">
+        <div className="container-page flex h-16 items-center">
+          <Link href="/" className="text-[16px] font-semibold text-ink">ProcureNow</Link>
+        </div>
+      </header>
       <div className="container-page max-w-2xl py-12">
         <h1 className="text-[24px] font-semibold text-ink">Something went wrong</h1>
         <p className="mt-2 text-[13.5px] leading-relaxed text-ink-500">

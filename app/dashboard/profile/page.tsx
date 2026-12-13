@@ -1,6 +1,7 @@
 import { Callout, Card, PageHeader, Stat } from '@/components/ui'
 import { getSession } from '@/lib/auth/session'
 import { loadForOrg } from '@/lib/data/store'
+import { listDocumentsRemote } from '@/lib/data/supabase-userdata'
 import { updateProfileAction, uploadDocumentAction } from '../actions'
 import { COUNTRY_ZONES } from '@/lib/domain/deadline'
 
@@ -16,6 +17,9 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
   const session = await getSession()
   const store = await loadForOrg(session?.organisationId ?? 'org-demo')
   const organisation = store.organisation
+  const documentCount = session?.organisationId && session.organisationId !== 'org-demo'
+    ? (await listDocumentsRemote(session.organisationId)).length
+    : 0
 
   return (
     <>
@@ -30,7 +34,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
       <div className="mb-4 grid gap-3 sm:grid-cols-3">
         <Stat label="Profile complete" value={`${organisation.profileComplete}%`} tone="brand" />
         <Stat label="Categories" value={organisation.categories.length} />
-        <Stat label="Documents" value={0} hint="Private upload needs Supabase storage" tone="warn" />
+        <Stat label="Documents" value={documentCount} hint="Private uploads stay private" tone="warn" />
       </div>
 
       <Card className="p-5">

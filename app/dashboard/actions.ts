@@ -50,10 +50,9 @@ export async function updateProfileAction(formData: FormData) {
     data.coverage ? 'y' : '',
     data.certifications ? 'y' : '',
   ].filter(Boolean).length
-  updateOrganisation({
+  await updateOrganisation({
     name: data.name,
     country: data.country,
-    countryName: data.country,
     categories,
     products: split(data.products),
     services: split(data.services),
@@ -87,7 +86,7 @@ export async function saveSearchAction(formData: FormData) {
   const name = String(formData.get('name') ?? '').trim()
   const query = String(formData.get('query') ?? '').trim()
   if (!name) redirect('/dashboard/settings?error=' + encodeURIComponent('Give the search a name.'))
-  addSearch({
+  await addSearch({
     name,
     query,
     category: (String(formData.get('category') ?? '') || null) as string | null,
