@@ -2,8 +2,10 @@ import Link from 'next/link'
 import { SlidersHorizontal } from 'lucide-react'
 import { OpportunityCard } from '@/components/opportunity-card'
 import { Badge, Card, Empty, SectionHeading } from '@/components/ui'
-import { listOpportunities } from '@/lib/data/store'
+import { listOpportunities, loadForOrg } from '@/lib/data/store'
 import { filterOpportunities, type Filters } from '@/lib/domain/search'
+import { getSession } from '@/lib/auth/session'
+import { scoreMatch } from '@/lib/domain/matching'
 import { titleCase } from '@/lib/utils'
 
 export const dynamic = 'force-dynamic'
@@ -28,8 +30,12 @@ export default async function OpportunitiesPage({ searchParams }: { searchParams
     sort: (pick('sort') as Filters['sort']) || 'relevance',
   }
 
+  const session = await getSession()
   const all = await listOpportunities()
   const results = filterOpportunities(all, filters)
+  const org = session ? (await loadForOrg(session.organisationId)).organisation : null
+  const profileIsReal = Boolean(org?.profileSavedAt)
+  const matchFor = (o: (typeof all)[number]) => (profileIsReal ? scoreMatch(org, o).score : null)
   const categories = [...new Set(all.map((o) => o.category))].sort()
   /* Dedupe by code: a new tuple per record defeats Set, which duplicated options. */
   const countries = [...new Map(all.map((o) => [o.country, o.countryName] as const)).entries()].sort((a, b) => a[1].localeCompare(b[1]))
@@ -42,6 +48,13 @@ export default async function OpportunitiesPage({ searchParams }: { searchParams
         title="Published procurement opportunities"
         description="Search by keyword, category, buyer, place, type or closing date. Every record shows its source and its verification state."
       />
+      {!session && (
+        <div className="mb-6 rounded-xl border border-secondary-100 bg-secondary-50 px-4 py-3 text-[13px] text-secondary-700">
+          <strong>Tip:</strong> Create a free profile to see a fit score on every opportunity and get recommendations ranked for your business.
+          {' '}
+          <Link href="/register" className="font-semibold underline">Get started</Link>
+        </div>
+      )}
       <div className="grid gap-6 lg:grid-cols-[260px_1fr]">
         <Card as="section" className="h-fit p-4">
           <form className="space-y-4">
@@ -145,6 +158,7 @@ export default async function OpportunitiesPage({ searchParams }: { searchParams
                   for <span className="font-medium text-ink">“{filters.q}”</span>
                 </>
               ) : null}
+              {profileIsReal && ' · fit badge shown where your profile matches'}
             </p>
             <div className="flex items-center gap-2">
               <Badge tone="neutral">
@@ -156,7 +170,7 @@ export default async function OpportunitiesPage({ searchParams }: { searchParams
           {results.length ? (
             <div className="space-y-3">
               {results.map((o) => (
-                <OpportunityCard key={o.id} opportunity={o} />
+                <OpportunityCard key={o.id} opportunity={o} matchScore={matchFor(o)} />
               ))}
             </div>
           ) : (
@@ -164,11 +178,11 @@ export default async function OpportunitiesPage({ searchParams }: { searchParams
               title="No opportunity matches these filters"
               action={
                 <Link href="/opportunities" className="btn-secondary">
-                  Clear filters
+                  Clear all filters
                 </Link>
               }
             >
-                            Try a broader keyword or remove the closing-date limit.
+              Try a broader keyword, remove the closing-date limit, or change the category. Search looks in title, summary, buyer, reference, category and tags.
             </Empty>
           )}
         </div>

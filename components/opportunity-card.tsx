@@ -4,7 +4,14 @@ import { DeadlineCell, StatusBadge, VerificationBadge } from '@/components/oppor
 import type { Opportunity } from '@/lib/domain/types'
 import { titleCase } from '@/lib/utils'
 
-export function OpportunityCard({ opportunity }: { opportunity: Opportunity }) {
+export function OpportunityCard({
+  opportunity,
+  matchScore,
+}: {
+  opportunity: Opportunity
+  matchScore?: number | null
+}) {
+  const showMatch = typeof matchScore === 'number'
   return (
     <article className="card p-4 transition-shadow hover:shadow-pop">
       <div className="flex flex-wrap items-start justify-between gap-2">
@@ -13,6 +20,11 @@ export function OpportunityCard({ opportunity }: { opportunity: Opportunity }) {
             <StatusBadge status={opportunity.status} />
             {opportunity.verification !== 'unreviewed' && <VerificationBadge status={opportunity.verification} />}
             {opportunity.isDemo && <Badge tone="warn">Demo</Badge>}
+            {showMatch && (
+              <Badge tone={matchScore! >= 70 ? 'ok' : matchScore! >= 45 ? 'warn' : 'neutral'}>
+                {matchScore}% fit
+              </Badge>
+            )}
           </div>
           <h3 className="mt-2 max-w-2xl text-[15.5px] font-semibold leading-snug">
             <Link href={`/opportunities/${opportunity.slug}`} className="hover:text-secondary-700">

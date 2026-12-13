@@ -112,7 +112,8 @@ export default async function OpportunityPage({ params }: { params: Promise<{ sl
           </Card>
 
           <Card className="p-5">
-            <h2 className="text-[15px] font-semibold">Requirements</h2>
+            <details open>
+              <summary className="cursor-pointer text-[15px] font-semibold">Requirements</summary>
             <p className="mt-1 text-[12.5px] text-ink-500">
               These are the buyer&apos;s stated requirements. A tick means your profile records the evidence; it is not the
               buyer&apos;s decision.
@@ -137,10 +138,12 @@ export default async function OpportunityPage({ params }: { params: Promise<{ sl
                 <li className="py-3 text-[13px] text-ink-500">No requirement is recorded yet. Read the notice before bidding.</li>
               )}
             </ul>
+            </details>
           </Card>
 
           <Card className="p-5">
-            <h2 className="text-[15px] font-semibold">Submission and fees</h2>
+            <details>
+              <summary className="cursor-pointer text-[15px] font-semibold">Submission and fees</summary>
             <div className="mt-3">
               <KeyValue
                 items={[
@@ -158,10 +161,12 @@ export default async function OpportunityPage({ params }: { params: Promise<{ sl
             {opportunity.tenderFee?.note && (
               <p className="mt-3 text-[12px] leading-relaxed text-ink-400">{opportunity.tenderFee.note}</p>
             )}
+            </details>
           </Card>
 
           <Card className="p-5">
-            <h2 className="text-[15px] font-semibold">Source and verification</h2>
+            <details>
+              <summary className="cursor-pointer text-[15px] font-semibold">Source and verification</summary>
             <p className="mt-1 text-[12.5px] text-ink-500">
               The official notice is always free to open. Nothing on this platform replaces it.
             </p>
@@ -201,6 +206,7 @@ export default async function OpportunityPage({ params }: { params: Promise<{ sl
                 </Callout>
               </div>
             )}
+            </details>
           </Card>
         </div>
 
