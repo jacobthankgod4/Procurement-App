@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils'
 
 const TONES = {
   neutral: 'border-line bg-canvas text-ink-500',
-  brand: 'border-brand-100 bg-brand-50 text-brand-700',
+  brand: 'border-secondary-100 bg-secondary-50 text-secondary-700',
   ok: 'border-ok/20 bg-ok-50 text-ok',
   warn: 'border-warn/20 bg-warn-50 text-warn',
   bad: 'border-bad/20 bg-bad-50 text-bad',
@@ -37,7 +37,7 @@ export function SectionHeading({
   return (
     <div className={cn('mb-6 flex flex-wrap items-end justify-between gap-4', className)}>
       <div className="max-w-2xl">
-        {eyebrow && <p className="mb-2 text-[12px] font-semibold uppercase tracking-[0.12em] text-brand">{eyebrow}</p>}
+        {eyebrow && <p className="mb-2 text-[12px] font-semibold uppercase tracking-[0.12em] text-secondary">{eyebrow}</p>}
         <h2 className="text-[22px] font-semibold leading-tight sm:text-[26px]">{title}</h2>
         {description && <p className="mt-2 text-[14px] leading-relaxed text-ink-500">{description}</p>}
       </div>
@@ -60,7 +60,7 @@ export function PageHeader({ eyebrow, title, description, actions }: { eyebrow?:
 }
 
 export function Stat({ label, value, hint, tone = 'neutral' }: { label: string; value: ReactNode; hint?: string; tone?: 'neutral' | 'brand' | 'ok' | 'warn' | 'bad' }) {
-  const accent = { neutral: 'text-ink', brand: 'text-brand-700', ok: 'text-ok', warn: 'text-warn', bad: 'text-bad' }[tone]
+  const accent = { neutral: 'text-ink', brand: 'text-secondary-700', ok: 'text-ok', warn: 'text-warn', bad: 'text-bad' }[tone]
   return (
     <div className="card px-4 py-3.5">
       <p className="text-[11.5px] font-medium uppercase tracking-[0.06em] text-ink-400">{label}</p>
@@ -83,13 +83,13 @@ export function Empty({ title, children, action }: { title: string; children?: R
 export function Callout({ tone = 'info', title, children }: { tone?: Tone; title?: string; children: ReactNode }) {
   const border = {
     neutral: 'border-line bg-canvas',
-    brand: 'border-brand-100 bg-brand-50',
+    brand: 'border-secondary-100 bg-secondary-50',
     ok: 'border-ok/20 bg-ok-50',
     warn: 'border-warn/20 bg-warn-50',
     bad: 'border-bad/20 bg-bad-50',
     info: 'border-info/20 bg-info-50',
   }[tone]
-  const text = { neutral: 'text-ink', brand: 'text-brand-700', ok: 'text-ok', warn: 'text-warn', bad: 'text-bad', info: 'text-info' }[tone]
+  const text = { neutral: 'text-ink', brand: 'text-secondary-700', ok: 'text-ok', warn: 'text-warn', bad: 'text-bad', info: 'text-info' }[tone]
   return (
     <div className={cn('rounded-xl border px-4 py-3.5', border)}>
       {title && <p className={cn('mb-1 text-[12.5px] font-semibold', text)}>{title}</p>}

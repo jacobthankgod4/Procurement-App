@@ -3,9 +3,10 @@
 @tailwind utilities;
 
 :root {
-  --font-sans: 'Inter', ui-sans-serif, system-ui, 'Segoe UI', sans-serif;
-  --navy: #101828;
-  --brand: #1677ff;
+  --font-sans: 'Satoshi', ui-sans-serif, system-ui, 'Segoe UI', sans-serif;
+  --navy: #131480;
+  --brand: #131480;
+  --accent: #4EA62F;
 }
 
 @layer base {
@@ -16,7 +17,7 @@
     -webkit-text-size-adjust: 100%;
   }
   body {
-    @apply bg-canvas text-ink antialiased;
+    @apply bg-white text-ink-500 antialiased;
     font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
   }
   h1,
@@ -30,10 +31,10 @@
     text-wrap: pretty;
   }
   :focus-visible {
-    @apply outline-none ring-2 ring-brand ring-offset-2 ring-offset-white;
+    @apply outline-none ring-2 ring-secondary ring-offset-2 ring-offset-white;
   }
   ::selection {
-    @apply bg-brand-100 text-ink;
+    @apply bg-secondary-50 text-ink;
   }
   @media (prefers-reduced-motion: reduce) {
     *,
@@ -54,22 +55,22 @@
     @apply rounded-card border border-line bg-white shadow-card;
   }
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60;
   }
   .btn-primary {
-    @apply btn bg-brand text-white hover:bg-brand-600 active:bg-brand-700;
+    @apply btn bg-secondary text-white hover:bg-secondary-600 active:bg-secondary-700 shadow-btn;
   }
   .btn-secondary {
     @apply btn border border-line bg-white text-ink hover:bg-canvas;
   }
   .btn-ghost {
-    @apply btn text-ink-500 hover:bg-white hover:text-ink;
+    @apply btn text-ink-500 hover:bg-canvas hover:text-ink;
   }
   .btn-sm {
-    @apply px-2.5 py-1.5 text-[13px];
+    @apply px-3 py-1.5 text-[13px];
   }
   .input {
-    @apply w-full rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink placeholder:text-ink-300 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20;
+    @apply w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm text-ink placeholder:text-ink-300 focus:border-secondary focus:outline-none focus:ring-2 focus:ring-secondary/20;
   }
   .label {
     @apply mb-1.5 block text-[12px] font-medium uppercase tracking-[0.06em] text-ink-400;
@@ -90,12 +91,18 @@
     @apply border-b border-line/70 px-3 py-3 align-top text-[13px] text-ink;
   }
   .link {
-    @apply text-brand underline-offset-2 hover:underline;
+    @apply text-secondary underline-offset-2 hover:underline;
   }
   .num {
     font-variant-numeric: tabular-nums;
   }
   .skip-link {
     @apply sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-ink focus:px-3 focus:py-2 focus:text-sm focus:text-white;
+  }
+  .hero {
+    @apply bg-secondary text-white;
+  }
+  .hero-card {
+    @apply rounded-2xl bg-white p-6 shadow-card;
   }
 }

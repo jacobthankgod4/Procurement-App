@@ -49,7 +49,7 @@ export function RequirementMeter({ opportunity }: { opportunity: Opportunity }) 
   return (
     <div className="w-[120px]">
       <div className="h-1.5 overflow-hidden rounded-full bg-canvas">
-        <div className="h-full rounded-full bg-brand" style={{ width: `${pct}%` }} />
+        <div className="h-full rounded-full bg-secondary" style={{ width: `${pct}%` }} />
       </div>
       <p className="mt-1 text-[11.5px] text-ink-400">
         {mandatory.length ? `${done}/${mandatory.length} documents held` : 'None listed yet'}

@@ -13,19 +13,18 @@ const LINKS: [string, string][] = [
 export async function SiteHeader() {
   const session = await getSession()
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-white/90 backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur">
       <div className="container-page flex h-16 items-center justify-between gap-4">
         <Link href="/" className="flex items-center gap-2.5" aria-label="ProcureNow home">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-ink text-[13px] font-bold text-white">PN</span>
-          <span className="text-[15px] font-semibold tracking-tight">ProcureNow</span>
-          <span className="hidden rounded-full border border-line px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-[0.08em] text-ink-400 sm:inline">
-            Global
+          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-secondary text-[13px] font-bold text-white">
+            PN
           </span>
+          <span className="text-[16px] font-semibold tracking-tight text-ink">ProcureNow</span>
         </Link>
 
         <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
           {LINKS.map(([href, label]) => (
-            <Link key={href} href={href} className="rounded-lg px-2.5 py-2 text-[13.5px] font-medium text-ink-500 transition-colors hover:bg-canvas hover:text-ink">
+            <Link key={href} href={href} className="rounded-lg px-3 py-2 text-[13.5px] font-medium text-ink-500 transition-colors hover:bg-canvas hover:text-ink">
               {label}
             </Link>
           ))}
@@ -38,11 +37,11 @@ export async function SiteHeader() {
             </Link>
           ) : (
             <>
-              <Link href="/login" className="btn-ghost btn-sm">
+              <Link href="/login" className="hidden text-[13.5px] font-medium text-ink-500 hover:text-ink sm:inline">
                 Log in
               </Link>
               <Link href="/register" className="btn-primary btn-sm">
-                Create free account
+                Get Started Now
               </Link>
             </>
           )}

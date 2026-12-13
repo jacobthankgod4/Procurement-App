@@ -15,7 +15,7 @@ export function OpportunityCard({ opportunity }: { opportunity: Opportunity }) {
             {opportunity.isDemo && <Badge tone="warn">Demo</Badge>}
           </div>
           <h3 className="mt-2 max-w-2xl text-[15.5px] font-semibold leading-snug">
-            <Link href={`/opportunities/${opportunity.slug}`} className="hover:text-brand-700">
+            <Link href={`/opportunities/${opportunity.slug}`} className="hover:text-secondary-700">
               {opportunity.title}
             </Link>
           </h3>
