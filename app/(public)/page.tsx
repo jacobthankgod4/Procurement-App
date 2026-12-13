@@ -12,15 +12,15 @@ import { money } from '@/lib/utils'
 export const dynamic = 'force-dynamic'
 
 const STEPS = [
-  { icon: Search, title: 'Input your need', body: 'Search by keyword, category, buyer or closing date. The original notice is always one click away.' },
-  { icon: FileSearch, title: 'Add details', body: 'Read the requirements, documents and dates in one record, with the source of each fact shown.' },
-  { icon: ShieldCheck, title: 'Pay in local currency', body: 'See why an opportunity matches your profile and which requirement you have not yet evidenced.' },
+  { icon: Search, title: 'Search opportunities', body: 'Search by keyword, category, buyer or closing date. The original notice is always one click away.' },
+  { icon: FileSearch, title: 'Read the record', body: 'Read the requirements, documents and dates in one record, with the source of each fact shown.' },
+  { icon: ShieldCheck, title: 'Check your fit', body: 'See which requirement you have not yet evidenced, and what is missing.' },
 ]
 
 const SERVE = [
-  { title: 'SME suppliers', body: 'Save money, simplify processes, and bid with confidence.' },
-  { title: 'Corporate suppliers', body: 'Gain speed, transparency, and full control to scale globally.' },
-  { title: 'Consultants and contractors', body: 'Find the right opportunities and prepare a compliant bid.' },
+  { title: 'SME suppliers', body: 'Find opportunities that fit your size and capacity, and prepare a compliant bid.' },
+  { title: 'Corporate suppliers', body: 'Track many opportunities across countries and categories in one place.' },
+  { title: 'Consultants and contractors', body: 'Find the right opportunities and understand the bid requirements.' },
 ]
 
 const TRUST = [
@@ -54,11 +54,11 @@ export default async function HomePage() {
                 <Sparkles className="h-3 w-3" aria-hidden /> Discover. Qualify. Bid.
               </Badge>
               <h1 className="mt-4 text-[34px] font-semibold leading-[1.1] tracking-[-0.02em] text-ink sm:text-[52px]">
-                The Trusted Bridge for Procurement
+                Find procurement opportunities you can bid on
               </h1>
               <p className="mt-4 max-w-xl text-[16px] leading-relaxed text-ink-500">
-                Discover verified procurement opportunities worldwide, understand the bid requirements, and access
-                practical support to help your business compete for contracts.
+                Search public procurement notices from many countries, read the requirements and deadlines, and keep a
+                shortlist of the ones that fit your business.
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
                 <LinkButton href="/register" variant="primary">
@@ -117,7 +117,7 @@ export default async function HomePage() {
         <div className="container-page">
           <div className="mx-auto max-w-2xl text-center">
             <h2 className="text-[28px] font-semibold leading-tight text-ink sm:text-[34px]">How ProcureNow Works For You</h2>
-            <p className="mt-2 text-[14px] text-ink-500">Trade simplified - in 3 clicks.</p>
+            <p className="mt-2 text-[14px] text-ink-500">From notice to bid, in three steps.</p>
           </div>
           <div className="mt-6 overflow-hidden rounded-2xl shadow-card">
             <Image
@@ -185,12 +185,12 @@ export default async function HomePage() {
           <div>
             <h2 className="text-[28px] font-semibold leading-tight text-ink sm:text-[34px]">Why Choose ProcureNow?</h2>
             <p className="mt-4 text-[14px] leading-relaxed text-ink-500">
-              Pay and ship in one app. Start today. Discover verified procurement opportunities worldwide, understand
-              the bid requirements, and access practical support.
+              Every record links to its source. Missing facts stay missing. Deadlines keep their time zone. You see what
+              you have evidenced and what you have not.
             </p>
             <div className="mt-6 flex gap-3">
               <LinkButton href="/register" variant="primary">
-                Download the App
+                Create a free account
               </LinkButton>
               <LinkButton href="/opportunities">Explore Features</LinkButton>
             </div>
