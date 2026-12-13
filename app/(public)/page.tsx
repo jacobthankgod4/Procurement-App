@@ -101,9 +101,9 @@ export default async function HomePage() {
               <div className="overflow-hidden rounded-2xl shadow-card">
                 <Image
                   src="/images/hero.jpg"
-                  alt="An African businesswoman working at her desk"
+                  alt="A business professional writing on paper at a desk in Nairobi, Kenya"
                   width={1200}
-                  height={675}
+                  height={801}
                   className="h-auto w-full object-cover"
                   priority
                 />
@@ -122,9 +122,9 @@ export default async function HomePage() {
           <div className="mt-6 overflow-hidden rounded-2xl shadow-card">
             <Image
               src="/images/logistics.jpg"
-              alt="A truck beside shipping containers at a port in Mombasa, Kenya"
+              alt="Two business professionals shaking hands after signing an agreement in Nairobi, Kenya"
               width={1200}
-              height={900}
+              height={801}
               className="h-auto w-full object-cover"
             />
           </div>
@@ -156,9 +156,9 @@ export default async function HomePage() {
             <div className="overflow-hidden rounded-2xl shadow-card">
               <Image
                 src="/images/sme.jpg"
-                alt="An African fruit vendor at a market stall"
+                alt="Workers inside a warehouse under construction in Zimbabwe"
                 width={1200}
-                height={801}
+                height={668}
                 className="h-auto w-full object-cover"
               />
             </div>
@@ -199,9 +199,9 @@ export default async function HomePage() {
             <div className="overflow-hidden rounded-2xl shadow-card">
               <Image
                 src="/images/payments.jpg"
-                alt="An African woman using an ATM"
+                alt="African Union headquarters building in Addis Ababa, Ethiopia"
                 width={1200}
-                height={776}
+                height={800}
                 className="h-auto w-full object-cover"
               />
             </div>
