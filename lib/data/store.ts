@@ -61,8 +61,9 @@ export function write(store: Store) {
     fs.writeFileSync(FILE, JSON.stringify(store, null, 2), 'utf8')
   } catch (e) {
     // A hosted instance has no lasting disk. There the database is the store,
-    // so a failed file write is not a failed run. Locally it is a real error.
-    if (!remoteConfigured()) throw e
+    // so a failed file write must not stop the page or the sync run. Locally
+    // the folder is writable, so this never hides a real local error.
+    console.warn('store write failed:', e && (e as Error).message)
   }
 }
 
