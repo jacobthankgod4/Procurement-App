@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { Badge, Callout, Card, Empty, PageHeader } from '@/components/ui'
 import { getSession } from '@/lib/auth/session'
 import { listOpportunities, loadForOrg, savedIds } from '@/lib/data/store'
+import { getRequirementTicks } from '@/lib/data/supabase-userdata'
 import { titleCase } from '@/lib/utils'
 import { requirementAction } from '../actions'
 
@@ -10,9 +11,18 @@ export const metadata = { title: 'Bid workspace' }
 
 export default async function WorkspacePage() {
   const session = await getSession()
-  const store = await loadForOrg(session?.organisationId ?? 'org-demo')
-  const saved = new Set(await savedIds(session?.organisationId))
+  const orgId = session?.organisationId ?? 'org-demo'
+  const store = await loadForOrg(orgId)
+  const saved = new Set(await savedIds(orgId))
   const inProgress = (await listOpportunities()).filter((o) => saved.has(o.id))
+  if (orgId !== 'org-demo') {
+    for (const o of inProgress) {
+      const ticks = await getRequirementTicks(orgId, o.slug)
+      for (const r of o.requirements) {
+        if (ticks[r.id]) r.status = ticks[r.id] as any
+      }
+    }
+  }
 
   return (
     <>

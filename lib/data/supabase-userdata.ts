@@ -454,6 +454,24 @@ export async function listDocumentsRemote(orgId: string): Promise<{ id: string; 
   }
 }
 
+export async function getRequirementTicks(orgId: string, opportunitySlug: string): Promise<Record<string, string>> {
+  if (!userDataConfigured()) return {}
+  try {
+    const { data: opp } = await db().from('opportunities').select('id').eq('slug', opportunitySlug).maybeSingle()
+    if (!opp) return {}
+    const { data: ws } = await db().from('bid_workspaces').select('id').eq('organisation_id', orgId).eq('opportunity_id', opp.id).maybeSingle()
+    if (!ws) return {}
+    const { data: items } = await db().from('bid_checklist_items').select('requirement_id,status').eq('workspace_id', ws.id)
+    const out: Record<string, string> = {}
+    for (const r of items ?? []) {
+      if (r.requirement_id) out[String(r.requirement_id)] = r.status === 'completed' ? 'satisfied' : 'missing'
+    }
+    return out
+  } catch {
+    return {}
+  }
+}
+
 export async function addActivityRemote(orgId: string, what: string): Promise<boolean> {
   // activity is not a table; store in audit_logs best-effort
   if (!userDataConfigured()) return false
