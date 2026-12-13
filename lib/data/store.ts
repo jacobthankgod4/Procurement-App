@@ -145,7 +145,7 @@ export function removeSearch(id: string) {
 
 export function updateOrganisation(patch: Partial<Organisation>) {
   const store = load()
-  store.organisation = { ...store.organisation, ...patch }
+  store.organisation = { ...store.organisation, ...patch, profileSavedAt: new Date().toISOString() }
   store.activity.unshift({ id: crypto.randomUUID(), at: new Date().toISOString(), what: 'Business profile updated.' })
   write(store)
   return store.organisation

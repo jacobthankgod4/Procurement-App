@@ -9,9 +9,12 @@ export const metadata = { title: 'Recommended for you' }
 
 export default async function RecommendedPage() {
   const store = load()
-  const ranked = (await listOpportunities())
-    .map((o) => ({ opportunity: o, match: scoreMatch(store.organisation, o) }))
-    .sort((a, b) => b.match.score - a.match.score)
+  const profileIsReal = Boolean(store.organisation.profileSavedAt)
+  const ranked = profileIsReal
+    ? (await listOpportunities())
+        .map((o) => ({ opportunity: o, match: scoreMatch(store.organisation, o) }))
+        .sort((a, b) => b.match.score - a.match.score)
+    : []
 
   return (
     <>
@@ -21,7 +24,11 @@ export default async function RecommendedPage() {
       />
 
       {ranked.length === 0 ? (
-        <Empty title="No records yet">Recommendations appear when published opportunities exist.</Empty>
+        <Empty title="No recommendations yet">
+          {profileIsReal
+            ? 'Recommendations appear when published opportunities exist.'
+            : 'Complete and save your business profile to see recommendations ranked to your fit.'}
+        </Empty>
       ) : (
         <div className="space-y-3">
           {ranked.map(({ opportunity, match }) => (

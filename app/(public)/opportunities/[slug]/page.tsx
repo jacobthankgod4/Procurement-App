@@ -4,6 +4,7 @@ import { AlertTriangle, CalendarClock, ExternalLink, MapPin } from 'lucide-react
 import { Badge, Callout, Card, DemoNotice, KeyValue, LinkButton, PageHeader } from '@/components/ui'
 import { DeadlineCell, StatusBadge, VerificationBadge } from '@/components/opportunity-bits'
 import { getOpportunity, listOpportunities, load } from '@/lib/data/store'
+import { getSession } from '@/lib/auth/session'
 import { formatDeadline, formatLocal, resolveDeadline } from '@/lib/domain/deadline'
 import { scoreMatch, CLASSIFICATION_LABEL } from '@/lib/domain/matching'
 import { toggleSaveAction } from '@/app/dashboard/actions'
@@ -27,7 +28,14 @@ export default async function OpportunityPage({ params }: { params: Promise<{ sl
   if (!opportunity) notFound()
 
   const resolved = resolveDeadline(opportunity.deadline)
-  const match = scoreMatch(load().organisation, opportunity)
+  // A match score uses the signed-in supplier's profile. An unsigned visitor
+  // has no profile, so we do not score against the seeded demo data.
+  const session = await getSession()
+  const org = session ? load().organisation : null
+  // Never score against seeded demo data: only a profile the supplier saved
+  // themselves counts.
+  const profileIsReal = Boolean(org?.profileSavedAt)
+  const match = scoreMatch(profileIsReal ? org : null, opportunity)
   const related = (await listOpportunities())
     .filter((o) => o.id !== opportunity.id && (o.category === opportunity.category || o.country === opportunity.country))
     .slice(0, 3)
@@ -217,9 +225,15 @@ export default async function OpportunityPage({ params }: { params: Promise<{ sl
             <p className="mt-3 text-[11px] leading-relaxed text-ink-400">
               This score compares your profile with the notice. It is not an eligibility decision.
             </p>
-            <LinkButton href="/dashboard/profile" variant="secondary" className="mt-3 w-full">
-              Improve my profile
-            </LinkButton>
+            {session ? (
+              <LinkButton href="/dashboard/profile" variant="secondary" className="mt-3 w-full">
+                Improve my profile
+              </LinkButton>
+            ) : (
+              <LinkButton href="/register" variant="primary" className="mt-3 w-full">
+                Create a profile to see your fit
+              </LinkButton>
+            )}
           </Card>
 
           <Card className="p-4">

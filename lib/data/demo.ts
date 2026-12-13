@@ -357,6 +357,7 @@ export const DEMO_ORGANISATION: Organisation = {
   certifications: [],
   profileComplete: 55,
   plan: 'free',
+  profileSavedAt: null,
 }
 
 export const DEMO_WATCHLISTS: Watchlist[] = [

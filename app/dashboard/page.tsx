@@ -21,11 +21,14 @@ export default async function DashboardPage() {
     const r = resolveDeadline(o.deadline)
     return r.valid && !r.expired && (r.hoursLeft ?? 0) < 24 * 14
   })
-  const recommended = all
-    .map((o) => ({ o, match: scoreMatch(store.organisation, o) }))
-    .filter((x) => x.match.score > 0)
-    .sort((a, b) => b.match.score - a.match.score)
-    .slice(0, 3)
+  const profileIsReal = Boolean(store.organisation.profileSavedAt)
+  const recommended = profileIsReal
+    ? all
+        .map((o) => ({ o, match: scoreMatch(store.organisation, o) }))
+        .filter((x) => x.match.score > 0)
+        .sort((a, b) => b.match.score - a.match.score)
+        .slice(0, 3)
+    : []
 
   return (
     <>

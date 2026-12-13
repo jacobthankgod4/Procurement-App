@@ -119,6 +119,9 @@ export interface Organisation {
   certifications: string[]
   profileComplete: number
   plan: 'free' | 'pro' | 'none'
+  // Set when the supplier saves their own profile. Null means the record is
+  // still the seeded demo data and must not be used for a match score.
+  profileSavedAt: string | null
 }
 
 export interface Watchlist {
