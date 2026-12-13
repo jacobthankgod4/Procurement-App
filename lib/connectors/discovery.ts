@@ -1,5 +1,5 @@
 import { load, write } from '../data/store.ts'
-import { remoteConfigured, upsertRemoteOpportunities } from '../data/supabase-opportunities.ts'
+import { fetchRemoteOpportunities, remoteConfigured, upsertRemoteOpportunities } from '../data/supabase-opportunities.ts'
 import type { Opportunity } from '../domain/types.ts'
 import { planDeadline, resolveDeadline } from '../domain/deadline.ts'
 import { market, marketFor } from '../engines/countries.ts'
@@ -348,14 +348,18 @@ export async function runDiscovery(options: { limit?: number; days?: number; sou
     .sort((a, b) => a.closes - b.closes)
 
   const store = load()
-  const knownIds = new Set(store.opportunities.map((o) => o.id))
+  // A hosted instance starts with an empty file store, so the records already in
+  // the database are the ones a run must compare against.
+  const remote = remoteConfigured() ? (await fetchRemoteOpportunities()) ?? [] : []
+  const known = [...remote, ...store.opportunities]
+  const knownIds = new Set(known.map((o) => o.id))
   const added: Opportunity[] = []
 
   // refresh existing
   const touched: Opportunity[] = []
   for (const entry of ranked) {
     const rec = entry.record
-    const existing = store.opportunities.find((o) => o.id === rec.id || (o.source?.externalId && o.source.externalId === rec.source.externalId))
+    const existing = known.find((o) => o.id === rec.id || (o.source?.externalId && o.source.externalId === rec.source.externalId))
     if (!existing) continue
     if (existing.id !== rec.id) { existing.id = rec.id }
     existing.title = rec.title
@@ -369,9 +373,10 @@ export async function runDiscovery(options: { limit?: number; days?: number; sou
     if (added.length >= limit) break
     const rec = entry.record
     if (knownIds.has(rec.id)) continue
-    const dup = store.opportunities.find((o) => o.reference === rec.reference && o.buyer === rec.buyer)
+    const dup = known.find((o) => o.reference === rec.reference && o.buyer === rec.buyer)
     if (dup) { counts.duplicates += 1; continue }
     store.opportunities.push(rec)
+    known.push(rec)
     knownIds.add(rec.id)
     added.push(rec)
     counts.created += 1

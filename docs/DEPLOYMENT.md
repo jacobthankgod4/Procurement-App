@@ -15,6 +15,33 @@ Copy `.env.example`, fill values, and add them to the host. Never commit `.env*`
 
 Public keys are limited to `NEXT_PUBLIC_*`. No secret may start with `NEXT_PUBLIC_`.
 
+## 2b. Deploy on Vercel
+
+1. Import the repository `jacobthankgod4/Procurement-App` in Vercel. Keep the root directory as the repository root
+   (the app is at the top of the repo). Framework preset: Next.js. Build command `npm run build`.
+2. Add these environment variables to Production (and Preview, if you want a preview site):
+
+| Name | Value |
+| --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | the project URL from Supabase, Settings, API |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | the anon public key |
+| `SUPABASE_SERVICE_ROLE_KEY` | the service role key. Server only. |
+| `CRON_SECRET` | the same value as the repository secret `SYNC_SECRET` |
+| `NEXT_PUBLIC_APP_URL` | the live URL, for example `https://procurenow.vercel.app` |
+| `NEXT_PUBLIC_APP_ENV` | `production` |
+
+3. Deploy. Then check `https://<your-domain>/api/v1/health` and `https://<your-domain>/opportunities`.
+4. Give the live base URL to the repository secret `SYNC_URL`, without a trailing slash. The GitHub Action then calls
+   `POST /api/v1/cron/sync` on the site every 6 hours and the run writes to Supabase.
+
+Notes:
+
+- The sync route asks for `maxDuration = 300` seconds. A Hobby plan stops a function at 60 seconds. The workflow sends
+  one request per source (`worldbank`, `ted`, `undp`, `afdb`) so each call is short. On Hobby, keep `limit` low.
+- A hosted instance has no lasting disk. Without the Supabase keys the site falls back to the file store and shows the
+  demo records only. The sync run needs `SUPABASE_SERVICE_ROLE_KEY` to keep the records.
+- Vercel sets its own cron. The GitHub Action is the scheduler here; do not add a second one, or two runs will overlap.
+
 ## 3. Replace the preview data
 
 The local store is for review only. Before launch:

@@ -15,7 +15,7 @@ import { DEMO_OPPORTUNITIES, DEMO_ORGANISATION, DEMO_ORDERS, DEMO_SEARCHES, DEMO
 import type { OpportunityStatus, Order, Opportunity, Organisation, SavedSearch, VerificationStatus, Watchlist } from '../domain/types.ts'
 import { resolveDeadline } from '../domain/deadline.ts'
 import type { VerificationRecord } from '../domain/verification.ts'
-import { fetchRemoteOpportunities } from './supabase-opportunities.ts'
+import { fetchRemoteOpportunities, remoteConfigured } from './supabase-opportunities.ts'
 
 const DIR = path.join(process.cwd(), 'data', 'local')
 const FILE = path.join(DIR, 'store.json')
@@ -56,8 +56,14 @@ export function load(): Store {
 }
 
 export function write(store: Store) {
-  if (!fs.existsSync(DIR)) fs.mkdirSync(DIR, { recursive: true })
-  fs.writeFileSync(FILE, JSON.stringify(store, null, 2), 'utf8')
+  try {
+    if (!fs.existsSync(DIR)) fs.mkdirSync(DIR, { recursive: true })
+    fs.writeFileSync(FILE, JSON.stringify(store, null, 2), 'utf8')
+  } catch (e) {
+    // A hosted instance has no lasting disk. There the database is the store,
+    // so a failed file write is not a failed run. Locally it is a real error.
+    if (!remoteConfigured()) throw e
+  }
 }
 
 /**

@@ -2,6 +2,10 @@ name: Opportunity sync
 
 # Runs discovery against the live sources on a fixed schedule, so the platform
 # reads new notices instead of showing a fixed snapshot.
+#
+# Each source is a separate request. A hosted function has a time limit, so one
+# request for every source can be cut off. Four short requests finish inside the
+# limit and one slow source does not stop the others.
 
 on:
   schedule:
@@ -9,13 +13,17 @@ on:
   workflow_dispatch:
     inputs:
       limit:
-        description: Maximum new records to add
+        description: Maximum new records to add per source
         required: false
-        default: '60'
+        default: '20'
       days:
         description: Look back this many days
         required: false
         default: '120'
+      source:
+        description: One source, or "all" for every source
+        required: false
+        default: 'all'
 
 concurrency:
   group: opportunity-sync
@@ -30,7 +38,7 @@ jobs:
         env:
           SYNC_URL: ${{ secrets.SYNC_URL }}
           SYNC_SECRET: ${{ secrets.SYNC_SECRET }}
-        run: |
+        run: |-
           missing=0
           if [ -z "$SYNC_URL" ]; then echo "::error::Add the repository secret SYNC_URL (the deployed site base URL)."; missing=1; fi
           if [ -z "$SYNC_SECRET" ]; then echo "::error::Add the repository secret SYNC_SECRET (same value as CRON_SECRET on the server)."; missing=1; fi
@@ -40,17 +48,37 @@ jobs:
         env:
           SYNC_URL: ${{ secrets.SYNC_URL }}
           SYNC_SECRET: ${{ secrets.SYNC_SECRET }}
-          LIMIT: ${{ inputs.limit || '60' }}
+          LIMIT: ${{ inputs.limit || '20' }}
           DAYS: ${{ inputs.days || '120' }}
+          WANTED: ${{ inputs.source || 'all' }}
         run: |
-          status=$(curl -sS -X POST "$SYNC_URL/api/v1/cron/sync?limit=$LIMIT&days=$DAYS" \
-            -H "Authorization: Bearer $SYNC_SECRET" \
-            -H "accept: application/json" \
-            -o sync-result.json -w '%{http_code}')
-          echo "HTTP $status"
-          cat sync-result.json
-          if [ "$status" != "200" ]; then
-            echo "::error::Discovery run failed."
+          if [ "$WANTED" = "all" ]; then
+            LIST="worldbank ted undp afdb"
+          else
+            LIST=$(echo "$WANTED" | tr ',' ' ')
+          fi
+
+          ok=0
+          failed=0
+          for source in $LIST; do
+            echo "--- $source"
+            status=$(curl -sS --max-time 90 -X POST "$SYNC_URL/api/v1/cron/sync?limit=$LIMIT&days=$DAYS&source=$source" \
+              -H "Authorization: Bearer $SYNC_SECRET" \
+              -H "accept: application/json" \
+              -o "sync-$source.json" -w '%{http_code}') || status=000
+            echo "HTTP $status"
+            cat "sync-$source.json" || true
+            echo
+            if [ "$status" = "200" ]; then
+              ok=$((ok + 1))
+            else
+              failed=$((failed + 1))
+              echo "::warning::Source $source did not finish (HTTP $status)."
+            fi
+          done
+          echo "Finished: $ok ok, $failed failed"
+          if [ "$ok" = "0" ]; then
+            echo "::error::No source completed. Check SYNC_URL, SYNC_SECRET and the site logs."
             exit 1
           fi
 
@@ -59,6 +87,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: sync-result
-          path: sync-result.json
+          path: sync-*.json
           if-no-files-found: ignore
           retention-days: 14
