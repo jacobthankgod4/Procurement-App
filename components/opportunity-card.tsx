@@ -1,0 +1,46 @@
+import Link from 'next/link'
+import { Badge } from '@/components/ui'
+import { DeadlineCell, StatusBadge, VerificationBadge } from '@/components/opportunity-bits'
+import type { Opportunity } from '@/lib/domain/types'
+import { titleCase } from '@/lib/utils'
+
+export function OpportunityCard({ opportunity }: { opportunity: Opportunity }) {
+  return (
+    <article className="card p-4 transition-shadow hover:shadow-pop">
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <StatusBadge status={opportunity.status} />
+            {opportunity.verification !== 'unreviewed' && <VerificationBadge status={opportunity.verification} />}
+            {opportunity.isDemo && <Badge tone="warn">Demo</Badge>}
+          </div>
+          <h3 className="mt-2 max-w-2xl text-[15.5px] font-semibold leading-snug">
+            <Link href={`/opportunities/${opportunity.slug}`} className="hover:text-brand-700">
+              {opportunity.title}
+            </Link>
+          </h3>
+          <p className="mt-1 text-[12.5px] text-ink-500">
+            {opportunity.buyer} · {opportunity.countryName}
+            {opportunity.state ? `, ${opportunity.state}` : ''}
+          </p>
+        </div>
+        <span className="rounded-md border border-line px-2 py-1 text-[11px] font-medium text-ink-400">
+          {titleCase(opportunity.type)}
+        </span>
+      </div>
+
+      <p className="mt-2.5 line-clamp-2 text-[13px] leading-relaxed text-ink-500">{opportunity.summary}</p>
+
+      <div className="mt-3 flex flex-wrap items-end justify-between gap-3 border-t border-line pt-3">
+        <DeadlineCell opportunity={opportunity} />
+        <div className="flex items-center gap-2 text-[11.5px] text-ink-400">
+          <span className="mono">{opportunity.reference}</span>
+          <span aria-hidden>·</span>
+          <Link href={`/opportunities/${opportunity.slug}`} className="link">
+            View details
+          </Link>
+        </div>
+      </div>
+    </article>
+  )
+}

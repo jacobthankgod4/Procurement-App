@@ -1,0 +1,99 @@
+import Link from 'next/link'
+import { redirect } from 'next/navigation'
+import { SiteHeader } from '@/components/site-header'
+import { Callout, Card, PageHeader } from '@/components/ui'
+import { getSession } from '@/lib/auth/session'
+import { feeDisclosure, plan } from '@/lib/domain/pricing'
+import { paystackConfigured } from '@/lib/payments/providers'
+import { money } from '@/lib/utils'
+import { startCheckout } from './actions'
+
+export const dynamic = 'force-dynamic'
+export const metadata = { title: 'Checkout' }
+
+export default async function CheckoutPage({ searchParams }: { searchParams: Promise<{ plan?: string; error?: string }> }) {
+  const params = await searchParams
+  const session = await getSession()
+  if (!session) redirect(`/login?next=${encodeURIComponent(`/checkout?plan=${params.plan ?? ''}`)}`)
+
+  const item = plan(params.plan ?? '')
+  if (!item) {
+    return (
+      <div className="container-page max-w-2xl py-12">
+        <PageHeader title="Choose a product" description="That product is not in the current catalogue." />
+        <Link href="/pricing" className="btn-secondary">
+          Back to pricing
+        </Link>
+      </div>
+    )
+  }
+
+  const configured = paystackConfigured()
+
+  return (
+    <div className="min-h-screen">
+      <SiteHeader />
+      <div className="container-page max-w-2xl py-10">
+        <PageHeader eyebrow="Checkout" title={item.name} description="Check the scope and the price before you pay. Nothing is charged until you confirm." />
+
+        {params.error && (
+          <div className="mb-4">
+            <Callout tone="bad" title="Payment not started">
+              {params.error}
+            </Callout>
+          </div>
+        )}
+
+        <Card className="p-5">
+          <h2 className="text-[15px] font-semibold">What you are buying</h2>
+          <p className="mt-1 text-[13px] leading-relaxed text-ink-500">{item.description}</p>
+          <ul className="mt-3 space-y-1.5">
+            {item.features.map((f) => (
+              <li key={f} className="text-[13px] text-ink-700">
+                · {f}
+              </li>
+            ))}
+          </ul>
+
+          <div className="mt-4 flex items-center justify-between border-t border-line pt-3">
+            <div>
+              <p className="text-[12px] text-ink-400">Total due</p>
+              <p className="num text-[24px] font-semibold">{money(item.price, item.currency)}</p>
+              <p className="text-[11.5px] text-ink-400">{item.interval === 'month' ? 'per month' : 'one off'}</p>
+            </div>
+            <form action={startCheckout}>
+              <input type="hidden" name="plan" value={item.id} />
+              <button type="submit" className="btn-primary" disabled={!configured}>
+                {configured ? 'Continue to secure payment' : 'Payment not configured'}
+              </button>
+            </form>
+          </div>
+
+          {!configured && (
+            <div className="mt-4">
+              <Callout tone="warn" title="No payment provider is configured">
+                Payment is not enabled right now, so the button is disabled rather than pretending to charge. Checkout
+                becomes available once a provider is connected.
+              </Callout>
+            </div>
+          )}
+        </Card>
+
+        <div className="mt-4 space-y-3">
+          <Callout tone="info" title="What this fee is">
+            {feeDisclosure(item)}
+          </Callout>
+          <Callout tone="neutral" title="Your order">
+            An order is created only when a provider is configured. Access is granted only after the provider confirms
+            the payment and the amount matches the order. A browser redirect alone proves nothing.
+          </Callout>
+        </div>
+
+        <p className="mt-5 text-[12px] text-ink-400">
+          By paying you accept the <Link href="/terms" className="link">terms</Link> and the{' '}
+          <Link href="/refunds" className="link">refund policy</Link>.
+        </p>
+      </div>
+    </div>
+  )
+}

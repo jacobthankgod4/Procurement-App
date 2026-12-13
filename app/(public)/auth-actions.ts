@@ -1,0 +1,96 @@
+'use server'
+
+import { cookies } from 'next/headers'
+import { redirect } from 'next/navigation'
+import { z } from 'zod'
+import { SESSION_COOKIE, encodeSession, previewSession, type Session } from '@/lib/auth/session'
+import { signIn, signUp, supabaseConfigured } from '@/lib/auth/supabase-server'
+
+const credentials = z.object({
+  email: z.string().email('Enter a valid email address.'),
+  password: z.string().min(8, 'Use at least 8 characters.'),
+})
+
+const registration = credentials.extend({
+  name: z.string().min(2, 'Enter your name.'),
+  company: z.string().min(2, 'Enter your company name.'),
+  country: z.string().min(2, 'Choose a country.'),
+  terms: z.literal('on', { errorMap: () => ({ message: 'Please accept the terms.' }) }),
+})
+
+async function writeSession(session: Session) {
+  const jar = await cookies()
+  jar.set(SESSION_COOKIE, encodeSession(session), {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: process.env.NODE_ENV === 'production',
+    path: '/',
+    maxAge: 60 * 60 * 8,
+  })
+}
+
+export async function signInAction(formData: FormData) {
+  const parsed = credentials.safeParse({
+    email: formData.get('email'),
+    password: formData.get('password'),
+  })
+  if (!parsed.success) {
+    redirect('/login?error=' + encodeURIComponent(parsed.error.issues[0].message))
+  }
+
+  if (supabaseConfigured()) {
+    const result = await signIn(parsed.data.email, parsed.data.password)
+    if (!result.ok) redirect('/login?error=' + encodeURIComponent(result.reason ?? 'Sign-in failed.'))
+    await writeSession({
+      userId: result.userId ?? 'supabase-user',
+      email: parsed.data.email,
+      name: parsed.data.email.split('@')[0],
+      role: 'supplier_owner',
+      organisationId: 'org-demo',
+      preview: false,
+    })
+  } else {
+    /* Preview build: no password is checked, and the UI says so before you type. */
+    await writeSession({ ...previewSession(parsed.data.email), preview: true })
+  }
+  redirect('/dashboard')
+}
+
+export async function signUpAction(formData: FormData) {
+  const parsed = registration.safeParse({
+    email: formData.get('email'),
+    password: formData.get('password'),
+    name: formData.get('name'),
+    company: formData.get('company'),
+    country: formData.get('country'),
+    terms: formData.get('terms'),
+  })
+  if (!parsed.success) {
+    redirect('/register?error=' + encodeURIComponent(parsed.error.issues[0].message))
+  }
+
+  if (supabaseConfigured()) {
+    const result = await signUp(parsed.data.email, parsed.data.password, parsed.data.name)
+    if (!result.ok) redirect('/register?error=' + encodeURIComponent(result.reason ?? 'Registration failed.'))
+    if (result.needsConfirmation) {
+      redirect('/login?notice=' + encodeURIComponent('Check your email to confirm the account, then sign in.'))
+    }
+    await writeSession({
+      userId: result.userId ?? 'supabase-user',
+      email: parsed.data.email,
+      name: parsed.data.name,
+      role: 'supplier_owner',
+      organisationId: 'org-demo',
+      preview: false,
+    })
+  } else {
+    await writeSession({ ...previewSession(parsed.data.email), name: parsed.data.name })
+  }
+  redirect('/dashboard')
+}
+
+export async function signOutAction() {
+  const jar = await cookies()
+  jar.delete(SESSION_COOKIE)
+  redirect('/')
+}

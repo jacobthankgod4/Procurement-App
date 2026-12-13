@@ -1,0 +1,56 @@
+# Deployment
+
+## 1. Create the services
+
+1. **Supabase** project, then run `supabase/migrations/0001_init.sql` (CLI: `supabase db push`).
+2. **Vercel** project from this folder. Build command `npm run build`, output handled by Next.js.
+3. **Paystack** account. Add the webhook URL `https://<your-domain>/api/v1/payments/webhooks/paystack` and copy the secret key.
+4. Optional: Flutterwave, Brevo (email, SMS, WhatsApp), Sentry, PostHog.
+
+## 2. Set the environment
+
+Copy `.env.example`, fill values, and add them to the host. Never commit `.env*`. Server-only keys:
+`SUPABASE_SERVICE_ROLE_KEY`, `PAYSTACK_SECRET_KEY`, `PAYSTACK_WEBHOOK_SECRET`, `FLUTTERWAVE_*`, `BREVO_API_KEY`,
+`OPENAI_API_KEY`, `JOB_SECRET`.
+
+Public keys are limited to `NEXT_PUBLIC_*`. No secret may start with `NEXT_PUBLIC_`.
+
+## 3. Replace the preview data
+
+The local store is for review only. Before launch:
+
+1. Apply the migrations.
+2. Implement the Supabase repository behind the functions in `lib/data/store.ts`.
+3. Load real notices through an approved source, then run the verification queue.
+4. Remove demo records (`isDemo`). The public site never shows `is_demo` rows once the Supabase repository filters them.
+
+## 4. Turn on payments
+
+1. Test with `sk_test` keys first. No real money moves.
+2. Pay with a test card, confirm the webhook arrives, and confirm the order becomes `paid` once.
+3. Send the same webhook twice and confirm the second call does not settle twice.
+4. Switch to live keys, then repeat one small real payment and a refund.
+
+## 5. Checks before launch
+
+- [ ] `npm run build` passes.
+- [ ] `npm test` passes.
+- [ ] `/api/v1/health` shows the integrations you expect as configured.
+- [ ] Sign-up, sign-in and sign-out work with Supabase.
+- [ ] A row in `opportunities` with `is_published = false` is not readable by an anonymous user.
+- [ ] Another organisation's saved opportunity returns no rows.
+- [ ] A document in storage is reachable only through a signed URL.
+- [ ] Checkout is refused when keys are absent.
+- [ ] Deadline display shows the zone and says when it was assumed.
+- [ ] Policy pages reviewed by a lawyer.
+- [ ] Backups enabled in Supabase and a restore tested.
+
+## Backups and recovery
+
+Supabase takes daily backups on paid plans. Export `pg_dump` weekly to your own storage. A restore test is part of
+launch, not an afterthought. Storage objects need their own backup policy.
+
+## Monitoring
+
+Sentry for errors, uptime check on `/api/v1/health`, and a log alert on webhook signature failures. Do not log card data,
+tokens or document contents.

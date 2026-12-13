@@ -1,0 +1,64 @@
+name: Opportunity sync
+
+# Runs discovery against the live sources on a fixed schedule, so the platform
+# reads new notices instead of showing a fixed snapshot.
+
+on:
+  schedule:
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: Maximum new records to add
+        required: false
+        default: '60'
+      days:
+        description: Look back this many days
+        required: false
+        default: '120'
+
+concurrency:
+  group: opportunity-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check configuration
+        env:
+          SYNC_URL: ${{ secrets.SYNC_URL }}
+          SYNC_SECRET: ${{ secrets.SYNC_SECRET }}
+        run: |
+          missing=0
+          if [ -z "$SYNC_URL" ]; then echo "::error::Add the repository secret SYNC_URL (the deployed site base URL)."; missing=1; fi
+          if [ -z "$SYNC_SECRET" ]; then echo "::error::Add the repository secret SYNC_SECRET (same value as CRON_SECRET on the server)."; missing=1; fi
+          exit $missing
+
+      - name: Run discovery
+        env:
+          SYNC_URL: ${{ secrets.SYNC_URL }}
+          SYNC_SECRET: ${{ secrets.SYNC_SECRET }}
+          LIMIT: ${{ inputs.limit || '60' }}
+          DAYS: ${{ inputs.days || '120' }}
+        run: |
+          status=$(curl -sS -X POST "$SYNC_URL/api/v1/cron/sync?limit=$LIMIT&days=$DAYS" \
+            -H "Authorization: Bearer $SYNC_SECRET" \
+            -H "accept: application/json" \
+            -o sync-result.json -w '%{http_code}')
+          echo "HTTP $status"
+          cat sync-result.json
+          if [ "$status" != "200" ]; then
+            echo "::error::Discovery run failed."
+            exit 1
+          fi
+
+      - name: Keep the run report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sync-result
+          path: sync-result.json
+          if-no-files-found: ignore
+          retention-days: 14

@@ -1,0 +1,116 @@
+import Link from 'next/link'
+import { Badge, Callout, Card, Empty, PageHeader, Stat } from '@/components/ui'
+import { OpportunityCard } from '@/components/opportunity-card'
+import { getSession } from '@/lib/auth/session'
+import { listOpportunities, load, savedIds } from '@/lib/data/store'
+import { resolveDeadline } from '@/lib/domain/deadline'
+import { scoreMatch } from '@/lib/domain/matching'
+import { filterOpportunities } from '@/lib/domain/search'
+import { plural } from '@/lib/utils'
+
+export const dynamic = 'force-dynamic'
+export const metadata = { title: 'Dashboard' }
+
+export default async function DashboardPage() {
+  const session = await getSession()
+  const store = load()
+  const all = listOpportunities()
+  const saved = savedIds()
+  const open = filterOpportunities(all, { closing: 'open' })
+  const closingSoon = open.filter((o) => {
+    const r = resolveDeadline(o.deadline)
+    return r.valid && !r.expired && (r.hoursLeft ?? 0) < 24 * 14
+  })
+  const recommended = all
+    .map((o) => ({ o, match: scoreMatch(store.organisation, o) }))
+    .filter((x) => x.match.score > 0)
+    .sort((a, b) => b.match.score - a.match.score)
+    .slice(0, 3)
+
+  return (
+    <>
+      <PageHeader
+        eyebrow="Overview"
+        title={`Hello${session?.name ? ', ' + session.name.split(' ')[0] : ''}`}
+        description="Your shortlist, recommendations and deadlines in one place."
+        actions={
+          <Link href="/opportunities" className="btn-primary btn-sm">
+            Discover opportunities
+          </Link>
+        }
+      />
+
+      {session?.preview && (
+        <div className="mb-5">
+          <Callout tone="warn" title="Preview workspace">
+            Records marked Demo are fictional. Use a configured account and database to see real accounts and real
+            opportunities.
+          </Callout>
+        </div>
+      )}
+
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <Stat label="Saved" value={saved.length} hint={plural(saved.length, 'opportunity') + ' on a watchlist'} />
+        <Stat label="Open records" value={open.length} hint="Deadline still in the future" tone="ok" />
+        <Stat label="Closing within 14 days" value={closingSoon.length} hint="Check the zone on each notice" tone="warn" />
+        <Stat label="Profile complete" value={`${store.organisation.profileComplete}%`} hint="A fuller profile sharpens the match" tone="brand" />
+      </div>
+
+      <div className="mt-6 grid gap-5 lg:grid-cols-2">
+        <Card className="p-5">
+          <h2 className="text-[15px] font-semibold">Recommended for you</h2>
+          <p className="mt-1 text-[12.5px] text-ink-500">Ranked by the match score, which explains itself.</p>
+          <ul className="mt-3 space-y-3">
+            {recommended.map(({ o, match }) => (
+              <li key={o.id} className="flex items-start justify-between gap-3 border-b border-line pb-3 last:border-0 last:pb-0">
+                <div>
+                  <Link href={`/opportunities/${o.slug}`} className="text-[13.5px] font-medium hover:text-brand-700">
+                    {o.title}
+                  </Link>
+                  <p className="mt-0.5 text-[11.5px] text-ink-400">
+                    {o.buyer} · {o.countryName}
+                  </p>
+                </div>
+                <Badge tone={match.score >= 70 ? 'ok' : match.score >= 45 ? 'warn' : 'neutral'}>{match.score}%</Badge>
+              </li>
+            ))}
+            {recommended.length === 0 && <li className="text-[13px] text-ink-500">Add products to your profile to see recommendations.</li>}
+          </ul>
+        </Card>
+
+        <Card className="p-5">
+          <h2 className="text-[15px] font-semibold">Your activity</h2>
+          <ul className="mt-3 space-y-2.5">
+            {store.activity.slice(0, 6).map((event) => (
+              <li key={event.id} className="flex gap-2 text-[12.5px] text-ink-500">
+                <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-brand" aria-hidden />
+                <span>
+                  {event.what}
+                  <span className="block text-[11px] text-ink-400">{new Date(event.at).toLocaleString()}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      </div>
+
+      <div className="mt-6">
+        <div className="mb-3 flex items-center justify-between">
+          <h2 className="text-[15px] font-semibold">Closing soon</h2>
+          <Link href="/dashboard/watchlist" className="text-[12.5px] link">
+            View saved list
+          </Link>
+        </div>
+        {closingSoon.length ? (
+          <div className="grid gap-3 lg:grid-cols-2">
+            {closingSoon.slice(0, 4).map((o) => (
+              <OpportunityCard key={o.id} opportunity={o} />
+            ))}
+          </div>
+        ) : (
+          <Empty title="Nothing closes in the next two weeks">New notices appear here as they are published and checked.</Empty>
+        )}
+      </div>
+    </>
+  )
+}
