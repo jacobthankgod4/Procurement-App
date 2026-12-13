@@ -6,8 +6,8 @@ import { money } from '@/lib/utils'
 
 export const dynamic = 'force-dynamic'
 
-export default function AdminOverviewPage() {
-  const all = listOpportunities()
+export default async function AdminOverviewPage() {
+  const all = await listOpportunities()
   const paid = orders().filter((o) => o.status === 'paid')
   const revenue = paid.reduce((sum, o) => sum + o.amount, 0)
   const awaiting = all.filter((o) => ['unreviewed', 'under_review', 'needs_clarification'].includes(o.verification))

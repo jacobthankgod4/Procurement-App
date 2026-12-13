@@ -10,7 +10,7 @@ export const metadata = { title: 'Bid workspace' }
 export default async function WorkspacePage() {
   const store = load()
   const saved = new Set(savedIds())
-  const inProgress = listOpportunities().filter((o) => saved.has(o.id))
+  const inProgress = (await listOpportunities()).filter((o) => saved.has(o.id))
 
   return (
     <>

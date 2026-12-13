@@ -9,7 +9,7 @@ export const metadata = { title: 'Recommended for you' }
 
 export default async function RecommendedPage() {
   const store = load()
-  const ranked = listOpportunities()
+  const ranked = (await listOpportunities())
     .map((o) => ({ opportunity: o, match: scoreMatch(store.organisation, o) }))
     .sort((a, b) => b.match.score - a.match.score)
 

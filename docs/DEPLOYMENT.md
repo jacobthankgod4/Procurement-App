@@ -19,10 +19,13 @@ Public keys are limited to `NEXT_PUBLIC_*`. No secret may start with `NEXT_PUBLI
 
 The local store is for review only. Before launch:
 
-1. Apply the migrations.
-2. Implement the Supabase repository behind the functions in `lib/data/store.ts`.
-3. Load real notices through an approved source, then run the verification queue.
-4. Remove demo records (`isDemo`). The public site never shows `is_demo` rows once the Supabase repository filters them.
+1. Apply both migrations: `0001_init.sql` then `0002_ingest.sql` (category codes are needed before any record is written).
+2. Set `SUPABASE_SERVICE_ROLE_KEY`. With it, `lib/data/supabase-opportunities.ts` stores and reads the records, and
+   `lib/data/store.ts` uses Supabase. Without it the app falls back to the file store, which does not work on a host.
+3. Copy the already-collected records with `npm run push:supabase`.
+4. Load real notices through the scheduled run, then work the verification queue.
+5. Demo records stay in the file store only. The Supabase read filters `is_published = true`, and discovery never writes
+   a demo row.
 
 ## 4. Turn on payments
 

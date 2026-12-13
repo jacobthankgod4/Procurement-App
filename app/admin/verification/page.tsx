@@ -10,7 +10,7 @@ export const metadata = { title: 'Verification queue' }
 
 export default async function VerificationQueuePage({ searchParams }: { searchParams: Promise<{ error?: string; saved?: string }> }) {
   const params = await searchParams
-  const all = listOpportunities().filter((o) => !['archived'].includes(o.verification))
+  const all = (await listOpportunities()).filter((o) => !['archived'].includes(o.verification))
 
   return (
     <>

@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic'
 export const metadata = { title: 'Opportunities' }
 
 export default async function AdminOpportunitiesPage() {
-  const all = listOpportunities()
+  const all = await listOpportunities()
   return (
     <>
       <PageHeader

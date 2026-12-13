@@ -95,6 +95,16 @@ The platform reads the sources on a schedule, not from a fixed snapshot.
 - `npm run sync` runs discovery from a terminal.
 - Record status is worked out from the deadline on every read, so a record cannot stay "open" after its deadline passes.
 
+### Where records are stored
+
+- With `NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` set, discovery writes to the `opportunities`,
+  `opportunity_sources` and `opportunity_requirements` tables, and the pages read from Supabase. This is the path a
+  hosted site uses: a serverless instance has no lasting disk.
+- Without those keys, discovery writes `data/local/store.json` and the pages read that file. This is the local path only.
+- `supabase/migrations/0001_init.sql` creates the tables. `0002_ingest.sql` adds the category codes, the deadline note and
+  evidence columns, and the source dataset column. Apply both before the first hosted run.
+- `npm run push:supabase` copies the local records into Supabase once, so the two stores agree.
+
 Categories come from `lib/domain/categories.ts`. A notice gets a category only when its text matches a keyword rule there; unmatched notices show as `Other`.
 
 ## What is not built yet

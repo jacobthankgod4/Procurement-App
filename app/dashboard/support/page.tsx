@@ -10,7 +10,7 @@ export const metadata = { title: 'Bid support' }
 export default async function SupportRequestPage({ searchParams }: { searchParams: Promise<{ sent?: string }> }) {
   const params = await searchParams
   const packages = CATALOGUE.filter((p) => p.requiresScopeAgreement)
-  const opportunities = listOpportunities()
+  const opportunities = await listOpportunities()
 
   return (
     <>

@@ -14,7 +14,7 @@ const query = z.object({
   offset: z.coerce.number().int().min(0).default(0),
 })
 
-export function GET(request: Request) {
+export async function GET(request: Request) {
   const url = new URL(request.url)
   const parsed = query.safeParse(Object.fromEntries(url.searchParams))
   if (!parsed.success) {
@@ -24,7 +24,7 @@ export function GET(request: Request) {
     )
   }
   const filters = parsed.data
-  const results = filterOpportunities(listOpportunities(), filters)
+  const results = filterOpportunities(await listOpportunities(), filters)
   const page = results.slice(filters.offset, filters.offset + filters.limit)
   return NextResponse.json({
     data: page,

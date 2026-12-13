@@ -6,8 +6,8 @@ import { titleCase } from '@/lib/utils'
 export const dynamic = 'force-dynamic'
 export const metadata = { title: 'Browse by category' }
 
-export default function CategoriesPage() {
-  const all = listOpportunities()
+export default async function CategoriesPage() {
+  const all = await listOpportunities()
   const counts = new Map<string, number>()
   for (const o of all) counts.set(o.category, (counts.get(o.category) ?? 0) + 1)
   const categories = [...counts.entries()].sort((a, b) => b[1] - a[1])

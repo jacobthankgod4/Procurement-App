@@ -15,6 +15,7 @@ import { DEMO_OPPORTUNITIES, DEMO_ORGANISATION, DEMO_ORDERS, DEMO_SEARCHES, DEMO
 import type { OpportunityStatus, Order, Opportunity, Organisation, SavedSearch, VerificationStatus, Watchlist } from '../domain/types.ts'
 import { resolveDeadline } from '../domain/deadline.ts'
 import type { VerificationRecord } from '../domain/verification.ts'
+import { fetchRemoteOpportunities } from './supabase-opportunities.ts'
 
 const DIR = path.join(process.cwd(), 'data', 'local')
 const FILE = path.join(DIR, 'store.json')
@@ -77,19 +78,30 @@ function withLiveStatus(opportunity: Opportunity): Opportunity {
   return status === opportunity.status ? opportunity : { ...opportunity, status }
 }
 
-export function allOpportunities(): Opportunity[] {
+/**
+ * Records come from Supabase when it is configured, so a hosted instance reads
+ * what the schedule wrote. Without keys the file store answers instead.
+ */
+export async function allOpportunities(): Promise<Opportunity[]> {
+  const remote = await fetchRemoteOpportunities()
+  if (remote) return remote.map(withLiveStatus)
   return load().opportunities.map(withLiveStatus)
 }
 
 /** Public list: hide demo rows once real records exist. */
-export function listOpportunities(): Opportunity[] {
+export async function listOpportunities(): Promise<Opportunity[]> {
+  const remote = await fetchRemoteOpportunities()
+  if (remote && remote.length) {
+    const liveRemote = remote.filter((o) => !o.isDemo)
+    return (liveRemote.length ? liveRemote : remote).map(withLiveStatus)
+  }
   const all = load().opportunities
   const live = all.filter((o) => !o.isDemo)
   return (live.length ? live : all).map(withLiveStatus)
 }
 
-export function getOpportunity(slugOrId: string): Opportunity | null {
-  const list = listOpportunities()
+export async function getOpportunity(slugOrId: string): Promise<Opportunity | null> {
+  const list = await listOpportunities()
   return list.find((o) => o.slug === slugOrId || o.id === slugOrId) ?? null
 }
 

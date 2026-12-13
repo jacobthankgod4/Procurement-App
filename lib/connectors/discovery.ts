@@ -1,4 +1,5 @@
 import { load, write } from '../data/store.ts'
+import { remoteConfigured, upsertRemoteOpportunities } from '../data/supabase-opportunities.ts'
 import type { Opportunity } from '../domain/types.ts'
 import { planDeadline, resolveDeadline } from '../domain/deadline.ts'
 import { market, marketFor } from '../engines/countries.ts'
@@ -299,6 +300,7 @@ export interface DiscoveryResult {
   fetched: number; classified: number; open: number; created: number; updated: number; duplicates: number; skipped: number; unmapped: number
   sources: Record<string, { ok: boolean; candidates?: number; kept?: number; error?: string }>
   blocked: Record<string, string>
+  storage: { target: 'supabase' | 'file'; written?: number; failed?: number; error?: string }
 }
 
 export async function runDiscovery(options: { limit?: number; days?: number; sources?: string[]; dryRun?: boolean } = {}): Promise<DiscoveryResult> {
@@ -309,7 +311,7 @@ export async function runDiscovery(options: { limit?: number; days?: number; sou
   if (process.env.APIFY_TOKEN || process.env.AFDB_APIFY_TOKEN) defaultSources.push('afdb')
   const chosen = options.sources && options.sources.length ? options.sources : defaultSources
   const since = new Date(Date.now() - days * 86400000).toISOString().slice(0, 10)
-  const counts = { fetched: 0, classified: 0, open: 0, created: 0, updated: 0, duplicates: 0, skipped: 0, unmapped: 0 }
+  const counts = { fetched: 0, classified: 0, open: 0, created: 0, updated: 0, duplicates: 0, skipped: 0, unmapped: 0, failedWrite: 0 }
   const runners: Record<string, () => Promise<Candidate[]>> = {
     worldbank: () => worldbankCandidates(since),
     ted: () => tedCandidates(),
@@ -350,6 +352,7 @@ export async function runDiscovery(options: { limit?: number; days?: number; sou
   const added: Opportunity[] = []
 
   // refresh existing
+  const touched: Opportunity[] = []
   for (const entry of ranked) {
     const rec = entry.record
     const existing = store.opportunities.find((o) => o.id === rec.id || (o.source?.externalId && o.source.externalId === rec.source.externalId))
@@ -359,6 +362,7 @@ export async function runDiscovery(options: { limit?: number; days?: number; sou
     existing.deadline = rec.deadline
     existing.source = { ...existing.source, ...rec.source }
     counts.updated += 1
+    touched.push(existing)
   }
 
   for (const entry of ranked) {
@@ -377,9 +381,21 @@ export async function runDiscovery(options: { limit?: number; days?: number; sou
     write(store)
   }
 
+  // The file store is per instance, so a hosted run must also reach the database.
+  let storage: DiscoveryResult['storage'] = { target: 'file' }
+  if (remoteConfigured()) {
+    if (dryRun) {
+      storage = { target: 'supabase' }
+    } else {
+      const saved = await upsertRemoteOpportunities([...added, ...touched])
+      storage = { target: 'supabase', written: saved.created + saved.updated, failed: saved.failed, error: saved.error }
+      if (!saved.ok) counts.failedWrite = saved.failed
+    }
+  }
+
   return {
-    fetched: counts.fetched, classified: counts.classified, open: counts.open, created: counts.created,
-    updated: counts.updated, duplicates: counts.duplicates, skipped: counts.skipped, unmapped: counts.unmapped,
+    fetched: counts.fetched, classified: counts.classified, open: counts.open,     created: counts.created, updated: counts.updated, duplicates: counts.duplicates, skipped: counts.skipped, unmapped: counts.unmapped,
+    storage,
     sources: sourceState,
     blocked: ((): Record<string, string> => {
       const b: Record<string, string> = { ungm: 'Public site is a browser application with no anonymous notice feed or API; needs a registered supplier account.' }

@@ -9,7 +9,7 @@ export const metadata = { title: 'Saved opportunities' }
 
 export default async function WatchlistPage() {
   const store = load()
-  const all = listOpportunities()
+  const all = await listOpportunities()
   const byId = new Map(all.map((o) => [o.id, o]))
   const savedAll = store.watchlists.flatMap((w) => w.opportunityIds)
   const saved = savedAll.map((id) => byId.get(id)).filter((o): o is NonNullable<typeof o> => Boolean(o))

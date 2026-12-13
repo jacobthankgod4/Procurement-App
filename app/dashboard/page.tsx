@@ -14,7 +14,7 @@ export const metadata = { title: 'Dashboard' }
 export default async function DashboardPage() {
   const session = await getSession()
   const store = load()
-  const all = listOpportunities()
+  const all = await listOpportunities()
   const saved = savedIds()
   const open = filterOpportunities(all, { closing: 'open' })
   const closingSoon = open.filter((o) => {

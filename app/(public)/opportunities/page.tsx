@@ -28,7 +28,7 @@ export default async function OpportunitiesPage({ searchParams }: { searchParams
     sort: (pick('sort') as Filters['sort']) || 'relevance',
   }
 
-  const all = listOpportunities()
+  const all = await listOpportunities()
   const results = filterOpportunities(all, filters)
   const categories = [...new Set(all.map((o) => o.category))].sort()
   /* Dedupe by code: a new tuple per record defeats Set, which duplicated options. */

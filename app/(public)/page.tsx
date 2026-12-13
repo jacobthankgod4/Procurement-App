@@ -17,8 +17,8 @@ const STEPS = [
   { icon: Users, title: 'Get support', body: 'Prepare the bid in a workspace, or ask for human bid support with a written scope and price.' },
 ]
 
-export default function HomePage() {
-  const all = listOpportunities()
+export default async function HomePage() {
+  const all = await listOpportunities()
   const open = filterOpportunities(all, { closing: 'open', sort: 'closing' })
   const recent = [...all].sort((a, b) => (b.publishedAt ?? '').localeCompare(a.publishedAt ?? '')).slice(0, 3)
   const recentIds = new Set(recent.map((o) => o.id))

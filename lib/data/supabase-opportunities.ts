@@ -1,0 +1,285 @@
+/**
+ * Supabase storage for opportunity records.
+ *
+ * The local file store cannot hold data on a hosted site: every deploy starts
+ * with an empty filesystem, and two instances do not share a file. So when the
+ * service role key is present, records are written to Supabase and read back
+ * from it. Without keys the app keeps using the file store, and no call here
+ * pretends to succeed.
+ */
+
+import { createClient, type SupabaseClient } from '@supabase/supabase-js'
+import type { Deadline, Opportunity, Requirement } from '../domain/types.ts'
+import { categoryCode, categoryName } from '../domain/categories.ts'
+
+const PAGE = 500
+const CACHE_MS = 20_000
+
+let client: SupabaseClient | null = null
+let cache: { at: number; data: Opportunity[] } | null = null
+
+export function remoteConfigured(): boolean {
+  return Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY)
+}
+
+function db(): SupabaseClient {
+  if (!client) {
+    client = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    })
+  }
+  return client
+}
+
+function countryName(code: string): string {
+  try {
+    return new Intl.DisplayNames(['en'], { type: 'region' }).of(code) || code
+  } catch {
+    return code
+  }
+}
+
+/** The stored category is a code; the app shows the taxonomy name. */
+function categoryFor(code: string | null): string {
+  return categoryName(code)
+}
+
+function toOpportunity(row: any, source: any, requirements: any[]): Opportunity {
+  const code = row.country_code ? String(row.country_code).trim() : ''
+  const deadline: Deadline | null = row.deadline_local
+    ? {
+        local: String(row.deadline_local),
+        timeZone: row.deadline_time_zone ?? null,
+        source: (row.deadline_zone_source ?? 'unstated') as Deadline['source'],
+        evidence: row.deadline_evidence ?? null,
+        note: row.deadline_note ?? undefined,
+      }
+    : null
+  const map: Requirement[] = (requirements || []).map((r) => ({
+    id: String(r.id),
+    text: String(r.text),
+    mandatory: Boolean(r.mandatory),
+    kind: r.kind,
+    status: 'missing',
+    sourcePage: r.source_page ?? null,
+  }))
+  return {
+    id: String(row.slug),
+    slug: String(row.slug),
+    reference: String(row.reference),
+    title: String(row.title),
+    buyer: String(row.buyer),
+    buyerType: row.buyer_type ?? 'unknown',
+    category: categoryFor(row.category),
+    subcategory: row.subcategory ?? null,
+    type: row.type,
+    country: code,
+    countryName: countryName(code),
+    state: row.state ?? null,
+    city: row.city ?? null,
+    summary: String(row.summary),
+    scope: row.scope ?? null,
+    publishedAt: row.published_at ?? null,
+    deadline,
+    status: row.status,
+    verification: row.verification,
+    lastCheckedAt: row.last_checked_at ?? null,
+    currency: row.currency ?? null,
+    estimatedValue: row.estimated_value === null || row.estimated_value === undefined ? null : Number(row.estimated_value),
+    valueBasis: row.value_basis ?? null,
+    tenderFee: row.tender_fee ?? null,
+    bidSecurity: row.bid_security ?? null,
+    siteVisit: row.site_visit ?? null,
+    preBidMeeting: row.pre_bid_meeting ?? null,
+    submissionMethod: row.submission_method ?? null,
+    submissionAddress: row.submission_address ?? null,
+    contact: row.contact ?? null,
+    requirements: map,
+    source: {
+      name: source?.name ?? 'Source not recorded',
+      dataset: source?.dataset ?? '',
+      url: source?.url ?? '',
+      retrievedAt: source?.retrieved_at ?? '',
+      externalId: source?.external_id ?? undefined,
+    },
+    documents: Array.isArray(row.documents) ? row.documents : [],
+    amendments: Array.isArray(row.amendments) ? row.amendments : [],
+    tags: Array.isArray(row.tags) ? row.tags : [],
+    isDemo: Boolean(row.is_demo),
+  }
+}
+
+/**
+ * Read published records from Supabase.
+ * Returns null when Supabase is not configured or the read fails, so the caller
+ * can fall back to the file store instead of showing an empty platform.
+ */
+export async function fetchRemoteOpportunities(): Promise<Opportunity[] | null> {
+  if (!remoteConfigured()) return null
+  if (cache && Date.now() - cache.at < CACHE_MS) return cache.data
+
+  const out: Opportunity[] = []
+  for (let from = 0; ; from += PAGE) {
+    const { data, error } = await db()
+      .from('opportunities')
+      .select('*, opportunity_sources(name,url,dataset,retrieved_at,external_id), opportunity_requirements(id,text,mandatory,kind,source_page)')
+      .eq('is_published', true)
+      .order('deadline_local', { ascending: true, nullsFirst: false })
+      .range(from, from + PAGE - 1)
+    if (error) {
+      console.error('Supabase read failed:', error.message)
+      return null
+    }
+    const rows = (data ?? []) as any[]
+    for (const row of rows) {
+      const sources = Array.isArray(row.opportunity_sources) ? row.opportunity_sources : []
+      out.push(toOpportunity(row, sources[0] ?? null, row.opportunity_requirements ?? []))
+    }
+    if (rows.length < PAGE) break
+  }
+  cache = { at: Date.now(), data: out }
+  return out
+}
+
+export function clearRemoteCache() {
+  cache = null
+}
+
+function rowFor(o: Opportunity) {
+  const published = o.publishedAt ? String(o.publishedAt).slice(0, 10) : null
+  return {
+    slug: o.slug,
+    reference: o.reference,
+    title: o.title,
+    buyer: o.buyer,
+    buyer_type: o.buyerType,
+    category: categoryCode(o.category),
+    subcategory: o.subcategory ?? null,
+    type: o.type,
+    country_code: o.country,
+    state: o.state ?? null,
+    city: o.city ?? null,
+    summary: o.summary,
+    scope: o.scope ?? null,
+    published_at: published,
+    deadline_local: o.deadline?.local ?? null,
+    deadline_time_zone: o.deadline?.timeZone ?? null,
+    deadline_zone_source: o.deadline?.source ?? null,
+    deadline_note: o.deadline?.note ?? null,
+    deadline_evidence: o.deadline?.evidence ?? null,
+    status: o.status,
+    verification: o.verification,
+    last_checked_at: o.lastCheckedAt,
+    currency: o.currency,
+    estimated_value: o.estimatedValue,
+    value_basis: o.valueBasis,
+    tender_fee: o.tenderFee,
+    bid_security: o.bidSecurity,
+    site_visit: o.siteVisit,
+    pre_bid_meeting: o.preBidMeeting,
+    submission_method: o.submissionMethod,
+    submission_address: o.submissionAddress,
+    contact: o.contact,
+    documents: o.documents,
+    amendments: o.amendments,
+    tags: o.tags,
+    is_demo: o.isDemo,
+    is_published: true,
+    updated_at: new Date().toISOString(),
+  }
+}
+
+export interface RemoteWriteResult {
+  ok: boolean
+  created: number
+  updated: number
+  failed: number
+  error?: string
+}
+
+/** Write records to Supabase. Existing rows are matched on `slug`. */
+export async function upsertRemoteOpportunities(records: Opportunity[]): Promise<RemoteWriteResult> {
+  if (!remoteConfigured()) return { ok: false, created: 0, updated: 0, failed: 0, error: 'Supabase is not configured.' }
+  if (!records.length) return { ok: true, created: 0, updated: 0, failed: 0 }
+
+  const unique = new Map(records.map((o) => [o.slug, o]))
+  const list = [...unique.values()]
+  const slugs = list.map((o) => o.slug)
+
+  const existing = new Set<string>()
+  for (let i = 0; i < slugs.length; i += PAGE) {
+    const { data, error } = await db().from('opportunities').select('slug').in('slug', slugs.slice(i, i + PAGE))
+    if (error) return { ok: false, created: 0, updated: 0, failed: list.length, error: error.message }
+    for (const row of (data ?? []) as any[]) existing.add(row.slug)
+  }
+
+  const ids = new Map<string, string>()
+  let failed = 0
+  let firstError: string | undefined
+
+  for (let i = 0; i < list.length; i += 100) {
+    const chunk = list.slice(i, i + 100)
+    const { data, error } = await db().from('opportunities').upsert(chunk.map(rowFor), { onConflict: 'slug' }).select('id,slug')
+    if (error) {
+      failed += chunk.length
+      firstError = firstError ?? error.message
+      continue
+    }
+    for (const row of (data ?? []) as any[]) ids.set(row.slug, row.id)
+  }
+
+  // Source and requirement rows are replaced, not merged: the notice is the truth.
+  const written = [...ids.entries()]
+  const uuidList = written.map(([, id]) => id)
+  if (uuidList.length) {
+    await db().from('opportunity_sources').delete().in('opportunity_id', uuidList)
+    await db().from('opportunity_requirements').delete().in('opportunity_id', uuidList)
+
+    const sourceRows = written.map(([slug, id]) => {
+      const o = unique.get(slug)!
+      return {
+        opportunity_id: id,
+        name: o.source.name,
+        dataset: o.source.dataset,
+        url: o.source.url,
+        retrieved_at: o.source.retrievedAt || new Date().toISOString(),
+        external_id: o.source.externalId ?? null,
+      }
+    })
+    const requirementRows = written.flatMap(([slug, id]) => {
+      const o = unique.get(slug)!
+      return o.requirements.map((r, index) => ({
+        opportunity_id: id,
+        text: r.text,
+        mandatory: r.mandatory,
+        kind: r.kind,
+        source_page: r.sourcePage ?? null,
+        position: index,
+      }))
+    })
+    for (let i = 0; i < sourceRows.length; i += 100) {
+      const { error } = await db().from('opportunity_sources').insert(sourceRows.slice(i, i + 100))
+      if (error) {
+        failed += 1
+        firstError = firstError ?? error.message
+      }
+    }
+    for (let i = 0; i < requirementRows.length; i += 200) {
+      const { error } = await db().from('opportunity_requirements').insert(requirementRows.slice(i, i + 200))
+      if (error) {
+        failed += 1
+        firstError = firstError ?? error.message
+      }
+    }
+  }
+
+  clearRemoteCache()
+  const created = list.filter((o) => !existing.has(o.slug)).length
+  return {
+    ok: failed === 0,
+    created,
+    updated: written.length - created,
+    failed,
+    error: firstError,
+  }
+}

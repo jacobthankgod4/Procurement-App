@@ -5,8 +5,8 @@ import { listOpportunities } from '@/lib/data/store'
 export const dynamic = 'force-dynamic'
 export const metadata = { title: 'Browse by location' }
 
-export default function LocationsPage() {
-  const all = listOpportunities()
+export default async function LocationsPage() {
+  const all = await listOpportunities()
   const byCountry = new Map<string, { name: string; count: number; states: Set<string> }>()
   for (const o of all) {
     const entry = byCountry.get(o.country) ?? { name: o.countryName, count: 0, states: new Set<string>() }

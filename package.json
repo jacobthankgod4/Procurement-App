@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "test": "node --test tests/*.test.mjs",
     "fetch:opportunities": "node --experimental-strip-types scripts/fetch-opportunities.mts",
-    "sync": "node --experimental-strip-types scripts/fetch-opportunities.mts --limit=60"
+    "sync": "node --experimental-strip-types scripts/fetch-opportunities.mts --limit=60",
+    "push:supabase": "node --experimental-strip-types scripts/push-to-supabase.mts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.45.4",

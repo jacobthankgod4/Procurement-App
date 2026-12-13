@@ -176,3 +176,8 @@ export function categoryName(code: string | null | undefined): string {
   if (!code) return 'Other'
   return CATEGORIES.find((c) => c.code === code)?.name ?? 'Other'
 }
+
+/** Reverse lookup, for storage that keys on the code. Unknown names become OTHER. */
+export function categoryCode(name: string | null | undefined): string {
+  return CATEGORIES.find((c) => c.name === name)?.code ?? 'OTHER'
+}

@@ -13,7 +13,7 @@ export const dynamic = 'force-dynamic'
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
-  const opportunity = getOpportunity(slug)
+  const opportunity = await getOpportunity(slug)
   if (!opportunity) return { title: 'Opportunity not found' }
   return {
     title: opportunity.title,
@@ -23,12 +23,12 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function OpportunityPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
-  const opportunity = getOpportunity(slug)
+  const opportunity = await getOpportunity(slug)
   if (!opportunity) notFound()
 
   const resolved = resolveDeadline(opportunity.deadline)
   const match = scoreMatch(DEMO_ORGANISATION, opportunity)
-  const related = listOpportunities()
+  const related = (await listOpportunities())
     .filter((o) => o.id !== opportunity.id && (o.category === opportunity.category || o.country === opportunity.country))
     .slice(0, 3)
 
