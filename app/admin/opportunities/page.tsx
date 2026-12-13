@@ -10,6 +10,7 @@ export const metadata = { title: 'Opportunities' }
 
 export default async function AdminOpportunitiesPage() {
   const all = await listOpportunities()
+  const checks = await Promise.all(all.map(async (o) => canPublish(o, await verificationFor(o.id))))
   return (
     <>
       <PageHeader
@@ -31,8 +32,8 @@ export default async function AdminOpportunitiesPage() {
               </tr>
             </thead>
             <tbody>
-              {all.map((o) => {
-                const check = canPublish(o, verificationFor(o.id))
+              {all.map((o, i) => {
+                const check = checks[i]
                 return (
                   <tr key={o.id}>
                     <td className="mono text-[12px]">{o.reference}</td>

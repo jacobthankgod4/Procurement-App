@@ -34,7 +34,7 @@ export async function reviewAction(formData: FormData) {
     redirect('/admin/verification?error=' + encodeURIComponent('Unknown status.'))
   }
 
-  const existing = verificationFor(opportunityId)
+  const existing = await verificationFor(opportunityId)
   const from = existing?.status ?? 'unreviewed'
   if (existing && !canTransition(from, next as VerificationStatus)) {
     redirect('/admin/verification?error=' + encodeURIComponent(`Cannot move from ${from} to ${next}.`))
@@ -59,7 +59,7 @@ export async function reviewAction(formData: FormData) {
     checklist,
   }
 
-  setVerification(record, next as VerificationStatus)
+  await setVerification(record, next as VerificationStatus, undefined, session.preview ? undefined : undefined)
   revalidatePath('/admin/verification')
   revalidatePath('/opportunities')
   redirect('/admin/verification?saved=1')

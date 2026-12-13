@@ -1,14 +1,16 @@
 import Link from 'next/link'
 import { Badge, Card, Empty, PageHeader } from '@/components/ui'
 import { DeadlineCell } from '@/components/opportunity-bits'
-import { listOpportunities, load } from '@/lib/data/store'
+import { getSession } from '@/lib/auth/session'
+import { listOpportunities, loadForOrg } from '@/lib/data/store'
 import { CLASSIFICATION_LABEL, scoreMatch } from '@/lib/domain/matching'
 
 export const dynamic = 'force-dynamic'
 export const metadata = { title: 'Recommended for you' }
 
 export default async function RecommendedPage() {
-  const store = load()
+  const session = await getSession()
+  const store = await loadForOrg(session?.organisationId ?? 'org-demo')
   const profileIsReal = Boolean(store.organisation.profileSavedAt)
   const ranked = profileIsReal
     ? (await listOpportunities())

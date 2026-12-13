@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation'
 import { AlertTriangle, CalendarClock, ExternalLink, MapPin } from 'lucide-react'
 import { Badge, Callout, Card, DemoNotice, KeyValue, LinkButton, PageHeader } from '@/components/ui'
 import { DeadlineCell, StatusBadge, VerificationBadge } from '@/components/opportunity-bits'
-import { getOpportunity, listOpportunities, load } from '@/lib/data/store'
+import { getOpportunity, listOpportunities, loadForOrg } from '@/lib/data/store'
 import { getSession } from '@/lib/auth/session'
 import { formatDeadline, formatLocal, resolveDeadline } from '@/lib/domain/deadline'
 import { scoreMatch, CLASSIFICATION_LABEL } from '@/lib/domain/matching'
@@ -31,7 +31,7 @@ export default async function OpportunityPage({ params }: { params: Promise<{ sl
   // A match score uses the signed-in supplier's profile. An unsigned visitor
   // has no profile, so we do not score against the seeded demo data.
   const session = await getSession()
-  const org = session ? load().organisation : null
+  const org = session ? (await loadForOrg(session.organisationId)).organisation : null
   // Never score against seeded demo data: only a profile the supplier saved
   // themselves counts.
   const profileIsReal = Boolean(org?.profileSavedAt)

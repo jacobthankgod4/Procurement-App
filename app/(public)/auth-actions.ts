@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation'
 import { z } from 'zod'
 import { SESSION_COOKIE, encodeSession, previewSession, type Session } from '@/lib/auth/session'
 import { signIn, signUp, supabaseConfigured } from '@/lib/auth/supabase-server'
+import { ensureOrganisationForUser } from '@/lib/data/supabase-userdata'
 import { sendEmail } from '@/lib/messaging/brevo'
 
 const credentials = z.object({
@@ -42,12 +43,14 @@ export async function signInAction(formData: FormData) {
   if (supabaseConfigured()) {
     const result = await signIn(parsed.data.email, parsed.data.password)
     if (!result.ok) redirect('/login?error=' + encodeURIComponent(result.reason ?? 'Sign-in failed.'))
+    const userId = result.userId ?? 'supabase-user'
+    const orgId = (await ensureOrganisationForUser(userId, parsed.data.email, parsed.data.email.split('@')[0], parsed.data.email.split('@')[0], '')) ?? 'org-demo'
     await writeSession({
-      userId: result.userId ?? 'supabase-user',
+      userId,
       email: parsed.data.email,
       name: parsed.data.email.split('@')[0],
       role: 'supplier_owner',
-      organisationId: 'org-demo',
+      organisationId: orgId,
       preview: false,
     })
   } else {
@@ -76,12 +79,14 @@ export async function signUpAction(formData: FormData) {
     if (result.needsConfirmation) {
       redirect('/login?notice=' + encodeURIComponent('Check your email to confirm the account, then sign in.'))
     }
+    const userId = result.userId ?? 'supabase-user'
+    const orgId = (await ensureOrganisationForUser(userId, parsed.data.email, parsed.data.name, parsed.data.company, parsed.data.country)) ?? 'org-demo'
     await writeSession({
-      userId: result.userId ?? 'supabase-user',
+      userId,
       email: parsed.data.email,
       name: parsed.data.name,
       role: 'supplier_owner',
-      organisationId: 'org-demo',
+      organisationId: orgId,
       preview: false,
     })
   } else {

@@ -1,6 +1,7 @@
 import { Callout, Card, PageHeader, Stat } from '@/components/ui'
-import { load } from '@/lib/data/store'
-import { updateProfileAction } from '../actions'
+import { getSession } from '@/lib/auth/session'
+import { loadForOrg } from '@/lib/data/store'
+import { updateProfileAction, uploadDocumentAction } from '../actions'
 import { COUNTRY_ZONES } from '@/lib/domain/deadline'
 
 export const dynamic = 'force-dynamic'
@@ -10,9 +11,11 @@ const COUNTRY_OPTIONS = Object.keys(COUNTRY_ZONES)
   .sort()
   .map((code) => [code, new Intl.DisplayNames(['en'], { type: 'region' }).of(code) ?? code] as const)
 
-export default async function ProfilePage({ searchParams }: { searchParams: Promise<{ saved?: string; error?: string }> }) {
+export default async function ProfilePage({ searchParams }: { searchParams: Promise<{ saved?: string; error?: string; uploaded?: string }> }) {
   const params = await searchParams
-  const { organisation } = load()
+  const session = await getSession()
+  const store = await loadForOrg(session?.organisationId ?? 'org-demo')
+  const organisation = store.organisation
 
   return (
     <>
@@ -89,6 +92,29 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
           </Callout>
 
           <button type="submit" className="btn-primary">Save profile</button>
+        </form>
+      </Card>
+
+      <Card className="mt-4 p-5">
+        <h2 className="text-[15px] font-semibold">Private documents</h2>
+        <p className="mt-1 text-[12.5px] text-ink-500">Upload bid documents to your private storage. Requires Supabase storage.</p>
+        {params.uploaded && <div className="mb-3"><Callout tone="ok">Document uploaded.</Callout></div>}
+        {params.error && <div className="mb-3"><Callout tone="bad">{params.error}</Callout></div>}
+        <form action={uploadDocumentAction} className="mt-3 flex flex-wrap items-end gap-3">
+          <div>
+            <label className="label" htmlFor="file">File</label>
+            <input id="file" name="file" type="file" className="input" />
+          </div>
+          <div>
+            <label className="label" htmlFor="kind">Kind</label>
+            <select id="kind" name="kind" className="input">
+              <option value="other">Other</option>
+              <option value="certificate">Certificate</option>
+              <option value="registration">Registration</option>
+              <option value="financial">Financial</option>
+            </select>
+          </div>
+          <button type="submit" className="btn-primary">Upload</button>
         </form>
       </Card>
     </>

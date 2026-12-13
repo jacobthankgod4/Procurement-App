@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { z } from 'zod'
 import { listOpportunities } from '@/lib/data/store'
 import { filterOpportunities } from '@/lib/domain/search'
+import { checkRateLimit, clientKey } from '@/lib/rate-limit'
 
 const query = z.object({
   q: z.string().max(120).optional(),
@@ -15,6 +16,10 @@ const query = z.object({
 })
 
 export async function GET(request: Request) {
+  const rl = checkRateLimit(clientKey(request) + ':opp', 60, 60_000)
+  if (!rl.allowed) {
+    return NextResponse.json({ error: { code: 'RATE_LIMITED', message: 'Too many requests. Try again later.' } }, { status: 429, headers: { 'Retry-After': String(Math.ceil((rl.resetAt - Date.now()) / 1000)) } })
+  }
   const url = new URL(request.url)
   const parsed = query.safeParse(Object.fromEntries(url.searchParams))
   if (!parsed.success) {

@@ -1,4 +1,5 @@
 import { Badge, Callout, Card, Empty, PageHeader } from '@/components/ui'
+import { getSession } from '@/lib/auth/session'
 import { notifications } from '@/lib/data/store'
 import { markReadAction } from '../actions'
 
@@ -6,7 +7,8 @@ export const dynamic = 'force-dynamic'
 export const metadata = { title: 'Notifications' }
 
 export default async function NotificationsPage() {
-  const list = notifications()
+  const session = await getSession()
+  const list = await notifications(session?.organisationId)
   const unread = list.filter((n) => !n.read).length
 
   return (

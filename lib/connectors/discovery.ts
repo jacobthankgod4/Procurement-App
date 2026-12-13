@@ -347,7 +347,7 @@ export async function runDiscovery(options: { limit?: number; days?: number; sou
     .map((e) => ({ record: toOpportunity(e.candidate, new Date().toISOString()), closes: e.closes }))
     .sort((a, b) => a.closes - b.closes)
 
-  const store = load()
+  const store = await load()
   // A hosted instance starts with an empty file store, so the records already in
   // the database are the ones a run must compare against.
   const remote = remoteConfigured() ? (await fetchRemoteOpportunities()) ?? [] : []

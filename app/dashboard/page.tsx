@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { Badge, Callout, Card, Empty, PageHeader, Stat } from '@/components/ui'
 import { OpportunityCard } from '@/components/opportunity-card'
 import { getSession } from '@/lib/auth/session'
-import { listOpportunities, load, savedIds } from '@/lib/data/store'
+import { listOpportunities, loadForOrg, savedIds } from '@/lib/data/store'
 import { resolveDeadline } from '@/lib/domain/deadline'
 import { scoreMatch } from '@/lib/domain/matching'
 import { filterOpportunities } from '@/lib/domain/search'
@@ -13,9 +13,9 @@ export const metadata = { title: 'Dashboard' }
 
 export default async function DashboardPage() {
   const session = await getSession()
-  const store = load()
+  const store = await loadForOrg(session?.organisationId ?? 'org-demo')
   const all = await listOpportunities()
-  const saved = savedIds()
+  const saved = await savedIds(session?.organisationId)
   const open = filterOpportunities(all, { closing: 'open' })
   const closingSoon = open.filter((o) => {
     const r = resolveDeadline(o.deadline)

@@ -11,6 +11,7 @@ export const metadata = { title: 'Verification queue' }
 export default async function VerificationQueuePage({ searchParams }: { searchParams: Promise<{ error?: string; saved?: string }> }) {
   const params = await searchParams
   const all = (await listOpportunities()).filter((o) => !['archived'].includes(o.verification))
+  const records = await Promise.all(all.map((o) => verificationFor(o.id)))
 
   return (
     <>
@@ -24,8 +25,8 @@ export default async function VerificationQueuePage({ searchParams }: { searchPa
       {params.error && <div className="mb-4"><Callout tone="bad" title="Not saved">{params.error}</Callout></div>}
 
       <div className="space-y-4">
-        {all.map((o) => {
-          const record = verificationFor(o.id)
+        {all.map((o, i) => {
+          const record = records[i]
           const check = canPublish(o, record)
           const moves = TRANSITIONS[o.verification] ?? []
           return (

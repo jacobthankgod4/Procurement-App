@@ -9,6 +9,8 @@
 
 import { createHmac, timingSafeEqual, randomUUID } from 'node:crypto'
 import { cookies } from 'next/headers'
+import { createServerClient } from '@supabase/ssr'
+import { getUserOrgId } from '@/lib/data/supabase-userdata'
 
 export const SESSION_COOKIE = 'ph_session'
 
@@ -67,6 +69,41 @@ export function canManageMoney(role: Role) {
 
 export async function getSession(): Promise<Session | null> {
   const jar = await cookies()
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL
+  const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+  if (url && anon) {
+    try {
+      const supabase = createServerClient(url, anon, {
+        cookies: {
+          getAll() { return jar.getAll() },
+          setAll(cookiesToSet) {
+            cookiesToSet.forEach(({ name, value, options }) => jar.set(name, value, options))
+          },
+        },
+      })
+      const { data } = await supabase.auth.getUser()
+      const user = data?.user
+      if (user) {
+        // look up organisation id from profiles via service role is not available here;
+        // fall back to the stored cookie value if it matches, else org-demo.
+        const stored = decodeSession(jar.get(SESSION_COOKIE)?.value)
+        let orgId = stored && stored.userId === user.id ? stored.organisationId : null
+        if (!orgId || orgId === 'org-demo') {
+          orgId = (await getUserOrgId(user.id)) ?? orgId ?? 'org-demo'
+        }
+        return {
+          userId: user.id,
+          email: user.email ?? '',
+          name: (user.user_metadata?.full_name as string) || user.email?.split('@')[0] || 'User',
+          role: 'supplier_owner',
+          organisationId: orgId,
+          preview: false,
+        }
+      }
+    } catch {
+      // fall through to cookie session
+    }
+  }
   return decodeSession(jar.get(SESSION_COOKIE)?.value)
 }
 

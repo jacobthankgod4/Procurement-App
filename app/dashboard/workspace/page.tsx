@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { Badge, Callout, Card, Empty, PageHeader } from '@/components/ui'
-import { listOpportunities, load, savedIds } from '@/lib/data/store'
+import { getSession } from '@/lib/auth/session'
+import { listOpportunities, loadForOrg, savedIds } from '@/lib/data/store'
 import { titleCase } from '@/lib/utils'
 import { requirementAction } from '../actions'
 
@@ -8,8 +9,9 @@ export const dynamic = 'force-dynamic'
 export const metadata = { title: 'Bid workspace' }
 
 export default async function WorkspacePage() {
-  const store = load()
-  const saved = new Set(savedIds())
+  const session = await getSession()
+  const store = await loadForOrg(session?.organisationId ?? 'org-demo')
+  const saved = new Set(await savedIds(session?.organisationId))
   const inProgress = (await listOpportunities()).filter((o) => saved.has(o.id))
 
   return (

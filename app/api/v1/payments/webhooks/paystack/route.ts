@@ -33,7 +33,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ received: true, ignored: 'No reference in the event.' })
   }
 
-  const order = findOrder(event.reference)
+  const order = await findOrder(event.reference)
   if (!order) {
     return NextResponse.json({ received: true, ignored: 'Unknown order reference.' })
   }
@@ -43,6 +43,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ received: true, refused: decision.reason }, { status: 200 })
   }
 
-  const settled = markOrderPaid(order.reference, event.providerReference)
+  const settled = await markOrderPaid(order.reference, event.providerReference)
   return NextResponse.json({ received: true, settled: settled.ok, order: order.reference })
 }

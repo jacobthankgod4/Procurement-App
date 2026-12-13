@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { Badge, Callout, Card, Empty, PageHeader, Stat } from '@/components/ui'
-import { orders, load } from '@/lib/data/store'
+import { getSession } from '@/lib/auth/session'
+import { orders, loadForOrg } from '@/lib/data/store'
 import { CATALOGUE } from '@/lib/domain/pricing'
 import { money } from '@/lib/utils'
 import { paystackConfigured } from '@/lib/payments/providers'
@@ -10,8 +11,9 @@ export const dynamic = 'force-dynamic'
 export const metadata = { title: 'Billing' }
 
 export default async function BillingPage() {
-  const list = orders()
-  const store = load()
+  const session = await getSession()
+  const list = await orders(session?.organisationId)
+  const store = await loadForOrg(session?.organisationId ?? 'org-demo')
   const paid = list.filter((o) => o.status === 'paid')
   const configured = paystackConfigured()
 

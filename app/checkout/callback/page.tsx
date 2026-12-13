@@ -29,7 +29,7 @@ export default async function CheckoutCallbackPage({ searchParams }: { searchPar
 
   // The webhook is the source of truth. This page only reads the order state;
   // it never grants access from the redirect alone.
-  const order = findOrder(reference)
+  const order = await findOrder(reference)
 
   return (
     <div className="min-h-screen">

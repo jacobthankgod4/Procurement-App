@@ -14,7 +14,8 @@ if (!remoteConfigured()) {
   process.exit(1)
 }
 
-const records = load().opportunities.filter((o) => !o.isDemo)
+const store = await load()
+const records = store.opportunities.filter((o) => !o.isDemo)
 console.log(`Copying ${records.length} records to Supabase…`)
 
 const result = await upsertRemoteOpportunities(records)

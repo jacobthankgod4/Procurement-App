@@ -37,7 +37,7 @@ export async function startCheckout(formData: FormData) {
     createdAt: new Date().toISOString(),
     paidAt: null,
   }
-  addOrder(order)
+  await addOrder(order, session.organisationId)
 
   const result = await initialisePaystack({
     email: session.email,

@@ -1,14 +1,16 @@
 import Link from 'next/link'
 import { Card, Empty, PageHeader } from '@/components/ui'
 import { OpportunityCard } from '@/components/opportunity-card'
-import { listOpportunities, load } from '@/lib/data/store'
+import { getSession } from '@/lib/auth/session'
+import { listOpportunities, loadForOrg } from '@/lib/data/store'
 import { toggleSaveAction } from '../actions'
 
 export const dynamic = 'force-dynamic'
 export const metadata = { title: 'Saved opportunities' }
 
 export default async function WatchlistPage() {
-  const store = load()
+  const session = await getSession()
+  const store = await loadForOrg(session?.organisationId ?? 'org-demo')
   const all = await listOpportunities()
   const byId = new Map(all.map((o) => [o.id, o]))
   const savedAll = store.watchlists.flatMap((w) => w.opportunityIds)

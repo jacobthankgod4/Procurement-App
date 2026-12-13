@@ -8,10 +8,11 @@ export const dynamic = 'force-dynamic'
 
 export default async function AdminOverviewPage() {
   const all = await listOpportunities()
-  const paid = orders().filter((o) => o.status === 'paid')
+  const paid = (await orders()).filter((o) => o.status === 'paid')
   const revenue = paid.reduce((sum, o) => sum + o.amount, 0)
   const awaiting = all.filter((o) => ['unreviewed', 'under_review', 'needs_clarification'].includes(o.verification))
-  const blocked = all.filter((o) => !canPublish(o, verificationFor(o.id)).ok)
+  const verifications = await Promise.all(all.map((o) => verificationFor(o.id)))
+  const blocked = all.filter((o, i) => !canPublish(o, verifications[i]).ok)
   const list = integrations()
   const ready = list.filter((i) => i.state !== 'not_configured')
 

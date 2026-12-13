@@ -1,5 +1,5 @@
 import { Callout, Card, PageHeader } from '@/components/ui'
-import { load } from '@/lib/data/store'
+import { loadForOrg } from '@/lib/data/store'
 import { saveSearchAction } from '../actions'
 import { getSession } from '@/lib/auth/session'
 import { brevoEmailConfigured, brevoSmsConfigured, brevoWhatsAppConfigured } from '@/lib/messaging/brevo'
@@ -8,8 +8,8 @@ export const dynamic = 'force-dynamic'
 export const metadata = { title: 'Settings' }
 
 export default async function SettingsPage() {
-  const store = load()
   const session = await getSession()
+  const store = await loadForOrg(session?.organisationId ?? 'org-demo')
 
   return (
     <>
