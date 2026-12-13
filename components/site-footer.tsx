@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import Image from 'next/image'
 
 const COLUMNS: { title: string; links: [string, string][] }[] = [
   {
@@ -67,11 +68,8 @@ export function SiteFooter() {
 
         <div className="mt-10 grid gap-10 md:grid-cols-[1.4fr_repeat(3,1fr)]">
           <div>
-            <div className="flex items-center gap-2.5">
-              <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-secondary text-[13px] font-bold text-white">
-                PN
-              </span>
-              <span className="text-[16px] font-semibold text-ink">ProcureNow</span>
+            <div className="flex items-center">
+              <Image src="/procurenow-logo.png" alt="ProcureNow" width={2158} height={436} className="h-9 w-auto" />
             </div>
             <p className="mt-3 max-w-xs text-[12.5px] leading-relaxed text-ink-500">
               Procurement intelligence, tender discovery and bid support for suppliers, contractors and consultants.

@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import Image from 'next/image'
 import { getSession } from '@/lib/auth/session'
 
 const LINKS: [string, string][] = [
@@ -15,11 +16,8 @@ export async function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur">
       <div className="container-page flex h-16 items-center justify-between gap-4">
-        <Link href="/" className="flex items-center gap-2.5" aria-label="ProcureNow home">
-          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-secondary text-[13px] font-bold text-white">
-            PN
-          </span>
-          <span className="text-[16px] font-semibold tracking-tight text-ink">ProcureNow</span>
+        <Link href="/" className="flex items-center" aria-label="ProcureNow home">
+          <Image src="/procurenow-logo.png" alt="ProcureNow" width={2158} height={436} className="h-9 w-auto" priority />
         </Link>
 
         <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
