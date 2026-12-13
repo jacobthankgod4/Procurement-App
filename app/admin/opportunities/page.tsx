@@ -49,7 +49,7 @@ export default async function AdminOpportunitiesPage() {
                       {check.ok ? (
                         <Badge tone="ok">Ready</Badge>
                       ) : (
-                        <span className="text-[11.5px] text-bad">{check.blockers[0]}</span>
+                        <span className="text-[13px] text-bad">{check.blockers[0]}</span>
                       )}
                     </td>
                   </tr>

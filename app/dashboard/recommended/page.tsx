@@ -44,7 +44,7 @@ export default async function RecommendedPage() {
                 </div>
                 <div className="text-right">
                   <Badge tone={match.score >= 70 ? 'ok' : match.score >= 45 ? 'warn' : 'neutral'}>{match.score}% profile match</Badge>
-                  <p className="mt-1 text-[11.5px] text-ink-400">{CLASSIFICATION_LABEL[match.classification]}</p>
+                  <p className="mt-1 text-[13px] text-ink-400">{CLASSIFICATION_LABEL[match.classification]}</p>
                 </div>
               </div>
               <ul className="mt-3 grid gap-1.5 sm:grid-cols-2">

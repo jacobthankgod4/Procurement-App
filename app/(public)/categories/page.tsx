@@ -24,7 +24,7 @@ export default async function CategoriesPage() {
           <Link key={category} href={`/opportunities?category=${encodeURIComponent(category)}`} className="card p-4 transition-shadow hover:shadow-pop">
             <div className="flex items-center justify-between gap-3">
               <p className="text-[14px] font-medium">{titleCase(category)}</p>
-              <span className="num rounded-full bg-canvas px-2 py-0.5 text-[11.5px] text-ink-500">{count}</span>
+              <span className="num rounded-full bg-canvas px-2 py-0.5 text-[13px] text-ink-500">{count}</span>
             </div>
             <p className="mt-1 text-[12px] text-ink-400">Open the filtered list for this category.</p>
           </Link>

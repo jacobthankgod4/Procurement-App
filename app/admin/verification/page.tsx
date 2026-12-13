@@ -48,7 +48,7 @@ export default async function VerificationQueuePage({ searchParams }: { searchPa
               {!check.ok && (
                 <ul className="mt-2 space-y-0.5">
                   {check.blockers.map((b) => (
-                    <li key={b} className="text-[11.5px] text-bad">· {b}</li>
+                    <li key={b} className="text-[13px] text-bad">· {b}</li>
                   ))}
                 </ul>
               )}

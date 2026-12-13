@@ -59,7 +59,7 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
             <div>
               <p className="text-[12px] text-ink-400">Total due</p>
               <p className="num text-[24px] font-semibold">{money(item.price, item.currency)}</p>
-              <p className="text-[11.5px] text-ink-400">{item.interval === 'month' ? 'per month' : 'one off'}</p>
+              <p className="text-[13px] text-ink-400">{item.interval === 'month' ? 'per month' : 'one off'}</p>
             </div>
             <form action={startCheckout}>
               <input type="hidden" name="plan" value={item.id} />

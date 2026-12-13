@@ -134,7 +134,7 @@ export default async function HomePage() {
                 <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-lg bg-secondary text-white">
                   <step.icon className="h-5 w-5" aria-hidden />
                 </div>
-                <p className="mt-2 text-[11.5px] font-semibold uppercase tracking-[0.08em] text-ink-400">
+                <p className="mt-2 text-[13px] font-semibold uppercase tracking-[0.08em] text-ink-400">
                   Step {index + 1}
                 </p>
                 <h3 className="mt-1 text-[16px] font-semibold text-ink">{step.title}</h3>
@@ -234,7 +234,7 @@ export default async function HomePage() {
               ['Categories', String(categories.length), 'Sectors covered'],
             ].map(([label, value, hint]) => (
               <Card key={label} className="px-4 py-3.5">
-                <p className="text-[11.5px] font-medium uppercase tracking-[0.06em] text-ink-400">{label}</p>
+                <p className="text-[13px] font-medium uppercase tracking-[0.06em] text-ink-400">{label}</p>
                 <p className="num mt-1.5 text-[24px] font-semibold leading-none text-ink">{value}</p>
                 <p className="mt-1.5 text-[12px] text-ink-400">{hint}</p>
               </Card>

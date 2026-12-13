@@ -54,7 +54,7 @@ export default async function WorkspacePage() {
                   <li key={r.id} className="flex items-start justify-between gap-3 py-2.5">
                     <div>
                       <p className="text-[13px]">{r.text}</p>
-                      <p className="mt-0.5 text-[11.5px] text-ink-400">
+                      <p className="mt-0.5 text-[13px] text-ink-400">
                         {titleCase(r.kind)} · {r.mandatory ? 'mandatory' : 'scored'}
                       </p>
                     </div>
@@ -73,7 +73,7 @@ export default async function WorkspacePage() {
               </ul>
 
               <div className="mt-3 rounded-lg bg-canvas p-3">
-                <p className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-ink-400">Private documents</p>
+                <p className="text-[13px] font-semibold uppercase tracking-[0.06em] text-ink-400">Private documents</p>
                 <p className="mt-1 text-[12.5px] text-ink-500">
                   Document upload is not enabled yet. Nothing you type here leaves this machine.
                 </p>

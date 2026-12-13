@@ -35,7 +35,7 @@ export default async function AdminOverviewPage() {
               <li key={item.id} className="flex items-center justify-between gap-3 border-b border-line pb-2 last:border-0">
                 <div>
                   <p className="text-[13px] font-medium">{item.name}</p>
-                  <p className="text-[11.5px] text-ink-400">{item.purpose}</p>
+                  <p className="text-[13px] text-ink-400">{item.purpose}</p>
                 </div>
                 <Badge tone={item.state === 'configured' ? 'ok' : item.state === 'test_mode' ? 'warn' : 'neutral'}>
                   {item.state.replace(/_/g, ' ')}

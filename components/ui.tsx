@@ -50,7 +50,7 @@ export function PageHeader({ eyebrow, title, description, actions }: { eyebrow?:
   return (
     <header className="mb-6 flex flex-wrap items-start justify-between gap-4 border-b border-line pb-5">
       <div className="max-w-3xl">
-        {eyebrow && <p className="mb-1.5 text-[11.5px] font-semibold uppercase tracking-[0.12em] text-ink-400">{eyebrow}</p>}
+        {eyebrow && <p className="mb-1.5 text-[13px] font-semibold uppercase tracking-[0.12em] text-ink-400">{eyebrow}</p>}
         <h1 className="text-[24px] font-semibold leading-tight sm:text-[28px]">{title}</h1>
         {description && <p className="mt-2 text-[13.5px] leading-relaxed text-ink-500">{description}</p>}
       </div>
@@ -63,7 +63,7 @@ export function Stat({ label, value, hint, tone = 'neutral' }: { label: string; 
   const accent = { neutral: 'text-ink', brand: 'text-secondary-700', ok: 'text-ok', warn: 'text-warn', bad: 'text-bad' }[tone]
   return (
     <div className="card px-4 py-3.5">
-      <p className="text-[11.5px] font-medium uppercase tracking-[0.06em] text-ink-400">{label}</p>
+      <p className="text-[13px] font-medium uppercase tracking-[0.06em] text-ink-400">{label}</p>
       <p className={cn('num mt-1.5 text-[22px] font-semibold leading-none', accent)}>{value}</p>
       {hint && <p className="mt-1.5 text-[12px] leading-snug text-ink-400">{hint}</p>}
     </div>
@@ -103,7 +103,7 @@ export function KeyValue({ items, columns = 2 }: { items: [string, ReactNode][];
     <dl className={cn('grid gap-x-6 gap-y-3.5', columns === 1 ? '' : columns === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2')}>
       {items.map(([key, value]) => (
         <div key={key}>
-          <dt className="text-[11px] font-medium uppercase tracking-[0.05em] text-ink-400">{key}</dt>
+          <dt className="text-[12.5px] font-medium uppercase tracking-[0.05em] text-ink-400">{key}</dt>
           <dd className="mt-0.5 text-[13.5px] leading-snug text-ink">{value}</dd>
         </div>
       ))}

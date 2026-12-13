@@ -74,7 +74,7 @@ export function SiteFooter() {
             <p className="mt-3 max-w-xs text-[12.5px] leading-relaxed text-ink-500">
               Procurement intelligence, tender discovery and bid support for suppliers, contractors and consultants.
             </p>
-            <p className="mt-4 max-w-sm text-[11.5px] leading-relaxed text-ink-400">
+            <p className="mt-4 max-w-sm text-[13px] leading-relaxed text-ink-400">
               ProcureNow is an independent service. It is not a government agency, procurement authority or tender
               board, and it does not control access to public tenders or influence any award.
             </p>
@@ -93,7 +93,7 @@ export function SiteFooter() {
           </div>
           {COLUMNS.map((column) => (
             <div key={column.title}>
-              <p className="text-[11.5px] font-semibold uppercase tracking-[0.08em] text-ink-400">{column.title}</p>
+              <p className="text-[13px] font-semibold uppercase tracking-[0.08em] text-ink-400">{column.title}</p>
               <ul className="mt-3 space-y-2">
                 {column.links.map(([href, label]) => (
                   <li key={href}>
@@ -106,7 +106,7 @@ export function SiteFooter() {
             </div>
           ))}
         </div>
-        <div className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-6 text-[11.5px] text-ink-400">
+        <div className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-6 text-[13px] text-ink-400">
           <p>© {new Date().getFullYear()} ProcureNow. Prices are shown before payment and are not a promise of an award.</p>
           <p>Original public notices always stay reachable at their source.</p>
         </div>

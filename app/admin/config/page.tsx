@@ -28,10 +28,10 @@ export default function AdminConfigPage() {
                 <p className="mt-1 text-[12px] leading-relaxed text-ink-400">{item.note}</p>
               </div>
               <div className="text-right">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.05em] text-ink-400">Needs</p>
+                <p className="text-[12.5px] font-semibold uppercase tracking-[0.05em] text-ink-400">Needs</p>
                 <ul className="mt-1 space-y-0.5">
                   {item.requires.map((key) => (
-                    <li key={key} className="mono text-[11px] text-ink-500">{key}</li>
+                    <li key={key} className="mono text-[12.5px] text-ink-500">{key}</li>
                   ))}
                 </ul>
               </div>

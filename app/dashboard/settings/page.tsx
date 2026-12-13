@@ -57,13 +57,13 @@ export default async function SettingsPage() {
             <li key={search.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-line px-3 py-2">
               <div>
                 <p className="text-[13px] font-medium">{search.name}</p>
-                <p className="text-[11.5px] text-ink-400">
+                <p className="text-[13px] text-ink-400">
                   {search.query || 'no keyword'}
                   {search.category ? ` · ${search.category}` : ''}
                   {search.country ? ` · ${search.country}` : ''} · {search.frequency}
                 </p>
               </div>
-              <span className="text-[11.5px] text-ink-400">In-app only</span>
+              <span className="text-[13px] text-ink-400">In-app only</span>
             </li>
           ))}
           {store.searches.length === 0 && <li className="text-[13px] text-ink-500">No saved search yet.</li>}

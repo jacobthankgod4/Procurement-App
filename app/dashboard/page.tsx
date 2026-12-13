@@ -70,7 +70,7 @@ export default async function DashboardPage() {
                   <Link href={`/opportunities/${o.slug}`} className="text-[13.5px] font-medium hover:text-brand-700">
                     {o.title}
                   </Link>
-                  <p className="mt-0.5 text-[11.5px] text-ink-400">
+                  <p className="mt-0.5 text-[13px] text-ink-400">
                     {o.buyer} · {o.countryName}
                   </p>
                 </div>
@@ -89,7 +89,7 @@ export default async function DashboardPage() {
                 <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-brand" aria-hidden />
                 <span>
                   {event.what}
-                  <span className="block text-[11px] text-ink-400">{new Date(event.at).toLocaleString()}</span>
+                  <span className="block text-[12.5px] text-ink-400">{new Date(event.at).toLocaleString()}</span>
                 </span>
               </li>
             ))}

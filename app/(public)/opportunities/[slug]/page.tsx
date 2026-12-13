@@ -88,22 +88,22 @@ export default async function OpportunityPage({ params }: { params: Promise<{ sl
             <p className="mt-3 text-[14px] leading-relaxed text-ink-700">{opportunity.summary}</p>
             {opportunity.scope && (
               <div className="mt-4 rounded-lg bg-canvas p-3">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-400">Scope</p>
+                <p className="text-[12.5px] font-semibold uppercase tracking-[0.06em] text-ink-400">Scope</p>
                 <p className="mt-1 text-[13px] leading-relaxed text-ink-700">{opportunity.scope}</p>
               </div>
             )}
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-400">Closing</p>
+                <p className="text-[12.5px] font-semibold uppercase tracking-[0.06em] text-ink-400">Closing</p>
                 <div className="mt-1">
                   <DeadlineCell opportunity={opportunity} />
                 </div>
-                <p className="mt-1 text-[11.5px] leading-relaxed text-ink-400">{opportunity.deadline?.note}</p>
+                <p className="mt-1 text-[13px] leading-relaxed text-ink-400">{opportunity.deadline?.note}</p>
               </div>
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-400">Published</p>
+                <p className="text-[12.5px] font-semibold uppercase tracking-[0.06em] text-ink-400">Published</p>
                 <p className="num mt-1 text-[13px]">{formatLocal(opportunity.publishedAt)}</p>
-                <p className="mt-2 text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-400">Last checked</p>
+                <p className="mt-2 text-[12.5px] font-semibold uppercase tracking-[0.06em] text-ink-400">Last checked</p>
                 <p className="mt-1 text-[13px]">
                   {opportunity.lastCheckedAt ? new Date(opportunity.lastCheckedAt).toLocaleString() : 'Not checked yet'}
                 </p>
@@ -122,7 +122,7 @@ export default async function OpportunityPage({ params }: { params: Promise<{ sl
                 <li key={r.id} className="flex items-start justify-between gap-3 py-2.5">
                   <div>
                     <p className="text-[13.5px]">{r.text}</p>
-                    <p className="mt-0.5 text-[11.5px] text-ink-400">
+                    <p className="mt-0.5 text-[13px] text-ink-400">
                       {titleCase(r.kind)}
                       {r.mandatory ? ' · mandatory' : ' · scored'}
                       {r.sourcePage ? ` · page ${r.sourcePage}` : ''}
@@ -222,7 +222,7 @@ export default async function OpportunityPage({ params }: { params: Promise<{ sl
                 </li>
               ))}
             </ul>
-            <p className="mt-3 text-[11px] leading-relaxed text-ink-400">
+            <p className="mt-3 text-[12.5px] leading-relaxed text-ink-400">
               This score compares your profile with the notice. It is not an eligibility decision.
             </p>
             {session ? (
@@ -263,7 +263,7 @@ export default async function OpportunityPage({ params }: { params: Promise<{ sl
                   <Link href={`/opportunities/${r.slug}`} className="text-[12.5px] text-ink-500 hover:text-brand-700">
                     {r.title}
                   </Link>
-                  <p className="text-[11px] text-ink-400">
+                  <p className="text-[12.5px] text-ink-400">
                     {r.countryName} · {titleCase(r.category)}
                   </p>
                 </li>

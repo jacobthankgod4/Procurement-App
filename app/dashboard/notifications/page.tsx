@@ -38,7 +38,7 @@ export default async function NotificationsPage() {
                 {!notification.read && <Badge tone="brand">New</Badge>}
               </div>
               <p className="mt-1 text-[12.5px] leading-relaxed text-ink-500">{notification.body}</p>
-              <p className="mt-1 text-[11px] text-ink-400">{new Date(notification.createdAt).toLocaleString()}</p>
+              <p className="mt-1 text-[12.5px] text-ink-400">{new Date(notification.createdAt).toLocaleString()}</p>
             </div>
           </Card>
         ))}

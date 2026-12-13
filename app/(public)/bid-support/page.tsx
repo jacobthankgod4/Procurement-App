@@ -35,7 +35,7 @@ export default function BidSupportPage() {
             <LinkButton href={`/dashboard/support`} variant="primary" className="mt-4">
               Request this package
             </LinkButton>
-            <p className="mt-2 text-[11px] leading-relaxed text-ink-400">{feeDisclosure(pack)}</p>
+            <p className="mt-2 text-[12.5px] leading-relaxed text-ink-400">{feeDisclosure(pack)}</p>
           </Card>
         ))}
       </div>

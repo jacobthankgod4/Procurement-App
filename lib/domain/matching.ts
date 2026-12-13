@@ -70,7 +70,7 @@ export function scoreMatch(org: Organisation | null, opportunity: Opportunity): 
     score += WEIGHTS.type
     reasons.push({ label: 'Opportunity type', ok: true, detail: 'A supply or bid notice suits a product supplier.' })
   } else {
-    reasons.push({ label: 'Opportunity type', ok: true, detail: 'This is a services-type notice; confirm the scope suits you.' })
+    reasons.push({ label: 'Opportunity type', ok: true, detail: `This is a ${opportunity.type.replace(/_/g, ' ')} notice; confirm the scope suits you.` })
   }
 
   score += Math.round((WEIGHTS.profile * org.profileComplete) / 100)

@@ -43,7 +43,7 @@ export default function PricingPage() {
               ))}
             </ul>
             <div className="mt-4 border-t border-line pt-3">
-              <p className="text-[11.5px] leading-relaxed text-ink-400">{feeDisclosure(item)}</p>
+              <p className="text-[13px] leading-relaxed text-ink-400">{feeDisclosure(item)}</p>
             </div>
             <Link
               href={item.price === 0 ? '/register' : `/checkout?plan=${item.id}`}
@@ -52,7 +52,7 @@ export default function PricingPage() {
               {item.price === 0 ? 'Create free account' : 'Choose this'}
             </Link>
             {item.requiresScopeAgreement && (
-              <p className="mt-2 text-[11px] leading-relaxed text-ink-400">
+              <p className="mt-2 text-[12.5px] leading-relaxed text-ink-400">
                 Scope is agreed in writing before payment. No award is promised.
               </p>
             )}

@@ -79,13 +79,13 @@
     @apply mt-1 text-[12px] text-ink-400;
   }
   .badge {
-    @apply inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11.5px] font-medium;
+    @apply inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[13px] font-medium;
   }
   .table-base {
     @apply w-full text-left text-sm;
   }
   .table-base th {
-    @apply border-b border-line px-3 py-2.5 text-[11.5px] font-semibold uppercase tracking-[0.05em] text-ink-400;
+    @apply border-b border-line px-3 py-2.5 text-[13px] font-semibold uppercase tracking-[0.05em] text-ink-400;
   }
   .table-base td {
     @apply border-b border-line/70 px-3 py-3 align-top text-[13px] text-ink;

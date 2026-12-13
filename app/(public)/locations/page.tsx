@@ -29,7 +29,7 @@ export default async function LocationsPage() {
             <Link key={code} href={`/opportunities?country=${code}`} className="card p-4 transition-shadow hover:shadow-pop">
               <div className="flex items-center justify-between gap-3">
                 <p className="text-[14px] font-medium">{entry.name}</p>
-                <span className="num rounded-full bg-canvas px-2 py-0.5 text-[11.5px] text-ink-500">{entry.count}</span>
+                <span className="num rounded-full bg-canvas px-2 py-0.5 text-[13px] text-ink-500">{entry.count}</span>
               </div>
               <p className="mt-1 text-[12px] text-ink-400">
                 {entry.states.size ? [...entry.states].slice(0, 3).join(' · ') : 'No state recorded'}
