@@ -60,4 +60,15 @@ Not tested with two organisations.
 
 ## Visual checks
 
-Not done. No screenshots were taken and no breakpoint was reviewed. The user should check 360px, 768px and 1440px on the home page, the browse page, an opportunity page and the sample report.
+Screenshots were taken on the production site and saved in `screenshots/`:
+
+- `home-desktop-2.png` — home hero at 1440px.
+- `home-desktop-opportunities.png` — recently published and Nigeria sections at 1440px.
+- `home-mobile-hero.png` — home at 390px.
+- `home-mobile.png` — statistics and list at 390px.
+- `sample-report-desktop.png` — sample report at 1440px.
+- `opportunity-desktop.png` — a Nigerian notice at 1440px.
+
+Checked: no horizontal overflow at 390px (`scrollWidth` 375, `innerWidth` 390), the card list renders, and the research label and report card appear.
+
+Not checked: 360px, 768px, 1024px and 1920px; keyboard navigation; a screen reader.

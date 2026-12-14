@@ -72,7 +72,7 @@ Base commit: `403e66e`.
 - Invitation email delivery and the invite → accept flow.
 - Two-role approval.
 - The admin data-quality page as a signed-in staff user.
-- Visual review at each breakpoint. Only HTTP status and rendered text were checked.
+- Visual review at each breakpoint. Screenshots were taken at 1440px and 390px only; 360px, 768px, 1024px and 1920px were not viewed.
 
 ## Needs real credentials or human work
 
