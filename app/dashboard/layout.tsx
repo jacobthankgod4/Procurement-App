@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import { redirect } from 'next/navigation'
-import { Bell, BookmarkCheck, Briefcase, CreditCard, FolderOpen, LifeBuoy, LayoutDashboard, Settings, UserRound } from 'lucide-react'
+import { Bell, BookmarkCheck, Briefcase, CheckSquare, CreditCard, FolderOpen, LifeBuoy, LayoutDashboard, Settings, UserRound } from 'lucide-react'
 import { Badge } from '@/components/ui'
 import { getSession } from '@/lib/auth/session'
 import { signOutAction } from '../(public)/auth-actions'
@@ -13,6 +13,7 @@ const NAV: { href: string; label: string; icon: typeof LayoutDashboard }[] = [
   { href: '/dashboard/recommended', label: 'Recommended', icon: Briefcase },
   { href: '/dashboard/watchlist', label: 'Saved opportunities', icon: BookmarkCheck },
   { href: '/dashboard/workspace', label: 'Bid workspace', icon: FolderOpen },
+  { href: '/dashboard/approvals', label: 'Approvals', icon: CheckSquare },
   { href: '/dashboard/support', label: 'Bid support', icon: LifeBuoy },
   { href: '/dashboard/notifications', label: 'Notifications', icon: Bell },
   { href: '/dashboard/billing', label: 'Billing', icon: CreditCard },

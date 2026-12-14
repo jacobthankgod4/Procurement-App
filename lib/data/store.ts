@@ -42,7 +42,15 @@ export function loadFile(): Store {
     writeFile(fresh)
     return fresh
   }
-  return JSON.parse(fs.readFileSync(FILE, 'utf8')) as Store
+  const parsed = JSON.parse(fs.readFileSync(FILE, 'utf8')) as Store
+  if (parsed.organisation) {
+    parsed.organisation.accountType = parsed.organisation.accountType ?? 'company'
+    parsed.organisation.approvalPolicy = parsed.organisation.approvalPolicy ?? { requireApprovalForBid: false, approvers: [] }
+  }
+  for (const o of parsed.opportunities ?? []) {
+    o.bidderScope = o.bidderScope ?? 'any'
+  }
+  return parsed
 }
 
 export function writeFile(store: Store) {
@@ -85,7 +93,13 @@ export async function loadStore(): Promise<Store> {
     writeFile(fresh)
     return fresh
   }
-  return JSON.parse(fs.readFileSync(FILE, 'utf8')) as Store
+  const parsed = JSON.parse(fs.readFileSync(FILE, 'utf8')) as Store
+  if (parsed.organisation) {
+    parsed.organisation.accountType = parsed.organisation.accountType ?? 'company'
+    parsed.organisation.approvalPolicy = parsed.organisation.approvalPolicy ?? { requireApprovalForBid: false, approvers: [] }
+  }
+  for (const o of parsed.opportunities ?? []) o.bidderScope = o.bidderScope ?? 'any'
+  return parsed
 }
 
 export async function loadForOrg(orgId: string): Promise<Store> {
@@ -189,7 +203,7 @@ export async function updateOrganisation(patch: Partial<Organisation>, orgId?: s
   }
   const store = loadFile()
   const countryName = patch.country ? (new Intl.DisplayNames(['en'], { type: 'region' }).of(patch.country) ?? patch.country) : store.organisation.countryName
-  store.organisation = { ...store.organisation, ...patch, countryName, profileSavedAt: new Date().toISOString() }
+  store.organisation = { ...store.organisation, ...patch, countryName, profileSavedAt: new Date().toISOString(), accountType: patch.accountType ?? store.organisation.accountType ?? 'company', approvalPolicy: patch.approvalPolicy ?? store.organisation.approvalPolicy ?? { requireApprovalForBid: false, approvers: [] } }
   store.activity.unshift({ id: crypto.randomUUID(), at: new Date().toISOString(), what: 'Business profile updated.' })
   writeFile(store)
   return store.organisation
@@ -317,6 +331,38 @@ export async function markNotificationsRead(orgId?: string) {
   store.notifications = store.notifications.map((n) => ({ ...n, read: true }))
   writeFile(store)
   return store.notifications
+}
+
+export async function bidWorkspaces(orgId?: string) {
+  if (orgId && orgId !== 'org-demo' && remote.userDataConfigured()) {
+    return remote.getBidWorkspacesRemote(orgId)
+  }
+  return []
+}
+
+export async function setApprovalStatus(workspaceId: string, status: 'draft' | 'pending_approval' | 'approved' | 'rejected', note: string | null, orgId?: string, approvedBy?: string | null) {
+  if (orgId && orgId !== 'org-demo' && remote.userDataConfigured()) {
+    await remote.setApprovalStatusRemote(orgId, workspaceId, status, note, approvedBy ?? null)
+  }
+}
+
+export async function updateApprovalPolicy(policy: { requireApprovalForBid: boolean; approvers: string[] }, orgId?: string) {
+  if (orgId && orgId !== 'org-demo' && remote.userDataConfigured()) {
+    await remote.updateApprovalPolicyRemote(orgId, policy)
+  }
+}
+
+export async function inviteMember(email: string, role: string, orgId?: string, invitedBy?: string) {
+  if (orgId && orgId !== 'org-demo' && remote.userDataConfigured()) {
+    await remote.inviteMemberRemote(orgId, email, role, invitedBy ?? '')
+  }
+}
+
+export async function listMembers(orgId?: string) {
+  if (orgId && orgId !== 'org-demo' && remote.userDataConfigured()) {
+    return remote.listMembersRemote(orgId)
+  }
+  return []
 }
 
 export function clearCache() { clearRemoteCache() }

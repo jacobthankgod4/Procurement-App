@@ -20,22 +20,33 @@ type Params = { [key: string]: string | string[] | undefined }
 export default async function OpportunitiesPage({ searchParams }: { searchParams: Promise<Params> }) {
   const params = await searchParams
   const pick = (key: string) => (typeof params[key] === 'string' ? (params[key] as string) : '')
+  const scopeParam = pick('scope')
   const filters: Filters = {
     q: pick('q'),
     category: pick('category'),
     country: pick('country'),
     type: pick('type'),
     verification: pick('verification'),
+    bidderScope: scopeParam === 'individual' || scopeParam === 'company' || scopeParam === 'any' ? (scopeParam as Filters['bidderScope']) : undefined,
     closing: (pick('closing') as Filters['closing']) || 'any',
     sort: (pick('sort') as Filters['sort']) || 'relevance',
   }
 
   const session = await getSession()
   const all = await listOpportunities()
-  const results = filterOpportunities(all, filters)
   const org = session ? (await loadForOrg(session.organisationId)).organisation : null
   const profileIsReal = Boolean(org?.profileSavedAt)
-  const matchFor = (o: (typeof all)[number]) => (profileIsReal ? scoreMatch(org, o).score : null)
+  const accountType = org?.accountType ?? (session ? 'company' : null)
+  // When the user has not chosen a scope filter, show only opportunities that
+  // match their account type. Individuals see individual and any-scope notices;
+  // companies see company and any-scope notices.
+  let scopedAll = all
+  if (!scopeParam && accountType) {
+    const allowed = accountType === 'individual' ? ['individual', 'any'] : ['company', 'any']
+    scopedAll = all.filter((o) => allowed.includes(o.bidderScope))
+  }
+  const results = filterOpportunities(scopedAll, filters)
+  const matchFor = (o: (typeof all)[number]) => (profileIsReal ? scoreMatch(org!, o).score : null)
   const categories = [...new Set(all.map((o) => o.category))].sort()
   /* Dedupe by code: a new tuple per record defeats Set, which duplicated options. */
   const countries = [...new Map(all.map((o) => [o.country, o.countryName] as const)).entries()].sort((a, b) => a[1].localeCompare(b[1]))
@@ -53,6 +64,12 @@ export default async function OpportunitiesPage({ searchParams }: { searchParams
           <strong>Tip:</strong> Create a free profile to see a fit score on every opportunity and get recommendations ranked for your business.
           {' '}
           <Link href="/register" className="font-semibold underline">Get started</Link>
+        </div>
+      )}
+      {session && accountType && (
+        <div className="mb-6 rounded-xl border border-line bg-white px-4 py-3 text-[13px] text-ink-500">
+          Showing opportunities open to <strong className="text-ink">{accountType === 'individual' ? 'individual consultants' : 'companies'}</strong>.
+          {' '}Change your account type in your profile, or use the bidder scope filter to see all notices.
         </div>
       )}
       <div className="grid gap-6 lg:grid-cols-[260px_1fr]">
@@ -101,6 +118,17 @@ export default async function OpportunitiesPage({ searchParams }: { searchParams
                     {titleCase(t)}
                   </option>
                 ))}
+              </select>
+            </div>
+            <div>
+              <label htmlFor="scope" className="label">
+                Bidder scope
+              </label>
+              <select id="scope" name="scope" defaultValue={scopeParam} className="input">
+                <option value="">My account type</option>
+                <option value="individual">Individual consultants</option>
+                <option value="company">Companies</option>
+                <option value="any">Unrestricted</option>
               </select>
             </div>
             <div>

@@ -4,7 +4,7 @@ import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { z } from 'zod'
 import { getSession } from '@/lib/auth/session'
-import { addSearch, addSupportRequest, markNotificationsRead, toggleRequirement, toggleSaved, updateOrganisation } from '@/lib/data/store'
+import { addSearch, addSupportRequest, inviteMember, markNotificationsRead, setApprovalStatus, toggleRequirement, toggleSaved, updateOrganisation } from '@/lib/data/store'
 import { uploadDocumentRemote } from '@/lib/data/supabase-userdata'
 import { sendEmail } from '@/lib/messaging/brevo'
 
@@ -63,6 +63,27 @@ export async function updateProfileAction(formData: FormData) {
   }, session.organisationId)
   revalidatePath('/dashboard/profile')
   redirect('/dashboard/profile?saved=1')
+}
+
+export async function setApprovalStatusAction(formData: FormData) {
+  const session = await getSession()
+  if (!session) redirect('/login')
+  const workspaceId = String(formData.get('workspaceId') ?? '')
+  const status = String(formData.get('status') ?? 'pending_approval') as 'draft' | 'pending_approval' | 'approved' | 'rejected'
+  const note = String(formData.get('note') ?? '').trim() || null
+  if (workspaceId) await setApprovalStatus(workspaceId, status, note, session.organisationId, session.userId)
+  revalidatePath('/dashboard/approvals')
+  redirect('/dashboard/approvals?sent=1')
+}
+
+export async function inviteMemberAction(formData: FormData) {
+  const session = await getSession()
+  if (!session) redirect('/login')
+  const email = String(formData.get('email') ?? '').trim()
+  const role = String(formData.get('role') ?? 'supplier_member')
+  if (email) await inviteMember(email, role, session.organisationId, session.userId)
+  revalidatePath('/dashboard/settings')
+  redirect('/dashboard/settings?invited=1')
 }
 
 export async function markReadAction() {

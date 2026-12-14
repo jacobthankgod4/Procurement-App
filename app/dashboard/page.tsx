@@ -59,6 +59,23 @@ export default async function DashboardPage() {
         <Stat label="Profile complete" value={`${store.organisation.profileComplete}%`} hint="A fuller profile sharpens the match" tone="brand" />
       </div>
 
+      {!profileIsReal && (
+        <Card className="mb-6 p-5">
+          <h2 className="text-[15px] font-semibold">Get started (supplier onboarding)</h2>
+          <p className="mt-1 text-[12.5px] text-ink-500">Complete these steps to unlock matching and recommendations.</p>
+          <ul className="mt-3 space-y-2 text-[13px] text-ink-500">
+            <li>· {store.organisation.name ? '✓' : '○'} Save your business profile</li>
+            <li>· {store.organisation.categories.length ? '✓' : '○'} Add at least one category</li>
+            <li>· {store.organisation.products.length ? '✓' : '○'} List your products or services</li>
+            <li>· {store.organisation.coverage.length ? '✓' : '○'} Set where you deliver</li>
+            <li>· Upload bid documents in the profile page</li>
+          </ul>
+          <div className="mt-3">
+            <Link href="/dashboard/profile" className="btn-primary btn-sm">Complete profile</Link>
+          </div>
+        </Card>
+      )}
+
       <div className="mt-6 grid gap-5 lg:grid-cols-2">
         <Card className="p-5">
           <h2 className="text-[15px] font-semibold">Recommended for you</h2>

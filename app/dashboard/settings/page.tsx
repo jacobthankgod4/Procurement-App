@@ -1,15 +1,17 @@
 import { Callout, Card, PageHeader } from '@/components/ui'
-import { loadForOrg } from '@/lib/data/store'
-import { saveSearchAction } from '../actions'
+import { loadForOrg, listMembers } from '@/lib/data/store'
+import { inviteMemberAction, saveSearchAction } from '../actions'
 import { getSession } from '@/lib/auth/session'
 import { brevoEmailConfigured, brevoSmsConfigured, brevoWhatsAppConfigured } from '@/lib/messaging/brevo'
 
 export const dynamic = 'force-dynamic'
 export const metadata = { title: 'Settings' }
 
-export default async function SettingsPage() {
+export default async function SettingsPage({ searchParams }: { searchParams: Promise<{ invited?: string }> }) {
+  const params = await searchParams
   const session = await getSession()
   const store = await loadForOrg(session?.organisationId ?? 'org-demo')
+  const members = await listMembers(session?.organisationId)
 
   return (
     <>
@@ -47,6 +49,38 @@ export default async function SettingsPage() {
           </p>
         </Card>
       </div>
+
+      <Card className="mt-4 p-5">
+        <h2 className="text-[15px] font-semibold">Team members</h2>
+        <p className="mt-1 text-[12.5px] text-ink-500">Invite colleagues with a role. They accept by signing in with the invited email.</p>
+        {params?.invited && <div className="mt-3"><Callout tone="ok">Invitation recorded.</Callout></div>}
+        <ul className="mt-3 space-y-2">
+          {members.map((m) => (
+            <li key={m.email} className="flex items-center justify-between rounded-lg border border-line px-3 py-2 text-[13px]">
+              <span>{m.email}</span>
+              <span className="text-ink-400">{m.role.replace(/_/g, ' ')}{m.accepted ? ' · accepted' : ' · pending'}</span>
+            </li>
+          ))}
+          {members.length === 0 && <li className="text-[13px] text-ink-500">No invitations yet.</li>}
+        </ul>
+        <form action={inviteMemberAction} className="mt-4 grid gap-3 sm:grid-cols-[1fr_160px_auto]">
+          <div>
+            <label htmlFor="email" className="label">Email</label>
+            <input id="email" name="email" type="email" required className="input" placeholder="colleague@company.com" />
+          </div>
+          <div>
+            <label htmlFor="role" className="label">Role</label>
+            <select id="role" name="role" className="input">
+              <option value="supplier_member">Member</option>
+              <option value="supplier_owner">Owner</option>
+              <option value="bid_specialist">Bid specialist</option>
+            </select>
+          </div>
+          <div className="flex items-end">
+            <button type="submit" className="btn-primary">Invite</button>
+          </div>
+        </form>
+      </Card>
 
       <Card className="mt-4 p-5">
         <h2 className="text-[15px] font-semibold">Saved searches</h2>

@@ -103,6 +103,9 @@ export interface Opportunity {
   amendments: { date: string; summary: string; incorporated: boolean }[]
   tags: string[]
   isDemo: boolean
+  // Who may bid on this notice, derived from the notice text. 'any' means no
+  // restriction was stated.
+  bidderScope: 'individual' | 'company' | 'any'
 }
 
 export interface Organisation {
@@ -122,6 +125,10 @@ export interface Organisation {
   // Set when the supplier saves their own profile. Null means the record is
   // still the seeded demo data and must not be used for a match score.
   profileSavedAt: string | null
+  // 'individual' = a single consultant; 'company' = an organisation.
+  accountType: 'individual' | 'company'
+  // Approval policy for this organisation.
+  approvalPolicy: { requireApprovalForBid: boolean; approvers: string[] }
 }
 
 export interface Watchlist {

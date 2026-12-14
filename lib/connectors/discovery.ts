@@ -4,6 +4,7 @@ import type { Opportunity } from '../domain/types.ts'
 import { planDeadline, resolveDeadline } from '../domain/deadline.ts'
 import { market, marketFor } from '../engines/countries.ts'
 import { SEARCH_TERMS, classifyCategory } from '../domain/categories.ts'
+import { classifyBidderScope } from '../domain/bidder-scope.ts'
 
 const UA = 'ProcureNow/1.0 (opportunity discovery)'
 const BROWSER_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
@@ -293,6 +294,7 @@ function toOpportunity(c: Candidate, retrievedAt: string): Opportunity {
     contact: null, requirements: [{ id: 'R1', text: 'The notice document has not been read yet, so its mandatory requirements are unknown. Copy them out of the notice before any bid decision.', mandatory: true, kind: 'document', status: 'missing', sourcePage: null }],
     source: { name: c.sourceName, dataset: c.dataset, url: c.url, retrievedAt, externalId: String(c.externalId) },
     documents: [], amendments: [], tags: sector.code ? [sector.code] : [], isDemo: false,
+    bidderScope: classifyBidderScope({ title: c.title, summary: c.title, scope: null, type, tags: sector.code ? [sector.code] : [] }),
   }
 }
 

@@ -11,6 +11,7 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import type { Deadline, Opportunity, Requirement } from '../domain/types.ts'
 import { categoryCode, categoryName } from '../domain/categories.ts'
+import { classifyBidderScope } from '../domain/bidder-scope.ts'
 
 const PAGE = 500
 const CACHE_MS = 20_000
@@ -106,6 +107,9 @@ function toOpportunity(row: any, source: any, requirements: any[]): Opportunity 
     amendments: Array.isArray(row.amendments) ? row.amendments : [],
     tags: Array.isArray(row.tags) ? row.tags : [],
     isDemo: Boolean(row.is_demo),
+    bidderScope: (row.bidder_scope === 'individual' || row.bidder_scope === 'company' || row.bidder_scope === 'any')
+      ? row.bidder_scope
+      : classifyBidderScope({ title: String(row.title), summary: String(row.summary), scope: row.scope ?? null, type: row.type, tags: Array.isArray(row.tags) ? row.tags : [] }),
   }
 }
 
@@ -184,6 +188,7 @@ function rowFor(o: Opportunity) {
     amendments: o.amendments,
     tags: o.tags,
     is_demo: o.isDemo,
+    bidder_scope: o.bidderScope ?? 'any',
     is_published: true,
     updated_at: new Date().toISOString(),
   }

@@ -9,6 +9,7 @@ export interface Filters {
   verification?: string
   status?: string
   buyer?: string
+  bidderScope?: 'individual' | 'company' | 'any'
   closing?: 'any' | '7' | '14' | '30' | 'open'
   sort?: 'relevance' | 'closing' | 'published'
 }
@@ -33,6 +34,7 @@ export function filterOpportunities(all: Opportunity[], filters: Filters, now = 
     if (filters.verification && o.verification !== filters.verification) return false
     if (filters.status && o.status !== filters.status) return false
     if (filters.buyer && !o.buyer.toLowerCase().includes(filters.buyer.toLowerCase())) return false
+    if (filters.bidderScope && o.bidderScope !== filters.bidderScope) return false
     if (filters.closing && filters.closing !== 'any' && filters.closing !== 'open') {
       const resolved = resolveDeadline(o.deadline, now)
       if (!resolved.valid || resolved.expired) return false

@@ -15,8 +15,9 @@ const credentials = z.object({
 
 const registration = credentials.extend({
   name: z.string().min(2, 'Enter your name.'),
-  company: z.string().min(2, 'Enter your company name.'),
+  company: z.string().optional().default(''),
   country: z.string().min(2, 'Choose a country.'),
+  accountType: z.enum(['individual', 'company']).default('company'),
   terms: z.literal('on', { errorMap: () => ({ message: 'Please accept the terms.' }) }),
 })
 
@@ -67,10 +68,14 @@ export async function signUpAction(formData: FormData) {
     name: formData.get('name'),
     company: formData.get('company'),
     country: formData.get('country'),
+    accountType: formData.get('accountType'),
     terms: formData.get('terms'),
   })
   if (!parsed.success) {
     redirect('/register?error=' + encodeURIComponent(parsed.error.issues[0].message))
+  }
+  if (parsed.data.accountType === 'company' && (!parsed.data.company || parsed.data.company.trim().length < 2)) {
+    redirect('/register?error=' + encodeURIComponent('Enter your company name.'))
   }
 
   if (supabaseConfigured()) {
@@ -80,7 +85,8 @@ export async function signUpAction(formData: FormData) {
       redirect('/login?notice=' + encodeURIComponent('Check your email to confirm the account, then sign in.'))
     }
     const userId = result.userId ?? 'supabase-user'
-    const orgId = (await ensureOrganisationForUser(userId, parsed.data.email, parsed.data.name, parsed.data.company, parsed.data.country)) ?? 'org-demo'
+    const orgName = parsed.data.company && parsed.data.company.trim().length >= 2 ? parsed.data.company : parsed.data.name
+    const orgId = (await ensureOrganisationForUser(userId, parsed.data.email, parsed.data.name, orgName, parsed.data.country, parsed.data.accountType)) ?? 'org-demo'
     await writeSession({
       userId,
       email: parsed.data.email,

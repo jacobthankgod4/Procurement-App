@@ -59,6 +59,7 @@ export const DEMO_OPPORTUNITIES: Opportunity[] = [
     amendments: [],
     tags: ['wheelchairs', 'mobility', 'medical'],
     isDemo: true,
+    bidderScope: 'company',
   },
   {
     id: 'DEMO-0002',
@@ -101,6 +102,7 @@ export const DEMO_OPPORTUNITIES: Opportunity[] = [
     amendments: [{ date: '2026-12-09', summary: 'Submission moved from email to portal upload (demo).', incorporated: false }],
     tags: ['solar', 'energy', 'installation'],
     isDemo: true,
+    bidderScope: 'company',
   },
   {
     id: 'DEMO-0003',
@@ -141,6 +143,7 @@ export const DEMO_OPPORTUNITIES: Opportunity[] = [
     amendments: [],
     tags: ['laptops', 'ict', 'education'],
     isDemo: true,
+    bidderScope: 'company',
   },
   {
     id: 'DEMO-0004',
@@ -181,6 +184,7 @@ export const DEMO_OPPORTUNITIES: Opportunity[] = [
     amendments: [],
     tags: ['cleaning', 'facilities', 'framework'],
     isDemo: true,
+    bidderScope: 'company',
   },
   {
     id: 'DEMO-0005',
@@ -221,6 +225,7 @@ export const DEMO_OPPORTUNITIES: Opportunity[] = [
     amendments: [],
     tags: ['spares', 'ambulance', 'framework'],
     isDemo: true,
+    bidderScope: 'company',
   },
   {
     id: 'DEMO-0006',
@@ -261,6 +266,7 @@ export const DEMO_OPPORTUNITIES: Opportunity[] = [
     amendments: [],
     tags: ['furniture', 'office', 'installation'],
     isDemo: true,
+    bidderScope: 'company',
   },
   {
     id: 'DEMO-0007',
@@ -300,6 +306,7 @@ export const DEMO_OPPORTUNITIES: Opportunity[] = [
     amendments: [],
     tags: ['agriculture', 'distribution', 'logistics'],
     isDemo: true,
+    bidderScope: 'company',
   },
   {
     id: 'DEMO-0008',
@@ -340,6 +347,7 @@ export const DEMO_OPPORTUNITIES: Opportunity[] = [
     amendments: [],
     tags: ['consulting', 'monitoring', 'water'],
     isDemo: true,
+    bidderScope: 'individual',
   },
 ]
 
@@ -358,6 +366,8 @@ export const DEMO_ORGANISATION: Organisation = {
   profileComplete: 55,
   plan: 'free',
   profileSavedAt: null,
+  accountType: 'company',
+  approvalPolicy: { requireApprovalForBid: false, approvers: [] },
 }
 
 export const DEMO_WATCHLISTS: Watchlist[] = [

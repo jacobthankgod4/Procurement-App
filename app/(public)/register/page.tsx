@@ -59,6 +59,15 @@ export default async function RegisterPage({ searchParams }: { searchParams: Pro
           <Card className="mt-5 p-5">
             <form action={signUpAction} className="space-y-4">
               <div>
+                <label htmlFor="accountType" className="label">
+                  I am registering as
+                </label>
+                <select id="accountType" name="accountType" required className="input" defaultValue="company">
+                  <option value="company">A company or organisation</option>
+                  <option value="individual">An individual consultant</option>
+                </select>
+              </div>
+              <div>
                 <label htmlFor="name" className="label">
                   Your name
                 </label>
@@ -66,9 +75,9 @@ export default async function RegisterPage({ searchParams }: { searchParams: Pro
               </div>
               <div>
                 <label htmlFor="company" className="label">
-                  Company name
+                  Company or organisation name (optional for individuals)
                 </label>
-                <input id="company" name="company" required autoComplete="organization" className="input" />
+                <input id="company" name="company" autoComplete="organization" className="input" />
               </div>
               <div>
                 <label htmlFor="country" className="label">
@@ -84,7 +93,7 @@ export default async function RegisterPage({ searchParams }: { searchParams: Pro
               </div>
               <div>
                 <label htmlFor="email" className="label">
-                  Work email
+                  Email
                 </label>
                 <input id="email" name="email" type="email" required autoComplete="email" className="input" />
               </div>

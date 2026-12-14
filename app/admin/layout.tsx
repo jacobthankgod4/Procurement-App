@@ -11,6 +11,7 @@ const NAV: [string, string][] = [
   ['/admin', 'Overview'],
   ['/admin/opportunities', 'Opportunities'],
   ['/admin/verification', 'Verification queue'],
+  ['/admin/extract', 'AI extraction'],
   ['/admin/config', 'Configuration'],
 ]
 

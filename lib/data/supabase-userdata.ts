@@ -62,13 +62,15 @@ export async function getOrganisation(orgId: string): Promise<Organisation | nul
       profileComplete: Number(o.profile_complete ?? 0),
       plan: (o.plan ?? 'free') as Organisation['plan'],
       profileSavedAt: s?.updated_at ? String(s.updated_at) : null,
+      accountType: (o.account_type === 'individual' ? 'individual' : 'company') as Organisation['accountType'],
+      approvalPolicy: (o.approval_policy && typeof o.approval_policy === 'object') ? o.approval_policy : { requireApprovalForBid: false, approvers: [] },
     }
   } catch {
     return null
   }
 }
 
-export async function ensureOrganisationForUser(userId: string, email: string, name: string, company: string, country: string): Promise<string | null> {
+export async function ensureOrganisationForUser(userId: string, email: string, name: string, company: string, country: string, accountType: 'individual' | 'company' = 'company'): Promise<string | null> {
   if (!userDataConfigured()) return null
   try {
     // Profile may already exist.
@@ -81,6 +83,7 @@ export async function ensureOrganisationForUser(userId: string, email: string, n
       country_code: code,
       plan: 'free',
       profile_complete: 0,
+      account_type: accountType,
     }).select('id').single()
     if (orgErr || !org) return null
 
@@ -114,6 +117,8 @@ export async function updateOrganisationRemote(orgId: string, patch: Partial<Org
       country_code: patch.country ?? o.country_code,
       profile_complete: patch.profileComplete ?? o.profile_complete,
       plan: patch.plan ?? o.plan,
+      account_type: patch.accountType ?? o.account_type ?? 'company',
+      approval_policy: patch.approvalPolicy ?? o.approval_policy ?? { requireApprovalForBid: false, approvers: [] },
       updated_at: new Date().toISOString(),
     }).eq('id', orgId)
     await db().from('supplier_profiles').upsert({
@@ -469,6 +474,81 @@ export async function getRequirementTicks(orgId: string, opportunitySlug: string
     return out
   } catch {
     return {}
+  }
+}
+
+export async function getBidWorkspacesRemote(orgId: string): Promise<{ id: string; opportunitySlug: string; opportunityTitle: string; stage: string; approvalStatus: string; approvalNote: string | null; createdAt: string }[]> {
+  if (!userDataConfigured()) return []
+  try {
+    const { data } = await db().from('bid_workspaces').select('id,stage,approval_status,approval_note,created_at,opportunities(slug,title)').eq('organisation_id', orgId).order('created_at', { ascending: false })
+    return (data ?? []).map((r: any) => ({
+      id: String(r.id),
+      opportunitySlug: String(r.opportunities?.slug ?? ''),
+      opportunityTitle: String(r.opportunities?.title ?? 'Opportunity'),
+      stage: String(r.stage ?? 'open'),
+      approvalStatus: String(r.approval_status ?? 'draft'),
+      approvalNote: r.approval_note ?? null,
+      createdAt: String(r.created_at),
+    }))
+  } catch {
+    return []
+  }
+}
+
+export async function setApprovalStatusRemote(orgId: string, workspaceId: string, status: 'draft' | 'pending_approval' | 'approved' | 'rejected', note: string | null, approvedBy: string | null): Promise<boolean> {
+  if (!userDataConfigured()) return false
+  try {
+    await db().from('bid_workspaces').update({
+      approval_status: status,
+      approval_note: note,
+      approved_by: approvedBy,
+      approved_at: status === 'approved' || status === 'rejected' ? new Date().toISOString() : null,
+    }).eq('id', workspaceId).eq('organisation_id', orgId)
+    await db().from('notifications').insert({
+      organisation_id: orgId,
+      title: 'Approval ' + status.replace('_', ' '),
+      body: 'Bid workspace approval status changed to ' + status.replace('_', ' ') + '.',
+      href: '/dashboard/approvals',
+    })
+    return true
+  } catch {
+    return false
+  }
+}
+
+export async function updateApprovalPolicyRemote(orgId: string, policy: { requireApprovalForBid: boolean; approvers: string[] }): Promise<boolean> {
+  if (!userDataConfigured()) return false
+  try {
+    await db().from('organisations').update({ approval_policy: policy, updated_at: new Date().toISOString() }).eq('id', orgId)
+    return true
+  } catch {
+    return false
+  }
+}
+
+export async function inviteMemberRemote(orgId: string, email: string, role: string, invitedBy: string): Promise<boolean> {
+  if (!userDataConfigured()) return false
+  try {
+    await db().from('organisation_invitations').upsert({
+      organisation_id: orgId,
+      email,
+      role,
+      invited_by: invitedBy,
+      expires_at: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
+    })
+    return true
+  } catch {
+    return false
+  }
+}
+
+export async function listMembersRemote(orgId: string): Promise<{ email: string; role: string; accepted: boolean }[]> {
+  if (!userDataConfigured()) return []
+  try {
+    const { data } = await db().from('organisation_invitations').select('email,role,accepted_at').eq('organisation_id', orgId)
+    return (data ?? []).map((r: any) => ({ email: String(r.email), role: String(r.role), accepted: Boolean(r.accepted_at) }))
+  } catch {
+    return []
   }
 }
 
