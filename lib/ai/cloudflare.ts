@@ -25,6 +25,26 @@ export interface ChatResult {
   reason?: string
 }
 
+/**
+ * Workers AI answers in more than one shape. The chat models put the text in
+ * choices[0].message.content, and result.response holds either the same text or
+ * an object when the model answered with JSON. Read all of them.
+ */
+function textFromResult(result: any): string {
+  if (typeof result === 'string') return result.trim()
+  if (!result || typeof result !== 'object') return ''
+  const content = result.choices?.[0]?.message?.content
+  if (typeof content === 'string' && content.trim()) return content.trim()
+  if (Array.isArray(content)) {
+    const joined = content.map((part: any) => (typeof part === 'string' ? part : String(part?.text ?? ''))).join('')
+    if (joined.trim()) return joined.trim()
+  }
+  const response = result.response
+  if (typeof response === 'string' && response.trim()) return response.trim()
+  if (response && typeof response === 'object') return JSON.stringify(response)
+  return ''
+}
+
 export async function cloudflareChat(prompt: string): Promise<ChatResult> {
   if (!cloudflareAiConfigured()) {
     return { ok: false, reason: 'CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN are not set.' }
@@ -50,7 +70,7 @@ export async function cloudflareChat(prompt: string): Promise<ChatResult> {
       const detail = body?.errors?.[0]?.message ?? `Cloudflare answered ${res.status}.`
       return { ok: false, reason: String(detail) }
     }
-    const text = typeof body.result?.response === 'string' ? body.result.response : ''
+    const text = textFromResult(body.result)
     if (!text) return { ok: false, reason: 'Cloudflare returned no text.' }
     return { ok: true, text }
   } catch (error: any) {
