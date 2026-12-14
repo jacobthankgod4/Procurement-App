@@ -9,6 +9,7 @@ const LINKS: [string, string][] = [
   ['/categories', 'Categories'],
   ['/how-it-works', 'How it works'],
   ['/pricing', 'Pricing'],
+  ['/sample-intelligence-report', 'Sample report'],
   ['/bid-support', 'Bid support'],
   ['/learn', 'Learning centre'],
 ]

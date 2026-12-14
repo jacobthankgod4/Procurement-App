@@ -10,6 +10,7 @@ export const metadata = { title: 'Admin' }
 const NAV: [string, string][] = [
   ['/admin', 'Overview'],
   ['/admin/opportunities', 'Opportunities'],
+  ['/admin/data-quality', 'Data quality'],
   ['/admin/verification', 'Verification queue'],
   ['/admin/extract', 'AI extraction'],
   ['/admin/config', 'Configuration'],

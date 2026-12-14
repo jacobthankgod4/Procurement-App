@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { Badge } from '@/components/ui'
-import { DeadlineCell, StatusBadge, VerificationBadge } from '@/components/opportunity-bits'
+import { DeadlineCell, ResearchBadge, StatusBadge, VerificationBadge } from '@/components/opportunity-bits'
 import type { Opportunity } from '@/lib/domain/types'
 import { titleCase } from '@/lib/utils'
 
@@ -19,6 +19,7 @@ export function OpportunityCard({
           <div className="flex flex-wrap items-center gap-1.5">
             <StatusBadge status={opportunity.status} />
             {opportunity.verification !== 'unreviewed' && <VerificationBadge status={opportunity.verification} />}
+            <ResearchBadge opportunity={opportunity} />
             {opportunity.isDemo && <Badge tone="warn">Demo</Badge>}
             {showMatch && (
               <Badge tone={matchScore! >= 70 ? 'ok' : matchScore! >= 45 ? 'warn' : 'neutral'}>
@@ -45,9 +46,12 @@ export function OpportunityCard({
 
       <div className="mt-3 flex flex-wrap items-end justify-between gap-3 border-t border-line pt-3">
         <DeadlineCell opportunity={opportunity} />
-        <div className="flex items-center gap-2 text-[13px] text-ink-400">
+        <div className="flex flex-col items-end gap-0.5 text-[13px] text-ink-400">
           <span className="mono">{opportunity.reference}</span>
-          <span aria-hidden>·</span>
+          <span className="text-[12px]">
+            {opportunity.source?.name || 'Source not recorded'}
+            {opportunity.lastCheckedAt ? ` · checked ${new Date(opportunity.lastCheckedAt).toLocaleDateString('en-GB')}` : ' · not checked yet'}
+          </span>
           <Link href={`/opportunities/${opportunity.slug}`} className="link">
             View details
           </Link>

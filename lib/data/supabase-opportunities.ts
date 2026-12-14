@@ -12,6 +12,7 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import type { Deadline, Opportunity, Requirement } from '../domain/types.ts'
 import { categoryCode, categoryName } from '../domain/categories.ts'
 import { classifyBidderScope } from '../domain/bidder-scope.ts'
+import { isPlaceholderRequirement } from '../domain/research.ts'
 
 const PAGE = 500
 const CACHE_MS = 20_000
@@ -32,12 +33,37 @@ function db(): SupabaseClient {
   return client
 }
 
-function countryName(code: string): string {
+/**
+ * Country codes found in live notices that are not current ISO 3166-1 alpha-2.
+ * FX was the ISO code for metropolitan France before 1997, and notices from the
+ * EU procurement service still carry it. UK is the common non-ISO form of GB.
+ * No other code is guessed: an unknown code is shown with a warning instead.
+ */
+const COUNTRY_ALIASES: Record<string, string> = { FX: 'FR', UK: 'GB' }
+
+function displayCountryName(code: string): string {
+  const iso = COUNTRY_ALIASES[code] ?? code
   try {
-    return new Intl.DisplayNames(['en'], { type: 'region' }).of(code) || code
+    const name = new Intl.DisplayNames(['en'], { type: 'region' }).of(iso)
+    return name && name !== iso ? name : `Unrecognised country code ${code}`
   } catch {
-    return code
+    return `Unrecognised country code ${code}`
   }
+}
+
+/**
+ * A date is shown only when it is plausible. The World Bank feed produced
+ * values such as 0202-12-07, which look like a real publication date.
+ */
+function saneDate(value: string | null | undefined): string | null {
+  if (!value) return null
+  const text = String(value).slice(0, 10)
+  const match = text.match(/^(\d{4})-(\d{2})-(\d{2})$/)
+  if (!match) return null
+  const year = Number(match[1])
+  if (year < 1990 || year > new Date().getFullYear() + 2) return null
+  const date = new Date(`${text}T00:00:00Z`)
+  return Number.isNaN(date.getTime()) ? null : text
 }
 
 /** The stored category is a code; the app shows the taxonomy name. */
@@ -46,8 +72,11 @@ function categoryFor(code: string | null): string {
 }
 
 function toOpportunity(row: any, source: any, requirements: any[]): Opportunity {
-  const code = row.country_code ? String(row.country_code).trim() : ''
-  const deadline: Deadline | null = row.deadline_local
+  const code = row.country_code ? String(row.country_code).trim().toUpperCase() : ''
+  // A deadline with an impossible date is treated as no deadline, so the page
+  // says "not published" instead of printing a year 0202.
+  const deadlineLocal = saneDate(String(row.deadline_local ?? '').slice(0, 10))
+  const deadline: Deadline | null = row.deadline_local && deadlineLocal
     ? {
         local: String(row.deadline_local),
         timeZone: row.deadline_time_zone ?? null,
@@ -56,14 +85,20 @@ function toOpportunity(row: any, source: any, requirements: any[]): Opportunity 
         note: row.deadline_note ?? undefined,
       }
     : null
-  const map: Requirement[] = (requirements || []).map((r) => ({
-    id: String(r.id),
-    text: String(r.text),
-    mandatory: Boolean(r.mandatory),
-    kind: r.kind,
-    status: 'missing',
-    sourcePage: r.source_page ?? null,
-  }))
+  // The ingestion placeholder ("the notice has not been read yet") is not a
+  // buyer requirement. Drop it here so it is never sent to the browser or
+  // counted as a mandatory item. The record then shows that requirements are
+  // not extracted yet, which is the truth.
+  const map: Requirement[] = (requirements || [])
+    .filter((r) => !isPlaceholderRequirement(String(r.text)))
+    .map((r) => ({
+      id: String(r.id),
+      text: String(r.text),
+      mandatory: Boolean(r.mandatory),
+      kind: r.kind,
+      status: 'missing',
+      sourcePage: r.source_page ?? null,
+    }))
   return {
     id: String(row.slug),
     slug: String(row.slug),
@@ -75,12 +110,12 @@ function toOpportunity(row: any, source: any, requirements: any[]): Opportunity 
     subcategory: row.subcategory ?? null,
     type: row.type,
     country: code,
-    countryName: countryName(code),
+    countryName: displayCountryName(code),
     state: row.state ?? null,
     city: row.city ?? null,
     summary: String(row.summary),
     scope: row.scope ?? null,
-    publishedAt: row.published_at ?? null,
+    publishedAt: saneDate(row.published_at),
     deadline,
     status: row.status,
     verification: row.verification,

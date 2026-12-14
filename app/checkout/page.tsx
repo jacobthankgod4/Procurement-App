@@ -5,16 +5,20 @@ import { Callout, Card, PageHeader } from '@/components/ui'
 import { getSession } from '@/lib/auth/session'
 import { feeDisclosure, plan } from '@/lib/domain/pricing'
 import { paystackConfigured } from '@/lib/payments/providers'
+import { getOpportunity } from '@/lib/data/store'
 import { money } from '@/lib/utils'
 import { startCheckout } from './actions'
 
 export const dynamic = 'force-dynamic'
 export const metadata = { title: 'Checkout' }
 
-export default async function CheckoutPage({ searchParams }: { searchParams: Promise<{ plan?: string; error?: string }> }) {
+export default async function CheckoutPage({ searchParams }: { searchParams: Promise<{ plan?: string; error?: string; opportunity?: string }> }) {
   const params = await searchParams
   const session = await getSession()
   if (!session) redirect(`/login?next=${encodeURIComponent(`/checkout?plan=${params.plan ?? ''}`)}`)
+  // A report belongs to one opportunity. The slug is carried to the payment
+  // metadata so the researcher knows which notice the order is for.
+  const linked = params.opportunity ? await getOpportunity(params.opportunity) : null
 
   const item = plan(params.plan ?? '')
   if (!item) {
@@ -46,6 +50,14 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
 
         <Card className="p-5">
           <h2 className="text-[15px] font-semibold">What you are buying</h2>
+          {linked && (
+            <p className="mt-2 rounded-lg bg-canvas px-3 py-2 text-[13px] text-ink-700">
+              Report for: <strong>{linked.title}</strong>
+              <span className="block text-[12.5px] text-ink-400">
+                {linked.reference} · {linked.buyer}
+              </span>
+            </p>
+          )}
           <p className="mt-1 text-[13px] leading-relaxed text-ink-500">{item.description}</p>
           <ul className="mt-3 space-y-1.5">
             {item.features.map((f) => (
@@ -63,6 +75,7 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
             </div>
             <form action={startCheckout}>
               <input type="hidden" name="plan" value={item.id} />
+              {linked && <input type="hidden" name="opportunity" value={linked.slug} />}
               <button type="submit" className="btn-primary" disabled={!configured}>
                 {configured ? 'Continue to secure payment' : 'Payment not configured'}
               </button>

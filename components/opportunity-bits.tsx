@@ -1,6 +1,7 @@
 import { Badge, type Tone } from '@/components/ui'
 import { formatDeadline, resolveDeadline } from '@/lib/domain/deadline'
 import { verificationLabel } from '@/lib/domain/verification'
+import { assessResearch } from '@/lib/domain/research'
 import type { Opportunity, VerificationStatus } from '@/lib/domain/types'
 
 const TONE: Record<string, Tone> = { neutral: 'neutral', info: 'info', ok: 'ok', warn: 'warn', bad: 'bad' }
@@ -40,6 +41,14 @@ export function DeadlineCell({ opportunity }: { opportunity: Opportunity }) {
       </p>
     </div>
   )
+}
+
+const RESEARCH_TONE: Record<string, Tone> = { complete: 'ok', in_progress: 'info', listed: 'warn', incomplete: 'bad' }
+
+/** Says how much of the record has been researched. Never a win probability. */
+export function ResearchBadge({ opportunity }: { opportunity: Opportunity }) {
+  const research = assessResearch(opportunity)
+  return <Badge tone={RESEARCH_TONE[research.stage] ?? 'neutral'}>{research.label}</Badge>
 }
 
 export function RequirementMeter({ opportunity }: { opportunity: Opportunity }) {

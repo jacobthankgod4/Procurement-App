@@ -1,5 +1,6 @@
 import type { Opportunity } from './types'
-import { resolveDeadline } from './deadline'
+import { resolveDeadline } from './deadline.ts'
+import { assessResearch, type ResearchStage } from './research.ts'
 
 export interface Filters {
   q?: string
@@ -9,6 +10,8 @@ export interface Filters {
   verification?: string
   status?: string
   buyer?: string
+  state?: string
+  research?: ResearchStage | ''
   bidderScope?: 'individual' | 'company' | 'any'
   closing?: 'any' | '7' | '14' | '30' | 'open'
   sort?: 'relevance' | 'closing' | 'published'
@@ -34,6 +37,8 @@ export function filterOpportunities(all: Opportunity[], filters: Filters, now = 
     if (filters.verification && o.verification !== filters.verification) return false
     if (filters.status && o.status !== filters.status) return false
     if (filters.buyer && !o.buyer.toLowerCase().includes(filters.buyer.toLowerCase())) return false
+    if (filters.state && (o.state ?? '').toLowerCase() !== filters.state.toLowerCase()) return false
+    if (filters.research && assessResearch(o).stage !== filters.research) return false
     if (filters.bidderScope && o.bidderScope !== filters.bidderScope) return false
     if (filters.closing && filters.closing !== 'any' && filters.closing !== 'open') {
       const resolved = resolveDeadline(o.deadline, now)

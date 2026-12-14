@@ -9,6 +9,7 @@ import type { Order } from '@/lib/domain/types'
 
 export async function startCheckout(formData: FormData) {
   const planId = String(formData.get('plan') ?? '')
+  const opportunitySlug = String(formData.get('opportunity') ?? '')
   const session = await getSession()
   if (!session) redirect('/login')
 
@@ -45,7 +46,7 @@ export async function startCheckout(formData: FormData) {
     currency: order.currency,
     reference,
     callbackUrl: `${process.env.NEXT_PUBLIC_APP_URL ?? 'http://127.0.0.1:4790'}/checkout/callback?reference=${reference}`,
-    metadata: { plan: item.id, organisation: session.organisationId },
+    metadata: { plan: item.id, organisation: session.organisationId, opportunity: opportunitySlug || '' },
   })
 
   if (!result.ok || !result.authorisationUrl) {

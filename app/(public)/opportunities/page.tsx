@@ -3,6 +3,7 @@ import { SlidersHorizontal } from 'lucide-react'
 import { OpportunityCard } from '@/components/opportunity-card'
 import { Badge, Card, Empty, SectionHeading } from '@/components/ui'
 import { listOpportunities, loadForOrg } from '@/lib/data/store'
+import { opportunityStats } from '@/lib/data/stats'
 import { filterOpportunities, type Filters } from '@/lib/domain/search'
 import { getSession } from '@/lib/auth/session'
 import { scoreMatch } from '@/lib/domain/matching'
@@ -27,6 +28,8 @@ export default async function OpportunitiesPage({ searchParams }: { searchParams
     country: pick('country'),
     type: pick('type'),
     verification: pick('verification'),
+    state: pick('state'),
+    research: (pick('research') as Filters['research']) || '',
     bidderScope: scopeParam === 'individual' || scopeParam === 'company' || scopeParam === 'any' ? (scopeParam as Filters['bidderScope']) : undefined,
     closing: (pick('closing') as Filters['closing']) || 'any',
     sort: (pick('sort') as Filters['sort']) || 'relevance',
@@ -34,6 +37,7 @@ export default async function OpportunitiesPage({ searchParams }: { searchParams
 
   const session = await getSession()
   const all = await listOpportunities()
+  const stats = opportunityStats(all)
   const org = session ? (await loadForOrg(session.organisationId)).organisation : null
   const profileIsReal = Boolean(org?.profileSavedAt)
   const accountType = org?.accountType ?? (session ? 'company' : null)
@@ -51,6 +55,7 @@ export default async function OpportunitiesPage({ searchParams }: { searchParams
   /* Dedupe by code: a new tuple per record defeats Set, which duplicated options. */
   const countries = [...new Map(all.map((o) => [o.country, o.countryName] as const)).entries()].sort((a, b) => a[1].localeCompare(b[1]))
   const types = [...new Set(all.map((o) => o.type))].sort()
+  const states = [...new Set(all.filter((o) => o.country === 'NG' && o.state).map((o) => o.state as string))].sort()
 
   return (
     <div className="container-page py-10">
@@ -72,6 +77,25 @@ export default async function OpportunitiesPage({ searchParams }: { searchParams
           {' '}Change your account type in your profile, or use the bidder scope filter to see all notices.
         </div>
       )}
+      <div className="mb-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <Card className="px-4 py-3">
+          <p className="text-[12px] uppercase tracking-[0.05em] text-ink-400">Published</p>
+          <p className="num text-[20px] font-semibold">{stats.total}</p>
+        </Card>
+        <Card className="px-4 py-3">
+          <p className="text-[12px] uppercase tracking-[0.05em] text-ink-400">Open now</p>
+          <p className="num text-[20px] font-semibold">{stats.open}</p>
+        </Card>
+        <Card className="px-4 py-3">
+          <p className="text-[12px] uppercase tracking-[0.05em] text-ink-400">Nigeria</p>
+          <p className="num text-[20px] font-semibold">{stats.nigeria}</p>
+        </Card>
+        <Card className="px-4 py-3">
+          <p className="text-[12px] uppercase tracking-[0.05em] text-ink-400">Research complete</p>
+          <p className="num text-[20px] font-semibold">{stats.researchComplete}</p>
+        </Card>
+      </div>
+
       <div className="grid gap-6 lg:grid-cols-[260px_1fr]">
         <Card as="section" className="h-fit p-4">
           <form className="space-y-4">
@@ -107,6 +131,21 @@ export default async function OpportunitiesPage({ searchParams }: { searchParams
                 ))}
               </select>
             </div>
+            {states.length > 0 && (
+              <div>
+                <label htmlFor="state" className="label">
+                  Nigerian state
+                </label>
+                <select id="state" name="state" defaultValue={filters.state} className="input">
+                  <option value="">All states</option>
+                  {states.map((s) => (
+                    <option key={s} value={s}>
+                      {s}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
             <div>
               <label htmlFor="type" className="label">
                 Opportunity type
@@ -156,6 +195,18 @@ export default async function OpportunitiesPage({ searchParams }: { searchParams
               </select>
             </div>
             <div>
+              <label htmlFor="research" className="label">
+                Research status
+              </label>
+              <select id="research" name="research" defaultValue={filters.research} className="input">
+                <option value="">Any status</option>
+                <option value="complete">Research complete</option>
+                <option value="in_progress">Research in progress</option>
+                <option value="listed">Listing only</option>
+                <option value="incomplete">Research incomplete</option>
+              </select>
+            </div>
+            <div>
               <label htmlFor="sort" className="label">
                 Sort
               </label>
@@ -179,7 +230,7 @@ export default async function OpportunitiesPage({ searchParams }: { searchParams
         <div>
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <p className="text-[13px] text-ink-500">
-              <span className="num font-semibold text-ink">{results.length}</span> of {all.length} records
+              <span className="num font-semibold text-ink">{results.length}</span> of {stats.total} published records
               {filters.q ? (
                 <>
                   {' '}

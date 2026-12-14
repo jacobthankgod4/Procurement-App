@@ -2,11 +2,12 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { AlertTriangle, CalendarClock, ExternalLink, MapPin } from 'lucide-react'
 import { Badge, Callout, Card, DemoNotice, KeyValue, LinkButton, PageHeader } from '@/components/ui'
-import { DeadlineCell, StatusBadge, VerificationBadge } from '@/components/opportunity-bits'
+import { DeadlineCell, ResearchBadge, StatusBadge, VerificationBadge } from '@/components/opportunity-bits'
 import { getOpportunity, listOpportunities, loadForOrg } from '@/lib/data/store'
 import { getSession } from '@/lib/auth/session'
 import { formatDeadline, formatLocal, resolveDeadline } from '@/lib/domain/deadline'
 import { scoreMatch, CLASSIFICATION_LABEL } from '@/lib/domain/matching'
+import { assessResearch, extractedRequirements, mandatoryRequirementCount } from '@/lib/domain/research'
 import { toggleSaveAction } from '@/app/dashboard/actions'
 import { money, titleCase } from '@/lib/utils'
 
@@ -30,6 +31,8 @@ export default async function OpportunityPage({ params }: { params: Promise<{ sl
   const resolved = resolveDeadline(opportunity.deadline)
   // A match score uses the signed-in supplier's profile. An unsigned visitor
   // has no profile, so we do not score against the seeded demo data.
+  const research = assessResearch(opportunity)
+  const requirements = extractedRequirements(opportunity)
   const session = await getSession()
   const org = session ? (await loadForOrg(session.organisationId)).organisation : null
   // Never score against seeded demo data: only a profile the supplier saved
@@ -81,11 +84,23 @@ export default async function OpportunityPage({ params }: { params: Promise<{ sl
             <div className="flex flex-wrap items-center gap-2">
               <StatusBadge status={opportunity.status} />
               <VerificationBadge status={opportunity.verification} />
+              <ResearchBadge opportunity={opportunity} />
               <Badge tone="neutral">{titleCase(opportunity.type)}</Badge>
               {opportunity.deadline?.source === 'buyer country' && <Badge tone="warn">Zone assumed</Badge>}
               {opportunity.isDemo && <Badge tone="warn">Demo data</Badge>}
             </div>
             <p className="mt-3 text-[14px] leading-relaxed text-ink-700">{opportunity.summary}</p>
+            {research.stage !== 'complete' && (
+              <div className="mt-4">
+                <Callout tone={research.stage === 'incomplete' ? 'bad' : 'warn'} title={`${research.label} — ${research.score}% of the evidence steps are done`}>
+                  This record is a listing, not yet a fully researched report. {research.blockers.slice(0, 3).join('. ')}. Read the original notice before you spend money on a bid. You can see what a completed report contains in the{' '}
+                  <Link href="/sample-intelligence-report" className="font-semibold underline">
+                    sample report
+                  </Link>
+                  .
+                </Callout>
+              </div>
+            )}
             {opportunity.scope && (
               <div className="mt-4 rounded-lg bg-canvas p-3">
                 <p className="text-[12.5px] font-semibold uppercase tracking-[0.06em] text-ink-400">Scope</p>
@@ -119,7 +134,7 @@ export default async function OpportunityPage({ params }: { params: Promise<{ sl
               buyer&apos;s decision.
             </p>
             <ul className="mt-3 divide-y divide-line">
-              {opportunity.requirements.map((r) => (
+              {requirements.map((r) => (
                 <li key={r.id} className="flex items-start justify-between gap-3 py-2.5">
                   <div>
                     <p className="text-[13.5px]">{r.text}</p>
@@ -134,8 +149,11 @@ export default async function OpportunityPage({ params }: { params: Promise<{ sl
                   </Badge>
                 </li>
               ))}
-              {opportunity.requirements.length === 0 && (
-                <li className="py-3 text-[13px] text-ink-500">No requirement is recorded yet. Read the notice before bidding.</li>
+              {requirements.length === 0 && (
+                <li className="py-3 text-[13px] text-ink-500">
+                  The mandatory requirements have not been copied out of the notice yet. Treat every requirement in the
+                  original notice as binding. This platform has not checked them for you.
+                </li>
               )}
             </ul>
             </details>
@@ -211,6 +229,40 @@ export default async function OpportunityPage({ params }: { params: Promise<{ sl
         </div>
 
         <aside className="space-y-4">
+          <Card className="border-secondary-100 p-4">
+            <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-secondary">Paid service</p>
+            <h2 className="mt-1 text-[15px] font-semibold">Procurement Intelligence Report</h2>
+            <p className="mt-1 text-[13px] leading-relaxed text-ink-500">
+              A person reads the original notice and writes one structured report on this opportunity.
+            </p>
+            <p className="num mt-3 text-[22px] font-semibold leading-none">{money(10000, 'NGN')}</p>
+            <p className="mt-1 text-[13px] text-ink-400">One report, one opportunity. Our own service fee.</p>
+            <ul className="mt-3 space-y-1.5 text-[13px] leading-snug text-ink-700">
+              <li>· Requirements and mandatory documents, copied from the notice</li>
+              <li>· Eligibility questions and gaps named</li>
+              <li>· Submission route, deadlines and time zone</li>
+              <li>· Bid risks, ambiguities and clarification questions</li>
+            </ul>
+            {research.canSellReport ? (
+              <LinkButton
+                href={`/checkout?plan=intelligence_pack&opportunity=${encodeURIComponent(opportunity.slug)}`}
+                variant="primary"
+                className="mt-4 w-full"
+              >
+                Order the report
+              </LinkButton>
+            ) : (
+              <LinkButton href="/sample-intelligence-report" variant="secondary" className="mt-4 w-full">
+                See a sample report
+              </LinkButton>
+            )}
+            <p className="mt-2 text-[12.5px] leading-relaxed text-ink-400">
+              {research.canSellReport
+                ? 'Research status is complete, so this report can be sold at the full price. No award is promised.'
+                : 'The record is not research-complete yet, so the full-price report is not on sale for this notice. See exactly what one contains in the sample.'}
+            </p>
+          </Card>
+
           <Card className="p-4">
             <h2 className="text-[13.5px] font-semibold">Your fit</h2>
             <p className="num mt-1 text-[26px] font-semibold">{match.score}%</p>
@@ -256,7 +308,7 @@ export default async function OpportunityPage({ params }: { params: Promise<{ sl
               </p>
               <p className="flex items-start gap-2">
                 <AlertTriangle className="mt-0.5 h-3.5 w-3.5 text-ink-400" aria-hidden />
-                {opportunity.requirements.filter((r) => r.mandatory && r.status !== 'satisfied').length} mandatory item(s) not yet evidenced
+                {mandatoryRequirementCount(opportunity)} mandatory item(s) recorded, {opportunity.requirements.filter((r) => r.mandatory && r.status !== 'satisfied' && requirements.some((x) => x.id === r.id)).length} not yet evidenced
               </p>
             </div>
           </Card>
