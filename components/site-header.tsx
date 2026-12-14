@@ -26,7 +26,7 @@ export async function SiteHeader() {
           <Image src="/procurenow-logo.png" alt="ProcureNow" width={2158} height={436} className="h-9 w-auto" priority />
         </Link>
 
-        <form action="/opportunities" method="get" className="hidden items-center lg:flex">
+        <form action="/opportunities" method="get" className="hidden items-center xl:flex">
           <input
             name="q"
             placeholder="Search opportunities…"
@@ -37,7 +37,11 @@ export async function SiteHeader() {
 
         <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
           {LINKS.map(([href, label]) => (
-            <Link key={href} href={href} className="rounded-lg px-3 py-2 text-[13.5px] font-medium text-ink-500 transition-colors hover:bg-canvas hover:text-ink">
+            <Link
+              key={href}
+              href={href}
+              className="whitespace-nowrap rounded-lg px-2.5 py-2 text-[13px] font-medium text-ink-500 transition-colors hover:bg-canvas hover:text-ink"
+            >
               {label}
             </Link>
           ))}
@@ -63,8 +67,8 @@ export async function SiteHeader() {
               <Link href="/login" className="hidden text-[13.5px] font-medium text-ink-500 hover:text-ink sm:inline">
                 Log in
               </Link>
-              <Link href="/register" className="btn-primary btn-sm">
-                Get Started Now
+              <Link href="/register" className="btn-primary btn-sm whitespace-nowrap">
+                Get started
               </Link>
             </>
           )}
