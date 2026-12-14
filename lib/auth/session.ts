@@ -7,7 +7,7 @@
  * constant time; it is not a production identity provider.
  */
 
-import { createHmac, timingSafeEqual, randomUUID } from 'node:crypto'
+import { createHmac, createHash, timingSafeEqual, randomUUID } from 'node:crypto'
 import { cookies } from 'next/headers'
 import { createServerClient } from '@supabase/ssr'
 import { getUserOrgId } from '@/lib/data/supabase-userdata'
@@ -26,7 +26,14 @@ export interface Session {
 }
 
 function secret() {
-  return process.env.SESSION_SECRET || process.env.PAYSTACK_WEBHOOK_SECRET || 'local-preview-secret-not-for-production'
+  if (process.env.SESSION_SECRET) return process.env.SESSION_SECRET
+  // A hosted build always has the service role key. Deriving from it is far
+  // safer than signing every session with a secret that is printed in the
+  // source code, because a forged cookie would grant staff access.
+  if (process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    return createHash('sha256').update('procurenow-session:' + process.env.SUPABASE_SERVICE_ROLE_KEY).digest('hex')
+  }
+  return process.env.PAYSTACK_WEBHOOK_SECRET || 'local-preview-secret-not-for-production'
 }
 
 function sign(payload: string) {

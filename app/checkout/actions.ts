@@ -1,6 +1,7 @@
 'use server'
 
 import { redirect } from 'next/navigation'
+import { headers } from 'next/headers'
 import { getSession } from '@/lib/auth/session'
 import { plan, priceOf } from '@/lib/domain/pricing'
 import { addOrder } from '@/lib/data/store'
@@ -29,6 +30,12 @@ export async function startCheckout(formData: FormData) {
   }
 
   const reference = `PH-${Date.now()}-${Math.random().toString(36).slice(2, 8).toUpperCase()}`
+  // The callback must come back to the host the buyer is on. A missing
+  // NEXT_PUBLIC_APP_URL used to send production buyers to 127.0.0.1.
+  const requestHeaders = await headers()
+  const forwardedHost = requestHeaders.get('x-forwarded-host') ?? requestHeaders.get('host')
+  const forwardedProto = requestHeaders.get('x-forwarded-proto') ?? 'https'
+  const origin = process.env.NEXT_PUBLIC_APP_URL || (forwardedHost ? `${forwardedProto}://${forwardedHost}` : 'http://127.0.0.1:4790')
   const order: Order = {
     id: crypto.randomUUID(),
     reference,
@@ -49,7 +56,7 @@ export async function startCheckout(formData: FormData) {
     amountMinor: order.amount * 100,
     currency: order.currency,
     reference,
-    callbackUrl: `${process.env.NEXT_PUBLIC_APP_URL ?? 'http://127.0.0.1:4790'}/checkout/callback?reference=${reference}`,
+    callbackUrl: `${origin}/checkout/callback?reference=${reference}`,
     metadata: { plan: item.id, organisation: session.organisationId, opportunity: opportunitySlug || '' },
   })
 
