@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 
 import { planDeadline, resolveDeadline, buyerZone, statedZone } from '../lib/domain/deadline.ts'
-import { priceOf, applyCoupon, entitlementsFor, feeDisclosure, plan } from '../lib/domain/pricing.ts'
+import { priceOf, applyCoupon, entitlementsFor, feeDisclosure, plan, CATALOGUE } from '../lib/domain/pricing.ts'
 import { scoreMatch } from '../lib/domain/matching.ts'
 import { canPublish, canTransition } from '../lib/domain/verification.ts'
 import { canSettle, parsePaystackEvent, verifyPaystackSignature, verifyFlutterwaveSignature } from '../lib/payments/providers.ts'
@@ -104,6 +104,15 @@ test('prices come from the catalogue, and a coupon never makes an item free', ()
 
 test('the fee disclosure keeps our fee and a tender fee apart', () => {
   assert.match(feeDisclosure(plan('pro')), /not a tender fee/)
+})
+
+test('only the report is sold through self-serve checkout today', () => {
+  const selfServe = CATALOGUE.filter((p) => p.price > 0 && p.selfServe).map((p) => p.id)
+  assert.deepEqual(selfServe, ['intelligence_pack'])
+  // Membership and bid support are agreed in writing first; checkout refuses them.
+  for (const id of ['pro', 'bid_basic', 'bid_standard', 'bid_advanced']) {
+    assert.equal(plan(id)?.selfServe, false)
+  }
 })
 
 test('an unpaid plan grants no paid entitlement', () => {

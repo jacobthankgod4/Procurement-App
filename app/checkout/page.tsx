@@ -5,7 +5,8 @@ import { Callout, Card, PageHeader } from '@/components/ui'
 import { getSession } from '@/lib/auth/session'
 import { feeDisclosure, plan } from '@/lib/domain/pricing'
 import { paystackConfigured } from '@/lib/payments/providers'
-import { getOpportunity } from '@/lib/data/store'
+import { getOpportunity, orders } from '@/lib/data/store'
+import { reportOnSale } from '@/lib/domain/research'
 import { money } from '@/lib/utils'
 import { startCheckout } from './actions'
 
@@ -16,10 +17,6 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
   const params = await searchParams
   const session = await getSession()
   if (!session) redirect(`/login?next=${encodeURIComponent(`/checkout?plan=${params.plan ?? ''}`)}`)
-  // A report belongs to one opportunity. The slug is carried to the payment
-  // metadata so the researcher knows which notice the order is for.
-  const linked = params.opportunity ? await getOpportunity(params.opportunity) : null
-
   const item = plan(params.plan ?? '')
   if (!item) {
     return (
@@ -31,6 +28,18 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
       </div>
     )
   }
+  // A report belongs to one opportunity. The slug is carried to the payment
+  // metadata so the researcher knows which notice the order is for.
+  const linked = params.opportunity ? await getOpportunity(params.opportunity) : null
+  // Paying twice for the same report is refused: an existing paid order opens it.
+  if (item.id === 'intelligence_pack' && linked) {
+    const paid = (await orders(session.organisationId)).find(
+      (o) => o.status === 'paid' && o.opportunitySlug === linked.slug,
+    )
+    if (paid) redirect(`/dashboard/reports/${encodeURIComponent(linked.slug)}`)
+  }
+  const reportBlocked = item.id === 'intelligence_pack' && !reportOnSale(linked)
+  const byQuotation = !item.selfServe
 
   const configured = paystackConfigured()
 
@@ -40,10 +49,35 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
       <div className="container-page max-w-2xl py-10">
         <PageHeader eyebrow="Checkout" title={item.name} description="Check the scope and the price before you pay. Nothing is charged until you confirm." />
 
-        {params.error && (
+        {params.error && !reportBlocked && (
           <div className="mb-4">
             <Callout tone="bad" title="Payment not started">
               {params.error}
+            </Callout>
+          </div>
+        )}
+
+        {reportBlocked && (
+          <div className="mb-4">
+            <Callout tone="warn" title="This report is not on sale">
+              {linked
+                ? 'This notice has either not passed every evidence step or its closing date has passed, so no money is taken for it. You can read the record or see what a completed report contains in the sample.'
+                : 'A report is sold for one specific notice. Choose it from the opportunities list first.'}{' '}
+              {linked ? (
+                <Link href={`/opportunities/${linked.slug}`} className="underline">Open the record</Link>
+              ) : (
+                <Link href="/opportunities" className="underline">Browse notices</Link>
+              )}
+            </Callout>
+          </div>
+        )}
+
+        {byQuotation && (
+          <div className="mb-4">
+            <Callout tone="warn" title="Agreed in writing before payment">
+              {item.name} is not sold from this checkout. A specialist agrees the scope and start date with you first;
+              nothing has been charged.{' '}
+              <Link href={`/dashboard/support?plan=${item.id}`} className="underline">Request it</Link>
             </Callout>
           </div>
         )}
@@ -76,13 +110,19 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
             <form action={startCheckout}>
               <input type="hidden" name="plan" value={item.id} />
               {linked && <input type="hidden" name="opportunity" value={linked.slug} />}
-              <button type="submit" className="btn-primary" disabled={!configured}>
-                {configured ? 'Continue to secure payment' : 'Payment not configured'}
+              <button type="submit" className="btn-primary" disabled={!configured || reportBlocked || byQuotation}>
+                {reportBlocked
+                  ? 'Report not on sale'
+                  : byQuotation
+                    ? 'By written agreement only'
+                    : configured
+                      ? 'Continue to secure payment'
+                      : 'Payment not configured'}
               </button>
             </form>
           </div>
 
-          {!configured && (
+          {!configured && !byQuotation && (
             <div className="mt-4">
               <Callout tone="warn" title="No payment provider is configured">
                 Payment is not enabled right now, so the button is disabled rather than pretending to charge. Checkout

@@ -22,6 +22,12 @@ export interface Plan {
   limits: { savedOpportunities: number | null; intelligenceReports: number | null; bidWorkspaces: number | null }
   active: boolean
   requiresScopeAgreement: boolean
+  /**
+   * True when this site can deliver the product immediately after a verified
+   * payment. Membership and bid support are agreed in writing first, so they
+   * are never self-serve: no checkout link may take money for them.
+   */
+  selfServe: boolean
 }
 
 export const CATALOGUE: Plan[] = [
@@ -41,6 +47,7 @@ export const CATALOGUE: Plan[] = [
     limits: { savedOpportunities: 5, intelligenceReports: 0, bidWorkspaces: 1 },
     active: true,
     requiresScopeAgreement: false,
+    selfServe: true,
   },
   {
     id: 'intelligence_pack',
@@ -59,6 +66,7 @@ export const CATALOGUE: Plan[] = [
     limits: { savedOpportunities: null, intelligenceReports: 1, bidWorkspaces: null },
     active: true,
     requiresScopeAgreement: false,
+    selfServe: true,
   },
   {
     id: 'pro',
@@ -78,6 +86,7 @@ export const CATALOGUE: Plan[] = [
     limits: { savedOpportunities: null, intelligenceReports: 5, bidWorkspaces: null },
     active: true,
     requiresScopeAgreement: false,
+    selfServe: false,
   },
   {
     id: 'bid_basic',
@@ -90,6 +99,7 @@ export const CATALOGUE: Plan[] = [
     limits: { savedOpportunities: null, intelligenceReports: 0, bidWorkspaces: 1 },
     active: true,
     requiresScopeAgreement: true,
+    selfServe: false,
   },
   {
     id: 'bid_standard',
@@ -102,6 +112,7 @@ export const CATALOGUE: Plan[] = [
     limits: { savedOpportunities: null, intelligenceReports: 0, bidWorkspaces: 1 },
     active: true,
     requiresScopeAgreement: true,
+    selfServe: false,
   },
   {
     id: 'bid_advanced',
@@ -114,6 +125,7 @@ export const CATALOGUE: Plan[] = [
     limits: { savedOpportunities: null, intelligenceReports: 0, bidWorkspaces: 1 },
     active: true,
     requiresScopeAgreement: true,
+    selfServe: false,
   },
 ]
 

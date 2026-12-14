@@ -5,18 +5,21 @@ import { listOpportunities } from '@/lib/data/store'
 import { supportRequestAction } from '../actions'
 
 export const dynamic = 'force-dynamic'
-export const metadata = { title: 'Bid support' }
+export const metadata = { title: 'Request a paid package' }
 
-export default async function SupportRequestPage({ searchParams }: { searchParams: Promise<{ sent?: string }> }) {
+export default async function SupportRequestPage({ searchParams }: { searchParams: Promise<{ sent?: string; plan?: string }> }) {
   const params = await searchParams
-  const packages = CATALOGUE.filter((p) => p.requiresScopeAgreement)
+  // Only packages that are not delivered by self-serve checkout appear here.
+  const packages = CATALOGUE.filter((p) => p.price > 0 && !p.selfServe)
+  const chosen = packages.find((p) => p.id === params.plan)
+  const chosenLabel = chosen ? `${chosen.name} (from ${money(chosen.price, chosen.currency)})` : undefined
   const opportunities = await listOpportunities()
 
   return (
     <>
       <PageHeader
-        title="Request bid support"
-        description="Tell us the opportunity and what you need. A specialist replies with a quotation before any payment."
+        title="Request a paid package"
+        description="Pro membership and bid support are agreed in writing before payment. Tell us what you need; a specialist replies with a quotation and start date."
       />
 
       {params.sent && (
@@ -27,11 +30,20 @@ export default async function SupportRequestPage({ searchParams }: { searchParam
         </div>
       )}
 
+      {!params.sent && params.plan && (
+        <div className="mb-4">
+          <Callout tone="info" title="Nothing was charged">
+            This package is agreed in writing before payment. Send the request and a specialist replies with a
+            quotation; the price and start date are confirmed with you first.
+          </Callout>
+        </div>
+      )}
+
       <Card className="p-5">
         <form action={supportRequestAction} className="space-y-4">
           <div>
             <label htmlFor="plan" className="label">Package</label>
-            <select id="plan" name="plan" className="input" required>
+            <select id="plan" name="plan" className="input" required defaultValue={chosenLabel}>
               {packages.map((p) => (
                 <option key={p.id} value={`${p.name} (from ${money(p.price, p.currency)})`}>
                   {p.name} — from {money(p.price, p.currency)}
@@ -42,7 +54,8 @@ export default async function SupportRequestPage({ searchParams }: { searchParam
 
           <div>
             <label htmlFor="opportunity" className="label">Opportunity</label>
-            <select id="opportunity" name="opportunity" className="input" required>
+            <select id="opportunity" name="opportunity" className="input" defaultValue="">
+              <option value="">Not tied to one notice</option>
               {opportunities.map((o) => (
                 <option key={o.id} value={`${o.reference} — ${o.title}`}>
                   {o.reference} — {o.title}

@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 
-import { assessResearch, extractedRequirements, mandatoryRequirementCount } from '../lib/domain/research.ts'
+import { assessResearch, extractedRequirements, mandatoryRequirementCount, reportOnSale } from '../lib/domain/research.ts'
 import { opportunityStats } from '../lib/data/stats.ts'
 import { filterOpportunities } from '../lib/domain/search.ts'
 
@@ -117,6 +117,18 @@ test('a complete report on a closed notice is not on sale', () => {
   assert.equal(research.stage, 'complete')
   assert.equal(research.live, false)
   assert.equal(research.canSellReport, false)
+})
+
+test('checkout and the record page share one sale rule', () => {
+  assert.equal(reportOnSale(complete), true)
+  assert.equal(reportOnSale(placeholder), false)
+  assert.equal(reportOnSale({ ...complete, verification: 'needs_clarification' }), false)
+  assert.equal(
+    reportOnSale({ ...complete, deadline: { local: '2026-01-11T10:00', timeZone: 'Africa/Lagos', source: 'notice text' } }),
+    false,
+  )
+  assert.equal(reportOnSale(null), false)
+  assert.equal(reportOnSale(undefined), false)
 })
 
 test('stats use one rule for the published list', () => {

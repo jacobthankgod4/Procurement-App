@@ -45,8 +45,11 @@ export default async function BillingPage() {
                 <p className="text-[13.5px] font-medium">{item.name}</p>
                 <p className="text-[12px] text-ink-400">{item.interval === 'month' ? 'per month' : 'one off'} · {money(item.price, item.currency)}</p>
               </div>
-              <Link href={`/checkout?plan=${item.id}`} className="btn-secondary btn-sm">
-                {configured ? 'Buy' : 'View'}
+              <Link
+                href={item.selfServe ? `/checkout?plan=${item.id}` : `/dashboard/support?plan=${item.id}`}
+                className="btn-secondary btn-sm"
+              >
+                {item.selfServe ? (configured ? 'Buy' : 'View') : 'Request'}
               </Link>
             </div>
           ))}

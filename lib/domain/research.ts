@@ -139,3 +139,13 @@ export function assessResearch(opportunity: Opportunity): ResearchAssessment {
 export function isVerifiedRecord(opportunity: Opportunity) {
   return ['verified', 'corrected', 'deadline_changed'].includes(opportunity.verification)
 }
+
+/**
+ * True when a buyer may be charged for a report on this notice.
+ *
+ * Checkout uses the same rule as the "Order the report" button, so a crafted
+ * checkout link cannot charge for a closed, unresearched or withdrawn record.
+ */
+export function reportOnSale(opportunity: Opportunity | null | undefined) {
+  return Boolean(opportunity && assessResearch(opportunity).canSellReport)
+}

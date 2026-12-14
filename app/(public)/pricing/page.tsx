@@ -46,14 +46,28 @@ export default function PricingPage() {
               <p className="text-[13px] leading-relaxed text-ink-400">{feeDisclosure(item)}</p>
             </div>
             <Link
-              href={item.price === 0 ? '/register' : `/checkout?plan=${item.id}`}
+              href={
+                item.price === 0
+                  ? '/register'
+                  : item.id === 'intelligence_pack'
+                    ? '/opportunities?research=complete&closing=open'
+                    : `/dashboard/support?plan=${item.id}`
+              }
               className={item.id === 'pro' ? 'btn-primary mt-3' : 'btn-secondary mt-3'}
             >
-              {item.price === 0 ? 'Create free account' : 'Choose this'}
+              {item.price === 0
+                ? 'Create free account'
+                : item.id === 'intelligence_pack'
+                  ? 'Pick a notice'
+                  : item.id === 'pro'
+                    ? 'Request membership'
+                    : 'Request a quote'}
             </Link>
-            {item.requiresScopeAgreement && (
+            {!item.selfServe && (
               <p className="mt-2 text-[12.5px] leading-relaxed text-ink-400">
-                Scope is agreed in writing before payment. No award is promised.
+                {item.id === 'pro'
+                  ? 'Membership is onboarded by agreement: the start date and price are put in writing before payment.'
+                  : 'Scope is agreed in writing before payment. No award is promised.'}
               </p>
             )}
           </Card>
