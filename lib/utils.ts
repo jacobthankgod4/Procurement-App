@@ -40,3 +40,16 @@ export function titleCase(value: string) {
 export function plural(count: number, one: string, many = one + 's') {
   return `${count} ${count === 1 ? one : many}`
 }
+
+/**
+ * Accept only a path on this site as a post-login destination.
+ *
+ * `//host`, a backslash or a scheme would turn "login, then continue" into an
+ * open redirect, so anything that is not a plain "/..." path is discarded.
+ */
+export function safeInternalPath(value: unknown): string | null {
+  const path = typeof value === 'string' ? value.trim() : ''
+  if (!path.startsWith('/')) return null
+  if (path.startsWith('//') || path.includes('\\') || /[\r\n]/.test(path)) return null
+  return path
+}

@@ -16,7 +16,13 @@ export const metadata = { title: 'Checkout' }
 export default async function CheckoutPage({ searchParams }: { searchParams: Promise<{ plan?: string; error?: string; opportunity?: string }> }) {
   const params = await searchParams
   const session = await getSession()
-  if (!session) redirect(`/login?next=${encodeURIComponent(`/checkout?plan=${params.plan ?? ''}`)}`)
+  if (!session) {
+    // Keep the chosen notice through sign-in, or the buyer returns to a
+    // checkout page that cannot tell which report was picked.
+    const target = new URLSearchParams({ plan: params.plan ?? '' })
+    if (params.opportunity) target.set('opportunity', params.opportunity)
+    redirect(`/login?next=${encodeURIComponent(`/checkout?${target.toString()}`)}`)
+  }
   const item = plan(params.plan ?? '')
   if (!item) {
     return (

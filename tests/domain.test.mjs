@@ -6,6 +6,7 @@ import { priceOf, applyCoupon, entitlementsFor, feeDisclosure, plan, CATALOGUE }
 import { scoreMatch } from '../lib/domain/matching.ts'
 import { canPublish, canTransition } from '../lib/domain/verification.ts'
 import { canSettle, parsePaystackEvent, verifyPaystackSignature, verifyFlutterwaveSignature } from '../lib/payments/providers.ts'
+import { safeInternalPath } from '../lib/utils.ts'
 
 const opportunity = {
   id: 'T1',
@@ -106,13 +107,23 @@ test('the fee disclosure keeps our fee and a tender fee apart', () => {
   assert.match(feeDisclosure(plan('pro')), /not a tender fee/)
 })
 
-test('only the report is sold through self-serve checkout today', () => {
-  const selfServe = CATALOGUE.filter((p) => p.price > 0 && p.selfServe).map((p) => p.id)
+test('only the report is sold through self-serve checkout today', () => {  const selfServe = CATALOGUE.filter((p) => p.price > 0 && p.selfServe).map((p) => p.id)
   assert.deepEqual(selfServe, ['intelligence_pack'])
   // Membership and bid support are agreed in writing first; checkout refuses them.
   for (const id of ['pro', 'bid_basic', 'bid_standard', 'bid_advanced']) {
     assert.equal(plan(id)?.selfServe, false)
   }
+})
+
+test('a post-login destination must stay on this site', () => {
+  assert.equal(safeInternalPath('/checkout?plan=intelligence_pack&opportunity=wb-1'), '/checkout?plan=intelligence_pack&opportunity=wb-1')
+  assert.equal(safeInternalPath('  /dashboard  '), '/dashboard')
+  assert.equal(safeInternalPath('https://evil.test/steal'), null)
+  assert.equal(safeInternalPath('//evil.test/steal'), null)
+  assert.equal(safeInternalPath('/\\evil.test'), null)
+  assert.equal(safeInternalPath('javascript:alert(1)'), null)
+  assert.equal(safeInternalPath(''), null)
+  assert.equal(safeInternalPath(undefined), null)
 })
 
 test('an unpaid plan grants no paid entitlement', () => {

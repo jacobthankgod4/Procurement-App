@@ -7,6 +7,7 @@ import { SESSION_COOKIE, encodeSession, previewSession, type Session } from '@/l
 import { signIn, signUp, supabaseConfigured } from '@/lib/auth/supabase-server'
 import { ensureOrganisationForUser } from '@/lib/data/supabase-userdata'
 import { sendEmail } from '@/lib/messaging/brevo'
+import { safeInternalPath } from '@/lib/utils'
 
 const credentials = z.object({
   email: z.string().email('Enter a valid email address.'),
@@ -33,17 +34,21 @@ async function writeSession(session: Session) {
 }
 
 export async function signInAction(formData: FormData) {
+  // Where to go after a successful sign-in (for example, back to checkout with
+  // the chosen notice). Only a path on this site is accepted.
+  const next = safeInternalPath(formData.get('next'))
+  const keep = next ? '&next=' + encodeURIComponent(next) : ''
   const parsed = credentials.safeParse({
     email: formData.get('email'),
     password: formData.get('password'),
   })
   if (!parsed.success) {
-    redirect('/login?error=' + encodeURIComponent(parsed.error.issues[0].message))
+    redirect('/login?error=' + encodeURIComponent(parsed.error.issues[0].message) + keep)
   }
 
   if (supabaseConfigured()) {
     const result = await signIn(parsed.data.email, parsed.data.password)
-    if (!result.ok) redirect('/login?error=' + encodeURIComponent(result.reason ?? 'Sign-in failed.'))
+    if (!result.ok) redirect('/login?error=' + encodeURIComponent(result.reason ?? 'Sign-in failed.') + keep)
     const userId = result.userId ?? 'supabase-user'
     const orgId = (await ensureOrganisationForUser(userId, parsed.data.email, parsed.data.email.split('@')[0], parsed.data.email.split('@')[0], '')) ?? 'org-demo'
     await writeSession({
@@ -58,10 +63,12 @@ export async function signInAction(formData: FormData) {
     /* Preview build: no password is checked, and the UI says so before you type. */
     await writeSession({ ...previewSession(parsed.data.email), preview: true })
   }
-  redirect('/dashboard')
+  redirect(next ?? '/dashboard')
 }
 
 export async function signUpAction(formData: FormData) {
+  const next = safeInternalPath(formData.get('next'))
+  const keep = next ? '&next=' + encodeURIComponent(next) : ''
   const parsed = registration.safeParse({
     email: formData.get('email'),
     password: formData.get('password'),
@@ -72,17 +79,17 @@ export async function signUpAction(formData: FormData) {
     terms: formData.get('terms'),
   })
   if (!parsed.success) {
-    redirect('/register?error=' + encodeURIComponent(parsed.error.issues[0].message))
+    redirect('/register?error=' + encodeURIComponent(parsed.error.issues[0].message) + keep)
   }
   if (parsed.data.accountType === 'company' && (!parsed.data.company || parsed.data.company.trim().length < 2)) {
-    redirect('/register?error=' + encodeURIComponent('Enter your company name.'))
+    redirect('/register?error=' + encodeURIComponent('Enter your company name.') + keep)
   }
 
   if (supabaseConfigured()) {
     const result = await signUp(parsed.data.email, parsed.data.password, parsed.data.name)
-    if (!result.ok) redirect('/register?error=' + encodeURIComponent(result.reason ?? 'Registration failed.'))
+    if (!result.ok) redirect('/register?error=' + encodeURIComponent(result.reason ?? 'Registration failed.') + keep)
     if (result.needsConfirmation) {
-      redirect('/login?notice=' + encodeURIComponent('Check your email to confirm the account, then sign in.'))
+      redirect('/login?notice=' + encodeURIComponent('Check your email to confirm the account, then sign in.') + keep)
     }
     const userId = result.userId ?? 'supabase-user'
     const orgName = parsed.data.company && parsed.data.company.trim().length >= 2 ? parsed.data.company : parsed.data.name
@@ -109,7 +116,7 @@ export async function signUpAction(formData: FormData) {
       'The original public notice is always one click away from every record.\n\n' +
       'ProcureNow',
   }).catch(() => undefined)
-  redirect('/dashboard')
+  redirect(next ?? '/dashboard')
 }
 
 export async function signOutAction() {

@@ -3,12 +3,14 @@ import Link from 'next/link'
 import { Callout, Card } from '@/components/ui'
 import { signInAction } from '../auth-actions'
 import { supabaseConfigured } from '@/lib/auth/supabase-server'
+import { safeInternalPath } from '@/lib/utils'
 
 export const metadata = { title: 'Log in' }
 export const dynamic = 'force-dynamic'
 
-export default async function LoginPage({ searchParams }: { searchParams: Promise<{ error?: string; notice?: string }> }) {
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ error?: string; notice?: string; next?: string }> }) {
   const params = await searchParams
+  const next = safeInternalPath(params.next)
   const preview = !supabaseConfigured()
 
   return (
@@ -56,6 +58,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
 
           <Card className="mt-5 p-5">
             <form action={signInAction} className="space-y-4">
+              {next && <input type="hidden" name="next" value={next} />}
               <div>
                 <label htmlFor="email" className="label">
                   Email
@@ -76,7 +79,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
 
           <p className="mt-4 text-[13px] text-ink-500">
             No account?{' '}
-            <Link href="/register" className="link">
+            <Link href={next ? '/register?next=' + encodeURIComponent(next) : '/register'} className="link">
               Create a free one
             </Link>
             .

@@ -4,6 +4,7 @@ import { Callout, Card } from '@/components/ui'
 import { signUpAction } from '../auth-actions'
 import { supabaseConfigured } from '@/lib/auth/supabase-server'
 import { COUNTRY_ZONES } from '@/lib/domain/deadline'
+import { safeInternalPath } from '@/lib/utils'
 
 export const metadata = { title: 'Create a free account' }
 export const dynamic = 'force-dynamic'
@@ -14,8 +15,9 @@ const COUNTRIES = [
   ['US', 'United States'], ['AE', 'United Arab Emirates'], ['IN', 'India'],
 ].filter(([code]) => COUNTRY_ZONES[code] || true)
 
-export default async function RegisterPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+export default async function RegisterPage({ searchParams }: { searchParams: Promise<{ error?: string; next?: string }> }) {
   const params = await searchParams
+  const next = safeInternalPath(params.next)
   const preview = !supabaseConfigured()
 
   return (
@@ -58,6 +60,7 @@ export default async function RegisterPage({ searchParams }: { searchParams: Pro
 
           <Card className="mt-5 p-5">
             <form action={signUpAction} className="space-y-4">
+              {next && <input type="hidden" name="next" value={next} />}
               <div>
                 <label htmlFor="accountType" className="label">
                   I am registering as
@@ -119,7 +122,7 @@ export default async function RegisterPage({ searchParams }: { searchParams: Pro
 
           <p className="mt-4 text-[13px] text-ink-500">
             Already registered?{' '}
-            <Link href="/login" className="link">
+            <Link href={next ? '/login?next=' + encodeURIComponent(next) : '/login'} className="link">
               Log in
             </Link>
             .
