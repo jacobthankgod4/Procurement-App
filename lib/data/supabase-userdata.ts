@@ -233,6 +233,7 @@ export async function getOrders(orgId: string): Promise<Order[]> {
       status: r.status,
       provider: r.provider,
       providerReference: r.provider_reference ?? null,
+      opportunitySlug: r.opportunity_slug ?? null,
       createdAt: String(r.created_at),
       paidAt: r.paid_at ?? null,
     }))

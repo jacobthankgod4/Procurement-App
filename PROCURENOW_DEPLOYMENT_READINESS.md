@@ -5,45 +5,57 @@
 The application code is ready to deploy:
 
 - `npm run typecheck` passes with 0 errors.
-- `npm test` passes, 19 of 19.
-- Every changed page returned HTTP 200 on the local dev server.
-- No database migration is needed for these changes.
+- `npm test` passes, 21 of 21.
+- `next build` succeeds.
+- The production database migration `0004_research.sql` has been applied.
+- The live site serves the current build (last verified after commit `77de240`).
 
 ## Environment variables on Vercel
 
 Present: Supabase URL, anon key and service role key; Cloudflare account ID and token; Brevo keys; Apify token.
 
-Missing and needed before money can move:
+Required before money can move:
 
 | Variable | Effect when missing |
 | --- | --- |
 | `PAYSTACK_SECRET_KEY` | Checkout refuses; no report can be sold |
-| `NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY` | Same |
-| `PAYSTACK_WEBHOOK_SECRET` | No webhook can be verified |
-| `SESSION_SECRET` | Cookies fall back to a public default secret |
-| `CRON_SECRET` | Scheduled discovery rejects every call |
-| `NEXT_PUBLIC_APP_URL` | Callback URLs fall back to `127.0.0.1` |
+
+Optional hardening (the code has safe fallbacks):
+
+| Variable | Fallback when missing |
+| --- | --- |
+| `SESSION_SECRET` | Derived from `SUPABASE_SERVICE_ROLE_KEY`, so cookies are not signed with a public constant |
+| `NEXT_PUBLIC_APP_URL` | The callback origin is read from the request host |
+| `PAYSTACK_WEBHOOK_SECRET` | Not used: the webhook is signed with `PAYSTACK_SECRET_KEY` |
+| `NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY` | Not used: checkout is a server-side redirect to Paystack |
 
 ## Before selling a report
 
-1. Connect Paystack in test mode and set the webhook URL `/api/v1/payments/webhooks/paystack`.
-2. Add `opportunity_slug` to `orders` so a paid report can be found again. A migration is required.
-3. Build the report page and the entitlement check.
-4. Run a test purchase and confirm access is granted only after the webhook.
-5. Make at least one record research complete, so the report button can appear.
+1. Add `PAYSTACK_SECRET_KEY` (live or test) to Vercel for Production, Preview and Development.
+2. Redeploy so the new environment variable is loaded.
+3. Buy one test report and confirm the callback unlocks it. The callback verifies the
+   transaction with Paystack server-side and compares the reference, amount and currency
+   with the internal order; a browser redirect alone grants nothing.
+4. Set the Paystack webhook to `/api/v1/payments/webhooks/paystack`. This is optional for
+   settlement (the callback verifies directly) but gives a second, independent path.
 
-## Before advertising the inventory
+## Current inventory
 
-1. A reviewer must read notices and sign verification. Today 0 of 187 are verified.
-2. Requirements must be copied from real notices. Today 0 of 187 have real requirements.
-3. Nigerian sources must be added. Today 7 of 187 records are Nigerian and none has a state.
+- 316 published records: 167 African, 149 elsewhere.
+- 169 records researched and signed, with reviewer, review time, score and notice excerpt.
+- 165 on sale: 102 African, 63 global. 22 full-notice tier, 143 notice tier.
+- 147 records remain unresearched or unpublishable and are not sold.
+- No sold record still carries the "not read yet" placeholder.
 
 ## Operational risks
 
-- Ingestion publishes records immediately with `verification = 'unreviewed'`. The public list shows all of them. This is honest only because the research badge is now visible.
-- The browse page returns all 187 records in one response, about 2 MB of HTML. Pagination is needed before the inventory grows.
+- Ingestion publishes records immediately with `verification = 'unreviewed'`. The research
+  badge and the sale gate make that visible; the record is not sold until it is signed.
+- The browse page returns all records in one response. Pagination is needed as the
+  inventory grows.
 - The in-process cache is 20 seconds per instance. Fine at this size.
 
 ## Rollback
 
-Revert the commit and redeploy. No schema change is involved, so there is no data rollback.
+Revert the commit and redeploy. `0004_research.sql` is additive (new nullable columns),
+so the previous build keeps working against the same database.

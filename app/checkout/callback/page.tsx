@@ -3,7 +3,8 @@ import { notFound } from 'next/navigation'
 import { SiteHeader } from '@/components/site-header'
 import { Badge, Callout, Card, PageHeader } from '@/components/ui'
 import { getSession } from '@/lib/auth/session'
-import { findOrder } from '@/lib/data/store'
+import { canSettle, verifyPaystackTransaction } from '@/lib/payments/providers'
+import { findOrder, markOrderPaid, orders } from '@/lib/data/store'
 import { money } from '@/lib/utils'
 
 export const dynamic = 'force-dynamic'
@@ -27,9 +28,40 @@ export default async function CheckoutCallbackPage({ searchParams }: { searchPar
   const reference = params.reference ?? params.trxref ?? ''
   if (!reference) notFound()
 
-  // The webhook is the source of truth. This page only reads the order state;
-  // it never grants access from the redirect alone.
-  const order = await findOrder(reference)
+  // The order must belong to the signed-in account. A redirect alone proves
+  // nothing, but the server can ask Paystack directly what happened. Nothing is
+  // unlocked unless the reference, amount and currency all match the order.
+  let order = (await orders(session.organisationId)).find((o) => o.reference === reference) ?? null
+  // What Paystack itself says about the reference, so the page never shows a
+  // generic "pending" when the provider has already answered.
+  let providerStatus: string | null = null
+
+  if (order && order.status === 'pending') {
+    const verified = await verifyPaystackTransaction(order.reference)
+    if (verified.ok) {
+      providerStatus = verified.status.toLowerCase() || null
+      const decision = canSettle({
+        order,
+        event: {
+          provider: 'paystack',
+          reference: verified.reference,
+          providerReference: verified.providerReference,
+          amountMinor: verified.amountMinor,
+          currency: verified.currency,
+          status: verified.status,
+        },
+        successfulStatuses: ['success'],
+      })
+      if (decision.ok) {
+        const settled = await markOrderPaid(order.reference, verified.providerReference)
+        order = settled.order ?? (await findOrder(order.reference)) ?? order
+        if (settled.ok) providerStatus = 'success'
+      }
+    }
+  }
+
+  const providerRefused =
+    providerStatus !== null && ['failed', 'abandoned', 'reversed'].includes(providerStatus)
 
   return (
     <div className="min-h-screen">
@@ -63,15 +95,24 @@ export default async function CheckoutCallbackPage({ searchParams }: { searchPar
           </Card>
         )}
 
-        {order && order.status === 'pending' && (
+        {order && order.status === 'pending' && providerRefused && (
+          <Callout tone="bad" title={`Payment ${providerStatus}`}>
+            Paystack reports this reference as {providerStatus}. No money was settled, the order was not marked paid
+            and no report was unlocked. You can start a new payment from the{' '}
+            <Link href="/pricing" className="underline">pricing page</Link>.
+          </Callout>
+        )}
+
+        {order && order.status === 'pending' && !providerRefused && (
           <Card className="p-5">
             <div className="flex items-center gap-2">
               <Badge tone="warn">Pending</Badge>
               <span className="text-[13px] text-ink-700">Order {order.reference}</span>
             </div>
             <p className="mt-3 text-[13.5px] leading-relaxed text-ink-700">
-              The provider has not confirmed the payment yet. Refresh this page in a moment, or check your email for
-              the receipt.
+              {providerStatus
+                ? `Paystack reports this payment as ${providerStatus}. Access unlocks only when it reports success.`
+                : 'Paystack has not confirmed this payment yet. If you have just paid, refresh this page; the server asks Paystack again and unlocks the report as soon as the money is confirmed.'}
             </p>
             <div className="mt-4 flex gap-2">
               <Link href={`/checkout/callback?reference=${reference}`} className="btn-secondary">Refresh</Link>
@@ -98,7 +139,8 @@ export default async function CheckoutCallbackPage({ searchParams }: { searchPar
         )}
 
         <p className="mt-6 text-[12px] text-ink-400">
-          The webhook is the source of truth. A redirect alone does not grant access.
+          Access is granted only after Paystack confirms the payment to our server. A browser redirect on its own
+          proves nothing.
         </p>
       </div>
     </div>

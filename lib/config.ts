@@ -48,12 +48,12 @@ export function integrations(): Integration[] {
       name: 'Paystack',
       purpose: 'Card, transfer and USSD payments',
       state: !paystackKey ? 'not_configured' : paystackKey.startsWith('sk_test') ? 'test_mode' : 'configured',
-      requires: ['PAYSTACK_SECRET_KEY', 'NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY', 'PAYSTACK_WEBHOOK_SECRET'],
+      requires: ['PAYSTACK_SECRET_KEY'],
       note: !paystackKey
         ? 'Checkout is refused: no order is created and no access is granted.'
-        : paystackKey.startsWith('sk_test')
-          ? 'Test keys detected. Payments can be tested; no real money moves.'
-          : 'Live keys detected. Confirm the webhook URL before taking payments.',
+        : paystackKey.startsWith('sk_test') || paystackKey.startsWith('rk_test')
+          ? 'Test key detected. Payments can be tested; no real money moves.'
+          : 'Live key detected. Payments are verified server-side before any report unlocks.',
     },
     {
       id: 'flutterwave',

@@ -96,6 +96,61 @@ export function verifyFlutterwaveSignature(header: string | null): boolean {
   return a.length === b.length && timingSafeEqual(a, b)
 }
 
+export interface VerifiedTransaction {
+  ok: boolean
+  reason?: string
+  reference: string
+  providerReference: string
+  amountMinor: number
+  currency: string
+  status: string
+}
+
+/**
+ * Ask Paystack what actually happened to a transaction.
+ *
+ * This is a server-to-server call with the secret key. It is the independent
+ * answer a browser redirect cannot give, and it lets the callback settle an
+ * order even when the webhook is delayed or not yet configured.
+ */
+export async function verifyPaystackTransaction(reference: string): Promise<VerifiedTransaction> {
+  const empty: VerifiedTransaction = {
+    ok: false,
+    reference,
+    providerReference: '',
+    amountMinor: 0,
+    currency: '',
+    status: '',
+  }
+  const key = process.env.PAYSTACK_SECRET_KEY
+  if (!key) return { ...empty, reason: 'Paystack is not configured.' }
+
+  let body: { status?: boolean; message?: string; data?: Record<string, unknown> } | null = null
+  try {
+    const response = await fetch(`https://api.paystack.co/transaction/verify/${encodeURIComponent(reference)}`, {
+      headers: { authorization: `Bearer ${key}` },
+      cache: 'no-store',
+      signal: AbortSignal.timeout(20_000),
+    })
+    body = await response.json().catch(() => null)
+    if (!response.ok || !body?.status) {
+      return { ...empty, reason: body?.message ?? `Paystack answered ${response.status}.` }
+    }
+  } catch {
+    return { ...empty, reason: 'Paystack did not answer the verification call.' }
+  }
+
+  const data = body?.data ?? {}
+  return {
+    ok: true,
+    reference: String(data.reference ?? reference),
+    providerReference: String(data.id ?? ''),
+    amountMinor: Number(data.amount ?? 0),
+    currency: String(data.currency ?? ''),
+    status: String(data.status ?? ''),
+  }
+}
+
 export interface ProviderEvent {
   provider: 'paystack' | 'flutterwave'
   reference: string
