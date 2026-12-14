@@ -56,6 +56,8 @@ const complete = {
   slug: 'complete',
   reference: 'TEST-C1',
   verification: 'verified',
+  reviewedBy: 'Test reviewer',
+  reviewedAt: '2026-12-10T09:00:00Z',
   publishedAt: '2026-12-01',
   deadline: { local: '2027-01-11T10:00', timeZone: 'Africa/Lagos', source: 'notice text' },
   contact: { email: 'buyer@example.test' },
@@ -63,7 +65,9 @@ const complete = {
   requirements: [
     { id: 'R1', text: 'Company registration certificate', mandatory: true, kind: 'document', status: 'missing' },
     { id: 'R2', text: 'Delivery plan', mandatory: false, kind: 'technical', status: 'missing' },
+    { id: 'R3', text: 'Tax clearance for the last three years', mandatory: true, kind: 'eligibility', status: 'missing' },
   ],
+  documents: [{ name: 'Tender document', url: 'https://example.test/doc', kind: 'tender_document' }],
 }
 
 test('a "not read yet" placeholder is not counted as a buyer requirement', () => {
@@ -72,7 +76,7 @@ test('a "not read yet" placeholder is not counted as a buyer requirement', () =>
   const research = assessResearch(placeholder)
   assert.equal(research.stage, 'listed')
   assert.equal(research.canSellReport, false)
-  assert.ok(research.blockers.includes('Mandatory requirements copied from the notice'))
+  assert.ok(research.blockers.includes('Mandatory requirements copied, or the notice points to the tender document'))
 })
 
 test('a fully evidenced record is research complete and may be sold', () => {
@@ -85,6 +89,33 @@ test('a fully evidenced record is research complete and may be sold', () => {
 test('an unclear verification marks the research incomplete', () => {
   const research = assessResearch({ ...complete, verification: 'needs_clarification' })
   assert.equal(research.stage, 'incomplete')
+  assert.equal(research.canSellReport, false)
+})
+
+test('a text that only points at the tender document is notice-level research', () => {
+  const gapOnly = {
+    ...complete,
+    requirements: [
+      {
+        id: 'GAP',
+        text: 'The public notice does not carry the mandatory list. Read it in the tender document linked on this record.',
+        mandatory: false,
+        kind: 'submission',
+        status: 'missing',
+      },
+    ],
+  }
+  const research = assessResearch(gapOnly)
+  assert.equal(research.tier, 'notice')
+  assert.equal(extractedRequirements(gapOnly).length, 0)
+  assert.equal(research.stage, 'complete')
+  assert.equal(research.canSellReport, true)
+})
+
+test('a complete report on a closed notice is not on sale', () => {
+  const research = assessResearch({ ...complete, deadline: { local: '2026-01-11T10:00', timeZone: 'Africa/Lagos', source: 'notice text' } })
+  assert.equal(research.stage, 'complete')
+  assert.equal(research.live, false)
   assert.equal(research.canSellReport, false)
 })
 

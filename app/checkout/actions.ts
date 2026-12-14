@@ -16,6 +16,9 @@ export async function startCheckout(formData: FormData) {
   const item = plan(planId)
   if (!item) redirect('/pricing?error=' + encodeURIComponent('Unknown product.'))
   if (item.price === 0) redirect('/register')
+  if (item.id === 'intelligence_pack' && !opportunitySlug) {
+    redirect('/pricing?error=' + encodeURIComponent('Choose the notice the report is for.'))
+  }
 
   if (!paystackConfigured()) {
     /* No provider, no order: nothing is taken and nothing is granted. */
@@ -35,6 +38,7 @@ export async function startCheckout(formData: FormData) {
     status: 'pending',
     provider: 'paystack',
     providerReference: null,
+    opportunitySlug: opportunitySlug || null,
     createdAt: new Date().toISOString(),
     paidAt: null,
   }

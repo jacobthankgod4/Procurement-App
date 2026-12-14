@@ -53,7 +53,12 @@ export default async function CheckoutCallbackPage({ searchParams }: { searchPar
               Your payment is confirmed. The plan is now active on your account.
             </p>
             <div className="mt-4">
-              <Link href="/dashboard" className="btn-primary">Go to dashboard</Link>
+              <Link
+                href={order.opportunitySlug ? `/dashboard/reports/${order.opportunitySlug}` : '/dashboard'}
+                className="btn-primary"
+              >
+                {order.opportunitySlug ? 'Open your report' : 'Go to dashboard'}
+              </Link>
             </div>
           </Card>
         )}

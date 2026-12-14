@@ -13,6 +13,21 @@ import { money, titleCase } from '@/lib/utils'
 
 export const dynamic = 'force-dynamic'
 
+/**
+ * A fee the notice does not state is not the same as a fee that is not charged.
+ * The label keeps that difference visible on the record.
+ */
+function feeLabel(
+  value: { required?: boolean; amount?: number | null; currency?: string | null; note?: string } | null,
+  currency: string | null,
+) {
+  if (!value) return 'Not stated'
+  if (value.required) return money(value.amount ?? null, value.currency ?? currency ?? 'NGN')
+  return /not\s+(?:state|stated|publish|published|specify|specified|mention|mentioned)/i.test(String(value.note ?? ''))
+    ? 'Not stated in the notice'
+    : 'Not required'
+}
+
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
   const opportunity = await getOpportunity(slug)
@@ -167,8 +182,8 @@ export default async function OpportunityPage({ params }: { params: Promise<{ sl
                 items={[
                   ['Submission method', opportunity.submissionMethod ?? 'Not stated'],
                   ['Submission address', opportunity.submissionAddress ?? 'Not stated'],
-                  ['Tender fee', opportunity.tenderFee ? (opportunity.tenderFee.required ? money(opportunity.tenderFee.amount ?? null, opportunity.tenderFee.currency ?? opportunity.currency ?? 'NGN') : 'Not required') : 'Not stated'],
-                  ['Bid security', opportunity.bidSecurity ? (opportunity.bidSecurity.required ? money(opportunity.bidSecurity.amount ?? null, opportunity.bidSecurity.currency ?? opportunity.currency ?? 'NGN') : 'Not required') : 'Not stated'],
+                  ['Tender fee', feeLabel(opportunity.tenderFee, opportunity.currency)],
+                  ['Bid security', feeLabel(opportunity.bidSecurity, opportunity.currency)],
                   ['Site visit', opportunity.siteVisit ? formatLocal(opportunity.siteVisit) : 'None stated'],
                   ['Pre-bid meeting', opportunity.preBidMeeting ? formatLocal(opportunity.preBidMeeting) : 'None stated'],
                   ['Official contact', opportunity.contact?.email ?? opportunity.contact?.name ?? 'Not published'],
@@ -233,15 +248,16 @@ export default async function OpportunityPage({ params }: { params: Promise<{ sl
             <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-secondary">Paid service</p>
             <h2 className="mt-1 text-[15px] font-semibold">Procurement Intelligence Report</h2>
             <p className="mt-1 text-[13px] leading-relaxed text-ink-500">
-              A person reads the original notice and writes one structured report on this opportunity.
+              Our notice reader opens the original notice and copies its facts into one structured report on this
+              opportunity, signed with the reviewer name and the date it was read.
             </p>
             <p className="num mt-3 text-[22px] font-semibold leading-none">{money(10000, 'NGN')}</p>
             <p className="mt-1 text-[13px] text-ink-400">One report, one opportunity. Our own service fee.</p>
             <ul className="mt-3 space-y-1.5 text-[13px] leading-snug text-ink-700">
-              <li>· Requirements and mandatory documents, copied from the notice</li>
-              <li>· Eligibility questions and gaps named</li>
-              <li>· Submission route, deadlines and time zone</li>
-              <li>· Bid risks, ambiguities and clarification questions</li>
+              <li>&bull; Requirements and mandatory documents, copied from the notice</li>
+              <li>&bull; Eligibility questions and gaps named</li>
+              <li>&bull; Submission route, deadlines and time zone</li>
+              <li>&bull; Bid risks, ambiguities and clarification questions</li>
             </ul>
             {research.canSellReport ? (
               <LinkButton
@@ -258,8 +274,12 @@ export default async function OpportunityPage({ params }: { params: Promise<{ sl
             )}
             <p className="mt-2 text-[12.5px] leading-relaxed text-ink-400">
               {research.canSellReport
-                ? 'Research status is complete, so this report can be sold at the full price. No award is promised.'
-                : 'The record is not research-complete yet, so the full-price report is not on sale for this notice. See exactly what one contains in the sample.'}
+                ? research.tier === 'full'
+                  ? 'Full notice research: the notice body was read and its mandatory list copied out. No award is promised.'
+                  : 'Notice research: the public notice was read, and the report tells you where the mandatory list sits and how to obtain it. No award is promised.'
+                : research.stage === 'complete' && !research.live
+                  ? 'This notice has closed, so the report is no longer on sale. The record stays public for reference.'
+                  : 'This record is not research-complete yet: the notice has not passed every evidence step. Read the original notice before spending money on a bid, or see what a completed report contains in the sample.'}
             </p>
           </Card>
 

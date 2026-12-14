@@ -120,6 +120,11 @@ function toOpportunity(row: any, source: any, requirements: any[]): Opportunity 
     status: row.status,
     verification: row.verification,
     lastCheckedAt: row.last_checked_at ?? null,
+    reviewedBy: row.reviewed_by ?? null,
+    reviewedAt: row.reviewed_at ?? null,
+    researchScore: row.research_score === null || row.research_score === undefined ? null : Number(row.research_score),
+    researchStage: row.research_stage ?? null,
+    noticeExcerpt: row.notice_excerpt ?? null,
     currency: row.currency ?? null,
     estimatedValue: row.estimated_value === null || row.estimated_value === undefined ? null : Number(row.estimated_value),
     valueBasis: row.value_basis ?? null,
@@ -209,6 +214,11 @@ function rowFor(o: Opportunity) {
     status: o.status,
     verification: o.verification,
     last_checked_at: o.lastCheckedAt,
+    reviewed_by: o.reviewedBy ?? null,
+    reviewed_at: o.reviewedAt ?? null,
+    research_score: o.researchScore ?? null,
+    research_stage: o.researchStage ?? null,
+    notice_excerpt: o.noticeExcerpt ?? null,
     currency: o.currency,
     estimated_value: o.estimatedValue,
     value_basis: o.valueBasis,
@@ -322,4 +332,80 @@ export async function upsertRemoteOpportunities(records: Opportunity[]): Promise
     failed,
     error: firstError,
   }
+}
+
+/**
+ * Persist the result of one research pass.
+ *
+ * Only the researched columns move. The publication state of the notice is not
+ * touched, so a research run cannot silently publish or unpublish a record.
+ */
+export async function saveResearch(
+  record: Opportunity,
+  checklist: { item: string; done: boolean }[] = [],
+): Promise<{ ok: boolean; error?: string }> {
+  if (!remoteConfigured()) return { ok: false, error: 'Supabase is not configured.' }
+
+  const { data: found, error: lookupError } = await db()
+    .from('opportunities')
+    .select('id')
+    .eq('slug', record.slug)
+    .maybeSingle()
+  if (lookupError) return { ok: false, error: lookupError.message }
+  if (!found) return { ok: false, error: 'No opportunity with slug ' + record.slug }
+
+  const id = String(found.id)
+  const { error: updateError } = await db()
+    .from('opportunities')
+    .update({
+      summary: record.summary,
+      scope: record.scope ?? null,
+      verification: record.verification,
+      reviewed_by: record.reviewedBy ?? null,
+      reviewed_at: record.reviewedAt ?? null,
+      research_score: record.researchScore ?? null,
+      research_stage: record.researchStage ?? null,
+      notice_excerpt: record.noticeExcerpt ?? null,
+      last_checked_at: record.lastCheckedAt,
+      contact: record.contact,
+      documents: record.documents,
+      tender_fee: record.tenderFee,
+      bid_security: record.bidSecurity,
+      submission_method: record.submissionMethod,
+      submission_address: record.submissionAddress,
+      updated_at: new Date().toISOString(),
+    })
+    .eq('id', id)
+  if (updateError) return { ok: false, error: updateError.message }
+
+  await db().from('opportunity_requirements').delete().eq('opportunity_id', id)
+  const rows = record.requirements
+    .filter((r) => String(r.text).trim().length > 0)
+    .map((r, index) => ({
+      opportunity_id: id,
+      text: r.text,
+      mandatory: r.mandatory,
+      kind: r.kind,
+      source_page: r.sourcePage ?? null,
+      position: index,
+    }))
+  if (rows.length) {
+    const { error } = await db().from('opportunity_requirements').insert(rows)
+    if (error) return { ok: false, error: error.message }
+  }
+
+  if (record.reviewedBy) {
+    await db().from('verification_records').insert({
+      opportunity_id: id,
+      status: record.verification,
+      reviewer: record.reviewedBy,
+      source_url: record.source?.url ?? null,
+      notes: 'Research pass: notice opened and facts copied. Score ' + (record.researchScore ?? 0) + '/100.',
+      checklist: checklist.length ? checklist : [],
+      checked_at: record.reviewedAt ?? new Date().toISOString(),
+    })
+  }
+
+  clearRemoteCache()
+  return { ok: true }
 }

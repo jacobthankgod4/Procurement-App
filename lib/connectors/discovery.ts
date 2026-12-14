@@ -19,6 +19,14 @@ const UNDP_NOTICE = 'https://procurement-notices.undp.org/view_notice.cfm?notice
 
 const EXCLUDED = ['pharmaceutic', 'drug', 'narcotic', 'precursor', 'controlled substance', 'explosive', 'radioactive', 'ammunition', 'weapon', 'defence', 'defense', 'military', 'dual-use', 'dual use']
 const ID_PREFIX: Record<string, string> = { worldbank: 'WB', ted: 'TED', undp: 'UNDP', afdb: 'AFDB' }
+
+/** African country codes. Used to keep the African share of the inventory high. */
+const AFRICA = new Set([
+  'DZ', 'AO', 'BJ', 'BW', 'BF', 'BI', 'CM', 'CV', 'CF', 'TD', 'KM', 'CG', 'CD', 'CI', 'DJ',
+  'EG', 'GQ', 'ER', 'SZ', 'ET', 'GA', 'GM', 'GH', 'GN', 'GW', 'KE', 'LS', 'LR', 'LY', 'MG',
+  'MW', 'ML', 'MR', 'MU', 'MA', 'MZ', 'NA', 'NE', 'NG', 'RW', 'ST', 'SN', 'SC', 'SL', 'SO',
+  'ZA', 'SS', 'SD', 'TZ', 'TG', 'TN', 'UG', 'ZM', 'ZW',
+])
 const NOT_GOODS = /consultant|individual contractor|internship|volunteer|temporary appointment|roster/i
 const MONTHS: Record<string, string> = { jan: '01', feb: '02', mar: '03', apr: '04', may: '05', jun: '06', jul: '07', aug: '08', sep: '09', oct: '10', nov: '11', dec: '12' }
 
@@ -96,7 +104,10 @@ async function worldbankCandidates(since: string): Promise<Candidate[]> {
   const terms = SEARCH_TERMS.join(' OR ')
   const out: Candidate[] = []
   for (const qterm of [terms, null]) {
-    const params = new URLSearchParams({ format: 'json', rows: '100', notice_type: 'Invitation for Bids', strdate: since })
+    // The unfiltered pass is the coverage pass: it returns the recent notice
+    // book, which is where African and small-market notices are found. The
+    // term-filtered pass stays narrow so the pool is not all one sector.
+    const params = new URLSearchParams({ format: 'json', rows: qterm ? '200' : '1000', notice_type: 'Invitation for Bids', strdate: since })
     if (qterm) params.set('qterm', qterm)
     let payload: any
     try { payload = JSON.parse(await fetchText(WORLDBANK_API + '?' + params.toString(), { label: 'World Bank notices' })) } catch { continue }
@@ -305,7 +316,7 @@ export interface DiscoveryResult {
   storage: { target: 'supabase' | 'file'; written?: number; failed?: number; error?: string }
 }
 
-export async function runDiscovery(options: { limit?: number; days?: number; sources?: string[]; dryRun?: boolean } = {}): Promise<DiscoveryResult> {
+export async function runDiscovery(options: { limit?: number; days?: number; sources?: string[]; dryRun?: boolean; africaShare?: number } = {}): Promise<DiscoveryResult> {
   const limit = options.limit ?? 12
   const days = options.days ?? 120
   const dryRun = options.dryRun ?? false
@@ -345,9 +356,29 @@ export async function runDiscovery(options: { limit?: number; days?: number; sou
       sourceState[key] = { ok: false, error: e && e.message }
     }
   }
-  const ranked = [...pool.values()]
+  const ordered = [...pool.values()]
     .map((e) => ({ record: toOpportunity(e.candidate, new Date().toISOString()), closes: e.closes }))
     .sort((a, b) => a.closes - b.closes)
+
+  // Keep African coverage high without dropping the rest of the world: merge
+  // the two queues at a fixed share. A pure sort by closing date drowned the
+  // African notices under the larger European book.
+  const ranked = (() => {
+    const share = Math.min(0.9, Math.max(0.1, options.africaShare ?? 0.65))
+    const african = ordered.filter((entry) => AFRICA.has(entry.record.country))
+    const global = ordered.filter((entry) => !AFRICA.has(entry.record.country))
+    if (!african.length || !global.length) return ordered
+    const ratio = share / (1 - share)
+    const out: typeof ordered = []
+    let a = 0
+    let g = 0
+    while (a < african.length || g < global.length) {
+      const wantAfrican = a < african.length && (g >= global.length || a < Math.ceil((g + 1) * ratio))
+      if (wantAfrican) out.push(african[a++])
+      else out.push(global[g++])
+    }
+    return out
+  })()
 
   const store = await load()
   // A hosted instance starts with an empty file store, so the records already in

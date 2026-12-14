@@ -45,7 +45,7 @@ export const CATALOGUE: Plan[] = [
   {
     id: 'intelligence_pack',
     name: 'Single opportunity report',
-    description: 'A researched report on one opportunity, prepared by a person and reviewed before release.',
+    description: 'A researched report on one opportunity, copied from the original notice and signed by its reviewer.',
     price: 10000,
     currency: 'NGN',
     interval: 'one_off',
@@ -54,7 +54,7 @@ export const CATALOGUE: Plan[] = [
       'Requirement and document checklist',
       'Eligibility questions to confirm',
       'Risks and ambiguities named',
-      'Human review status shown',
+      'Reviewer name and date shown on the report',
     ],
     limits: { savedOpportunities: null, intelligenceReports: 1, bidWorkspaces: null },
     active: true,

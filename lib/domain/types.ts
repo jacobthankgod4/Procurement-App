@@ -87,6 +87,14 @@ export interface Opportunity {
   status: OpportunityStatus
   verification: VerificationStatus
   lastCheckedAt: string | null
+  /** Who or what signed the record: a person, or the automated notice reader. */
+  reviewedBy?: string | null
+  reviewedAt?: string | null
+  /** Evidence score 0–100, and the stage it produced at the time of review. */
+  researchScore?: number | null
+  researchStage?: string | null
+  /** A short, verbatim excerpt from the notice, so the evidence is visible. */
+  noticeExcerpt?: string | null
   currency: string | null
   estimatedValue: number | null
   valueBasis: 'published' | 'estimate' | null
@@ -156,6 +164,8 @@ export interface Order {
   status: 'pending' | 'paid' | 'failed' | 'abandoned' | 'refunded'
   provider: 'paystack' | 'flutterwave'
   providerReference: string | null
+  /** The notice a one-off report was bought for. Null for plans. */
+  opportunitySlug?: string | null
   createdAt: string
   paidAt: string | null
 }

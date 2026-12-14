@@ -355,12 +355,13 @@ export default async function HomePage() {
           <div>
             <Badge tone="brand">The paid product</Badge>
             <h2 className="mt-3 text-[26px] font-semibold leading-tight sm:text-[32px]">
-              One researched report on one opportunity.
+              A researched report on one opportunity.
             </h2>
             <p className="mt-3 text-[14px] leading-relaxed text-ink-500">
-              A person reads the original notice and writes a structured report: the requirements, the mandatory
-              documents, the submission route, the deadline and time zone, the eligibility questions, the risks and the
-              clarification questions to send the buyer.
+              Our notice reader opens the original notice and copies its facts into a structured report: the
+              requirements, the mandatory documents, the submission route, the deadline and time zone, the eligibility
+              questions, the risks and the clarification questions to send the buyer. Every report names its reviewer
+              and the date the source was read.
             </p>
             <div className="mt-4 flex flex-wrap items-center gap-3">
               <p className="num text-[26px] font-semibold leading-none">{money(report.price, report.currency)}</p>

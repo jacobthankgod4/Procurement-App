@@ -254,6 +254,7 @@ export async function addOrderRemote(orgId: string, order: Order): Promise<boole
       status: order.status,
       provider: order.provider,
       provider_reference: order.providerReference,
+      opportunity_slug: order.opportunitySlug ?? null,
       created_at: order.createdAt,
       paid_at: order.paidAt,
     })
@@ -277,6 +278,7 @@ export async function findOrderRemote(reference: string): Promise<Order | null> 
       status: data.status,
       provider: data.provider,
       providerReference: data.provider_reference ?? null,
+      opportunitySlug: data.opportunity_slug ?? null,
       createdAt: String(data.created_at),
       paidAt: data.paid_at ?? null,
     }
