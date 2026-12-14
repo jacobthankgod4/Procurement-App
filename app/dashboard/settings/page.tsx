@@ -7,7 +7,7 @@ import { brevoEmailConfigured, brevoSmsConfigured, brevoWhatsAppConfigured } fro
 export const dynamic = 'force-dynamic'
 export const metadata = { title: 'Settings' }
 
-export default async function SettingsPage({ searchParams }: { searchParams: Promise<{ invited?: string }> }) {
+export default async function SettingsPage({ searchParams }: { searchParams: Promise<{ invited?: string; mail?: string; error?: string }> }) {
   const params = await searchParams
   const session = await getSession()
   const store = await loadForOrg(session?.organisationId ?? 'org-demo')
@@ -53,7 +53,16 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
       <Card className="mt-4 p-5">
         <h2 className="text-[15px] font-semibold">Team members</h2>
         <p className="mt-1 text-[12.5px] text-ink-500">Invite colleagues with a role. They accept by signing in with the invited email.</p>
-        {params?.invited && <div className="mt-3"><Callout tone="ok">Invitation recorded.</Callout></div>}
+        {params?.error && <div className="mt-3"><Callout tone="bad">{params.error}</Callout></div>}
+        {params?.invited && (
+          <div className="mt-3">
+            <Callout tone={params.mail === 'sent' ? 'ok' : 'warn'}>
+              {params.mail === 'sent'
+                ? 'Invitation saved and the email was sent.'
+                : 'Invitation saved, but the email was not sent. Brevo email is not configured, so tell the person to open /invite/accept after signing in.'}
+            </Callout>
+          </div>
+        )}
         <ul className="mt-3 space-y-2">
           {members.map((m) => (
             <li key={m.email} className="flex items-center justify-between rounded-lg border border-line px-3 py-2 text-[13px]">

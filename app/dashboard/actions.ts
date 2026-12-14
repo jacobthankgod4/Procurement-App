@@ -20,6 +20,7 @@ export async function toggleSaveAction(formData: FormData) {
 const profileSchema = z.object({
   name: z.string().min(2),
   country: z.string().min(2),
+  accountType: z.enum(['individual', 'company']).optional(),
   categories: z.string().optional(),
   products: z.string().optional(),
   services: z.string().optional(),
@@ -53,6 +54,7 @@ export async function updateProfileAction(formData: FormData) {
   await updateOrganisation({
     name: data.name,
     country: data.country,
+    accountType: data.accountType,
     categories,
     products: split(data.products),
     services: split(data.services),
@@ -65,13 +67,30 @@ export async function updateProfileAction(formData: FormData) {
   redirect('/dashboard/profile?saved=1')
 }
 
+const APPROVER_ROLES = new Set(['supplier_owner', 'administrator', 'bid_specialist'])
+const APPROVAL_STATES = ['draft', 'pending_approval', 'approved', 'rejected'] as const
+const MEMBER_ROLES = ['supplier_member', 'supplier_owner', 'bid_specialist']
+
+function siteUrl(path: string) {
+  const base = process.env.NEXT_PUBLIC_APP_URL?.trim() || 'https://procurementapp-nine.vercel.app'
+  return base.replace(/\/$/, '') + path
+}
+
 export async function setApprovalStatusAction(formData: FormData) {
   const session = await getSession()
   if (!session) redirect('/login')
+  // The page hides the buttons, but a form can still be posted directly.
+  if (!APPROVER_ROLES.has(session.role)) {
+    redirect('/dashboard/approvals?error=' + encodeURIComponent('Your role cannot approve or reject a bid.'))
+  }
   const workspaceId = String(formData.get('workspaceId') ?? '')
-  const status = String(formData.get('status') ?? 'pending_approval') as 'draft' | 'pending_approval' | 'approved' | 'rejected'
+  const status = String(formData.get('status') ?? '')
+  if (!APPROVAL_STATES.includes(status as (typeof APPROVAL_STATES)[number])) {
+    redirect('/dashboard/approvals?error=' + encodeURIComponent('Unknown approval action.'))
+  }
+  if (!workspaceId) redirect('/dashboard/approvals?error=' + encodeURIComponent('No bid workspace was named.'))
   const note = String(formData.get('note') ?? '').trim() || null
-  if (workspaceId) await setApprovalStatus(workspaceId, status, note, session.organisationId, session.userId)
+  await setApprovalStatus(workspaceId, status as (typeof APPROVAL_STATES)[number], note, session.organisationId, session.userId)
   revalidatePath('/dashboard/approvals')
   redirect('/dashboard/approvals?sent=1')
 }
@@ -79,11 +98,29 @@ export async function setApprovalStatusAction(formData: FormData) {
 export async function inviteMemberAction(formData: FormData) {
   const session = await getSession()
   if (!session) redirect('/login')
+  if (!APPROVER_ROLES.has(session.role)) {
+    redirect('/dashboard/settings?error=' + encodeURIComponent('Your role cannot invite team members.'))
+  }
   const email = String(formData.get('email') ?? '').trim()
   const role = String(formData.get('role') ?? 'supplier_member')
-  if (email) await inviteMember(email, role, session.organisationId, session.userId)
+  if (!email) redirect('/dashboard/settings?error=' + encodeURIComponent('Enter an email address.'))
+  if (!MEMBER_ROLES.includes(role)) {
+    redirect('/dashboard/settings?error=' + encodeURIComponent('Unknown role.'))
+  }
+  await inviteMember(email, role, session.organisationId, session.userId)
+  // The invitation row alone is not an invitation the person can see, so send
+  // the link. A missing Brevo setup is reported, not hidden.
+  const sent = await sendEmail({
+    to: email,
+    subject: 'You are invited to a ProcureNow team',
+    text:
+      session.name + ' invited you to join their team on ProcureNow as ' + role.replace(/_/g, ' ') + '.\n\n' +
+      'Sign in or create an account with this email address, then open this link to join:\n' +
+      siteUrl('/invite/accept') + '\n\n' +
+      'The invitation expires in 7 days.\n\nProcureNow',
+  }).catch(() => ({ ok: false, reason: 'Send failed.' }))
   revalidatePath('/dashboard/settings')
-  redirect('/dashboard/settings?invited=1')
+  redirect('/dashboard/settings?invited=1&mail=' + (sent.ok ? 'sent' : 'off'))
 }
 
 export async function markReadAction() {

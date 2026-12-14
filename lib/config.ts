@@ -94,14 +94,24 @@ export function integrations(): Integration[] {
         : 'WhatsApp stays off until a Brevo WhatsApp sender is set and templates are approved.',
     },
     {
+      id: 'cloudflare_ai',
+      name: 'Cloudflare Workers AI',
+      purpose: 'Notice extraction and summaries',
+      state: has('CLOUDFLARE_ACCOUNT_ID', 'CLOUDFLARE_API_TOKEN') ? 'configured' : 'not_configured',
+      requires: ['CLOUDFLARE_ACCOUNT_ID', 'CLOUDFLARE_API_TOKEN'],
+      note: has('CLOUDFLARE_ACCOUNT_ID', 'CLOUDFLARE_API_TOKEN')
+        ? 'Extraction runs on the free daily allowance. Results still need human review.'
+        : 'No Cloudflare account is present. Extraction stays manual and schema-validated.',
+    },
+    {
       id: 'openai',
-      name: 'OpenAI',
-      purpose: 'Document extraction and summaries',
+      name: 'OpenAI (fallback)',
+      purpose: 'Extraction when Cloudflare is not set',
       state: has('OPENAI_API_KEY') ? 'configured' : 'not_configured',
       requires: ['OPENAI_API_KEY'],
       note: has('OPENAI_API_KEY')
-        ? 'Extraction can use the configured model. Results still need human review.'
-        : 'No model key is present. Extraction stays manual and schema-validated.',
+        ? 'Used only while Cloudflare Workers AI is not configured.'
+        : 'Not used. Cloudflare Workers AI is the default provider.',
     },
     {
       id: 'jobs',

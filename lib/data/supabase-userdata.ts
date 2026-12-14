@@ -552,6 +552,70 @@ export async function listMembersRemote(orgId: string): Promise<{ email: string;
   }
 }
 
+export interface PendingInvitation {
+  organisationId: string
+  organisationName: string
+  role: string
+}
+
+export async function pendingInvitationsRemote(email: string): Promise<PendingInvitation[]> {
+  if (!userDataConfigured() || !email) return []
+  try {
+    const { data } = await db()
+      .from('organisation_invitations')
+      .select('organisation_id,role,expires_at,accepted_at,organisations(name)')
+      .eq('email', email)
+      .is('accepted_at', null)
+    return (data ?? [])
+      .filter((r: any) => !r.expires_at || new Date(r.expires_at).getTime() > Date.now())
+      .map((r: any) => ({
+        organisationId: String(r.organisation_id),
+        organisationName: String(r.organisations?.name ?? 'A team'),
+        role: String(r.role ?? 'supplier_member'),
+      }))
+  } catch {
+    return []
+  }
+}
+
+/**
+ * Join the team that invited this email address. The profile moves to the
+ * inviting organisation, a membership row is written, and the invitation is
+ * marked accepted. Nothing is accepted for an email that was not invited.
+ */
+export async function acceptInvitationRemote(userId: string, email: string): Promise<{ ok: boolean; organisationId?: string; reason?: string }> {
+  if (!userDataConfigured()) return { ok: false, reason: 'Supabase is not configured, so the invitation cannot be accepted.' }
+  try {
+    const { data: rows, error } = await db()
+      .from('organisation_invitations')
+      .select('id,organisation_id,role,expires_at,accepted_at')
+      .eq('email', email)
+      .is('accepted_at', null)
+    if (error) return { ok: false, reason: error.message }
+    const live = (rows ?? []).filter((r: any) => !r.expires_at || new Date(r.expires_at).getTime() > Date.now())
+    if (!live.length) return { ok: false, reason: 'There is no open invitation for this address.' }
+    const invite: any = live[0]
+
+    const { error: profileError } = await db().from('profiles').update({ organisation_id: invite.organisation_id }).eq('id', userId)
+    if (profileError) return { ok: false, reason: profileError.message }
+
+    const { error: memberError } = await db()
+      .from('organisation_members')
+      .upsert({ organisation_id: invite.organisation_id, profile_id: userId, role: invite.role }, { onConflict: 'organisation_id,profile_id' })
+    if (memberError) return { ok: false, reason: memberError.message }
+
+    const { error: acceptError } = await db()
+      .from('organisation_invitations')
+      .update({ accepted_at: new Date().toISOString() })
+      .eq('id', invite.id)
+    if (acceptError) return { ok: false, reason: acceptError.message }
+
+    return { ok: true, organisationId: String(invite.organisation_id) }
+  } catch (error: any) {
+    return { ok: false, reason: error?.message ? String(error.message) : 'The invitation could not be accepted.' }
+  }
+}
+
 export async function addActivityRemote(orgId: string, what: string): Promise<boolean> {
   // activity is not a table; store in audit_logs best-effort
   if (!userDataConfigured()) return false

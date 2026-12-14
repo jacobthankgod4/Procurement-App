@@ -41,7 +41,15 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
         <form action={updateProfileAction} className="space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label htmlFor="name" className="label">Company name</label>
+              <label htmlFor="accountType" className="label">I bid as</label>
+              <select id="accountType" name="accountType" defaultValue={organisation.accountType ?? 'company'} className="input">
+                <option value="company">A company or organisation</option>
+                <option value="individual">An individual consultant</option>
+              </select>
+              <p className="field-hint">This decides which opportunities the list shows you first.</p>
+            </div>
+            <div>
+              <label htmlFor="name" className="label">Name or company name</label>
               <input id="name" name="name" defaultValue={organisation.name} required className="input" />
             </div>
             <div>

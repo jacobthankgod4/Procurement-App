@@ -3,18 +3,19 @@ import { Badge, Callout, Card, Empty, PageHeader } from '@/components/ui'
 import { getSession } from '@/lib/auth/session'
 import { bidWorkspaces } from '@/lib/data/store'
 import { setApprovalStatusAction } from '../actions'
+import type { Role } from '@/lib/auth/session'
 
 export const dynamic = 'force-dynamic'
 export const metadata = { title: 'Approvals' }
 
-const CAN_APPROVE = new Set(['supplier_owner', 'administrator', 'bid_specialist'])
+const APPROVER_ROLES: Role[] = ['supplier_owner', 'administrator', 'bid_specialist']
 
 export default async function ApprovalsPage({ searchParams }: { searchParams: Promise<{ sent?: string; error?: string }> }) {
   const params = await searchParams
   const session = await getSession()
   if (!session) return null
   const workspaces = await bidWorkspaces(session.organisationId)
-  const canApprove = CAN_APPROVE.has(session.role)
+  const canApprove = APPROVER_ROLES.includes(session.role)
 
   return (
     <>
@@ -24,6 +25,7 @@ export default async function ApprovalsPage({ searchParams }: { searchParams: Pr
         description="Review bid workspaces before submission. Only owners and authorised reviewers can approve."
       />
       {params.sent && <div className="mb-4"><Callout tone="ok">Approval updated.</Callout></div>}
+      {params.error && <div className="mb-4"><Callout tone="bad">{params.error}</Callout></div>}
       {!canApprove && (
         <div className="mb-4">
           <Callout tone="warn" title="Read only">
