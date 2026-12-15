@@ -71,6 +71,11 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
                 </label>
                 <input id="password" name="password" type="password" autoComplete="current-password" required minLength={8} className="input" />
               </div>
+              <div className="text-right">
+                <Link href="/forgot-password" className="link text-[15.5px]">
+                  Forgot password?
+                </Link>
+              </div>
               <button type="submit" className="btn-primary w-full">
                 Log in
               </button>

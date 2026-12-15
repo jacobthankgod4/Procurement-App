@@ -4,7 +4,7 @@ import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { z } from 'zod'
 import { SESSION_COOKIE, encodeSession, previewSession, type Session } from '@/lib/auth/session'
-import { signIn, signUp, supabaseConfigured } from '@/lib/auth/supabase-server'
+import { requestPasswordReset, signIn, signUp, supabaseConfigured } from '@/lib/auth/supabase-server'
 import { ensureOrganisationForUser } from '@/lib/data/supabase-userdata'
 import { sendEmail } from '@/lib/messaging/brevo'
 import { safeInternalPath } from '@/lib/utils'
@@ -117,6 +117,16 @@ export async function signUpAction(formData: FormData) {
       'ProcureNow',
   }).catch(() => undefined)
   redirect(next ?? '/dashboard')
+}
+
+export async function requestPasswordResetAction(formData: FormData) {
+  const email = String(formData.get('email') ?? '').trim()
+  if (!email) redirect('/forgot-password?error=' + encodeURIComponent('Enter your email address.'))
+  if (supabaseConfigured()) {
+    const result = await requestPasswordReset(email)
+    if (!result.ok) redirect('/forgot-password?error=' + encodeURIComponent(result.reason ?? 'Could not send the reset email.'))
+  }
+  redirect('/forgot-password?notice=' + encodeURIComponent('Check your email for a link to reset your password.'))
 }
 
 export async function signOutAction() {

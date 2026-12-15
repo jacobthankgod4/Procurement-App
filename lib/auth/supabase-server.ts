@@ -32,6 +32,15 @@ export async function signIn(email: string, password: string): Promise<{ ok: boo
   return { ok: true, userId: data.user.id }
 }
 
+export async function requestPasswordReset(email: string): Promise<{ ok: boolean; reason?: string }> {
+  if (!supabaseConfigured()) return { ok: false, reason: 'Supabase is not configured.' }
+  const { error } = await client().auth.resetPasswordForEmail(email, {
+    redirectTo: siteUrl('/reset-password'),
+  })
+  if (error) return { ok: false, reason: error.message }
+  return { ok: true }
+}
+
 export async function signUp(email: string, password: string, name: string): Promise<{ ok: boolean; userId?: string; reason?: string; needsConfirmation?: boolean }> {
   if (!supabaseConfigured()) return { ok: false, reason: 'Supabase is not configured.' }
   const { data, error } = await client().auth.signUp({
