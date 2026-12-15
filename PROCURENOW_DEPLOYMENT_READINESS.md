@@ -19,12 +19,12 @@ Required before money can move:
 | Variable | Effect when missing |
 | --- | --- |
 | `PAYSTACK_SECRET_KEY` | Checkout refuses; no report can be sold |
+| `SESSION_SECRET` | No session cookie can be signed in production. Sign-in and registration return a readable "temporarily unavailable" message instead of creating a session (before this was handled they returned HTTP 500), so no one can log in or register |
 
 Optional hardening (the code has safe fallbacks):
 
 | Variable | Fallback when missing |
 | --- | --- |
-| `SESSION_SECRET` | Derived from `SUPABASE_SERVICE_ROLE_KEY`, so cookies are not signed with a public constant |
 | `NEXT_PUBLIC_APP_URL` | The callback origin is read from the request host |
 | `PAYSTACK_WEBHOOK_SECRET` | Not used: the webhook is signed with `PAYSTACK_SECRET_KEY` |
 | `NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY` | Not used: checkout is a server-side redirect to Paystack |
