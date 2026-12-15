@@ -37,9 +37,9 @@ export function SectionHeading({
   return (
     <div className={cn('mb-6 flex flex-wrap items-end justify-between gap-4', className)}>
       <div className="max-w-2xl">
-        {eyebrow && <p className="mb-2 text-[12px] font-semibold uppercase tracking-[0.12em] text-secondary">{eyebrow}</p>}
-        <h2 className="text-[22px] font-semibold leading-tight sm:text-[26px]">{title}</h2>
-        {description && <p className="mt-2 text-[14px] leading-relaxed text-ink-500">{description}</p>}
+        {eyebrow && <p className="mb-2 text-[15px] font-semibold uppercase tracking-[0.12em] text-secondary">{eyebrow}</p>}
+        <h2 className="text-[27.5px] font-semibold leading-tight sm:text-[32.5px]">{title}</h2>
+        {description && <p className="mt-2 text-[17.5px] leading-relaxed text-ink-500">{description}</p>}
       </div>
       {action}
     </div>
@@ -50,9 +50,9 @@ export function PageHeader({ eyebrow, title, description, actions }: { eyebrow?:
   return (
     <header className="mb-6 flex flex-wrap items-start justify-between gap-4 border-b border-line pb-5">
       <div className="max-w-3xl">
-        {eyebrow && <p className="mb-1.5 text-[13px] font-semibold uppercase tracking-[0.12em] text-ink-400">{eyebrow}</p>}
-        <h1 className="text-[24px] font-semibold leading-tight sm:text-[28px]">{title}</h1>
-        {description && <p className="mt-2 text-[13.5px] leading-relaxed text-ink-500">{description}</p>}
+        {eyebrow && <p className="mb-1.5 text-[16.5px] font-semibold uppercase tracking-[0.12em] text-ink-400">{eyebrow}</p>}
+        <h1 className="text-[30px] font-semibold leading-tight sm:text-[35px]">{title}</h1>
+        {description && <p className="mt-2 text-[17px] leading-relaxed text-ink-500">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </header>
@@ -63,9 +63,9 @@ export function Stat({ label, value, hint, tone = 'neutral' }: { label: string; 
   const accent = { neutral: 'text-ink', brand: 'text-secondary-700', ok: 'text-ok', warn: 'text-warn', bad: 'text-bad' }[tone]
   return (
     <div className="card px-4 py-3.5">
-      <p className="text-[13px] font-medium uppercase tracking-[0.06em] text-ink-400">{label}</p>
-      <p className={cn('num mt-1.5 text-[22px] font-semibold leading-none', accent)}>{value}</p>
-      {hint && <p className="mt-1.5 text-[12px] leading-snug text-ink-400">{hint}</p>}
+      <p className="text-[16.5px] font-medium uppercase tracking-[0.06em] text-ink-400">{label}</p>
+      <p className={cn('num mt-1.5 text-[27.5px] font-semibold leading-none', accent)}>{value}</p>
+      {hint && <p className="mt-1.5 text-[15px] leading-snug text-ink-400">{hint}</p>}
     </div>
   )
 }
@@ -73,8 +73,8 @@ export function Stat({ label, value, hint, tone = 'neutral' }: { label: string; 
 export function Empty({ title, children, action }: { title: string; children?: ReactNode; action?: ReactNode }) {
   return (
     <div className="rounded-card border border-dashed border-line bg-white px-6 py-12 text-center">
-      <p className="text-[15px] font-medium text-ink">{title}</p>
-      {children && <div className="mx-auto mt-2 max-w-md text-[13px] leading-relaxed text-ink-500">{children}</div>}
+      <p className="text-[19px] font-medium text-ink">{title}</p>
+      {children && <div className="mx-auto mt-2 max-w-md text-[16.5px] leading-relaxed text-ink-500">{children}</div>}
       {action && <div className="mt-4 flex justify-center">{action}</div>}
     </div>
   )
@@ -92,8 +92,8 @@ export function Callout({ tone = 'info', title, children }: { tone?: Tone; title
   const text = { neutral: 'text-ink', brand: 'text-secondary-700', ok: 'text-ok', warn: 'text-warn', bad: 'text-bad', info: 'text-info' }[tone]
   return (
     <div className={cn('rounded-xl border px-4 py-3.5', border)}>
-      {title && <p className={cn('mb-1 text-[12.5px] font-semibold', text)}>{title}</p>}
-      <div className="text-[13px] leading-relaxed text-ink-700">{children}</div>
+      {title && <p className={cn('mb-1 text-[15.5px] font-semibold', text)}>{title}</p>}
+      <div className="text-[16.5px] leading-relaxed text-ink-700">{children}</div>
     </div>
   )
 }
@@ -103,8 +103,8 @@ export function KeyValue({ items, columns = 2 }: { items: [string, ReactNode][];
     <dl className={cn('grid gap-x-6 gap-y-3.5', columns === 1 ? '' : columns === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2')}>
       {items.map(([key, value]) => (
         <div key={key}>
-          <dt className="text-[12.5px] font-medium uppercase tracking-[0.05em] text-ink-400">{key}</dt>
-          <dd className="mt-0.5 text-[13.5px] leading-snug text-ink">{value}</dd>
+          <dt className="text-[15.5px] font-medium uppercase tracking-[0.05em] text-ink-400">{key}</dt>
+          <dd className="mt-0.5 text-[17px] leading-snug text-ink">{value}</dd>
         </div>
       ))}
     </dl>
@@ -122,7 +122,7 @@ export function LinkButton({ href, children, variant = 'secondary', className }:
 
 export function DemoNotice({ className }: { className?: string }) {
   return (
-    <div className={cn('flex items-center gap-2 rounded-lg border border-warn/20 bg-warn-50 px-3 py-2 text-[12px] text-warn', className)}>
+    <div className={cn('flex items-center gap-2 rounded-lg border border-warn/20 bg-warn-50 px-3 py-2 text-[15px] text-warn', className)}>
       <span className="font-semibold uppercase tracking-[0.06em]">Demo data</span>
       <span className="text-ink-500">Not a live procurement opportunity. Buyers, references and links are fictional.</span>
     </div>

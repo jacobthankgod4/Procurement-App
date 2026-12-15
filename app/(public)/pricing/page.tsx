@@ -46,15 +46,15 @@ export default function PricingPage() {
           <Card key={item.id} className="flex flex-col p-5">
             <div className="flex items-start justify-between gap-2">
               <div>
-                <h2 className="text-[15px] font-semibold">{item.name}</h2>
-                <p className="mt-1 text-[12.5px] leading-relaxed text-ink-500">{item.description}</p>
+                <h2 className="text-[19px] font-semibold">{item.name}</h2>
+                <p className="mt-1 text-[15.5px] leading-relaxed text-ink-500">{item.description}</p>
               </div>
               {item.id === 'pro' && <Badge tone="brand">Popular</Badge>}
             </div>
-            <p className="num mt-4 text-[26px] font-semibold leading-none">
+            <p className="num mt-4 text-[32.5px] font-semibold leading-none">
               {item.price === 0 ? 'Free' : money(item.price, item.currency)}
             </p>
-            <p className="mt-1 text-[12px] text-ink-400">
+            <p className="mt-1 text-[15px] text-ink-400">
               {item.interval === 'month'
                 ? 'per month, cancel anytime'
                 : item.price === 0
@@ -63,14 +63,14 @@ export default function PricingPage() {
             </p>
             <ul className="mt-4 flex-1 space-y-2">
               {item.features.map((feature) => (
-                <li key={feature} className="flex gap-2 text-[13px] leading-snug text-ink-700">
+                <li key={feature} className="flex gap-2 text-[16.5px] leading-snug text-ink-700">
                   <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ok" aria-hidden />
                   {feature}
                 </li>
               ))}
             </ul>
             <div className="mt-4 border-t border-line pt-3">
-              <p className="text-[13px] leading-relaxed text-ink-400">{feeDisclosure(item)}</p>
+              <p className="text-[16.5px] leading-relaxed text-ink-400">{feeDisclosure(item)}</p>
             </div>
             <Link
               href={
@@ -95,7 +95,7 @@ export default function PricingPage() {
                       : 'Request a quote'}
             </Link>
             {!item.selfServe && (
-              <p className="mt-2 text-[12.5px] leading-relaxed text-ink-400">
+              <p className="mt-2 text-[15.5px] leading-relaxed text-ink-400">
                 {item.id === 'pro'
                   ? 'Membership is onboarded by agreement: the start date and price are put in writing before payment.'
                   : 'Scope is agreed in writing before payment. No award is promised.'}

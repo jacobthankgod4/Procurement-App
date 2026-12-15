@@ -27,14 +27,14 @@ export default async function CategoriesPage() {
         {categories.map(([category, count]) => (
           <Link key={category} href={`/categories/${encodeURIComponent(category)}`} className="card p-4 transition-shadow hover:shadow-pop">
             <div className="flex items-center justify-between gap-3">
-              <p className="text-[14px] font-medium">{titleCase(category)}</p>
-              <span className="num rounded-full bg-canvas px-2 py-0.5 text-[13px] text-ink-500">{count}</span>
+              <p className="text-[17.5px] font-medium">{titleCase(category)}</p>
+              <span className="num rounded-full bg-canvas px-2 py-0.5 text-[16.5px] text-ink-500">{count}</span>
             </div>
-            <p className="mt-1 text-[12px] text-ink-400">Open the filtered list for this category.</p>
+            <p className="mt-1 text-[15px] text-ink-400">Open the filtered list for this category.</p>
           </Link>
         ))}
       </div>
-      <Card className="mt-6 p-4 text-[12.5px] leading-relaxed text-ink-500">
+      <Card className="mt-6 p-4 text-[15.5px] leading-relaxed text-ink-500">
         Ordering follows relevance, closing date or publication date.
       </Card>
     </div>

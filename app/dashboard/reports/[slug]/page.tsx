@@ -129,38 +129,38 @@ export default async function ReportPage({ params }: { params: Promise<{ slug: s
       </div>
 
       <Card className="mt-5 p-5">
-        <h2 className="text-[15px] font-semibold">A. Executive summary</h2>
-        <p className="mt-2 text-[13.5px] leading-relaxed text-ink-700">{opportunity.summary}</p>
+        <h2 className="text-[19px] font-semibold">A. Executive summary</h2>
+        <p className="mt-2 text-[17px] leading-relaxed text-ink-700">{opportunity.summary}</p>
         <dl className="mt-4 grid gap-3 sm:grid-cols-2">
           <div>
-            <dt className="text-[12px] text-ink-400">Closing</dt>
-            <dd className="num text-[13px] font-medium">{formatDeadline(opportunity.deadline)}</dd>
+            <dt className="text-[15px] text-ink-400">Closing</dt>
+            <dd className="num text-[16.5px] font-medium">{formatDeadline(opportunity.deadline)}</dd>
           </div>
           <div>
-            <dt className="text-[12px] text-ink-400">Time zone</dt>
-            <dd className="text-[13px] font-medium">{opportunity.deadline?.timeZone ?? 'Not stated'}</dd>
+            <dt className="text-[15px] text-ink-400">Time zone</dt>
+            <dd className="text-[16.5px] font-medium">{opportunity.deadline?.timeZone ?? 'Not stated'}</dd>
           </div>
           <div>
-            <dt className="text-[12px] text-ink-400">Published</dt>
-            <dd className="num text-[13px]">{opportunity.publishedAt ?? 'Not stated'}</dd>
+            <dt className="text-[15px] text-ink-400">Published</dt>
+            <dd className="num text-[16.5px]">{opportunity.publishedAt ?? 'Not stated'}</dd>
           </div>
           <div>
-            <dt className="text-[12px] text-ink-400">Reference</dt>
-            <dd className="num text-[13px]">{opportunity.reference}</dd>
+            <dt className="text-[15px] text-ink-400">Reference</dt>
+            <dd className="num text-[16.5px]">{opportunity.reference}</dd>
           </div>
         </dl>
       </Card>
 
       <Card className="mt-4 p-5">
-        <h2 className="text-[15px] font-semibold">B. Requirements breakdown</h2>
+        <h2 className="text-[19px] font-semibold">B. Requirements breakdown</h2>
         {requirements.length === 0 ? (
-          <p className="mt-2 text-[13px] text-ink-500">
+          <p className="mt-2 text-[16.5px] text-ink-500">
             The notice text does not carry the mandatory list. Open the tender document on this record before bidding.
           </p>
         ) : (
           <div className="mt-3 overflow-x-auto">
-            <table className="w-full text-left text-[13px]">
-              <thead className="text-[12px] text-ink-400">
+            <table className="w-full text-left text-[16.5px]">
+              <thead className="text-[15px] text-ink-400">
                 <tr>
                   <th className="py-2 pr-3 font-medium">Requirement</th>
                   <th className="py-2 pr-3 font-medium">Kind</th>
@@ -182,19 +182,19 @@ export default async function ReportPage({ params }: { params: Promise<{ slug: s
       </Card>
 
       <Card className="mt-4 p-5">
-        <h2 className="text-[15px] font-semibold">C. Submission instructions</h2>
+        <h2 className="text-[19px] font-semibold">C. Submission instructions</h2>
         <dl className="mt-3 grid gap-3 sm:grid-cols-2">
           <div>
-            <dt className="text-[12px] text-ink-400">Method</dt>
-            <dd className="text-[13px] text-ink-700">{opportunity.submissionMethod ?? 'Not stated'}</dd>
+            <dt className="text-[15px] text-ink-400">Method</dt>
+            <dd className="text-[16.5px] text-ink-700">{opportunity.submissionMethod ?? 'Not stated'}</dd>
           </div>
           <div>
-            <dt className="text-[12px] text-ink-400">Address</dt>
-            <dd className="text-[13px] text-ink-700">{opportunity.submissionAddress ?? 'Not stated'}</dd>
+            <dt className="text-[15px] text-ink-400">Address</dt>
+            <dd className="text-[16.5px] text-ink-700">{opportunity.submissionAddress ?? 'Not stated'}</dd>
           </div>
           <div>
-            <dt className="text-[12px] text-ink-400">Contact</dt>
-            <dd className="text-[13px] text-ink-700">
+            <dt className="text-[15px] text-ink-400">Contact</dt>
+            <dd className="text-[16.5px] text-ink-700">
               {opportunity.contact?.name ?? ''}
               {opportunity.contact?.email ? (
                 <>
@@ -208,31 +208,31 @@ export default async function ReportPage({ params }: { params: Promise<{ slug: s
             </dd>
           </div>
           <div>
-            <dt className="text-[12px] text-ink-400">Tender fee</dt>
-            <dd className="text-[13px] text-ink-700">{opportunity.tenderFee?.note ?? 'Not stated'}</dd>
+            <dt className="text-[15px] text-ink-400">Tender fee</dt>
+            <dd className="text-[16.5px] text-ink-700">{opportunity.tenderFee?.note ?? 'Not stated'}</dd>
           </div>
           <div>
-            <dt className="text-[12px] text-ink-400">Bid security</dt>
-            <dd className="text-[13px] text-ink-700">{opportunity.bidSecurity?.note ?? 'Not stated'}</dd>
+            <dt className="text-[15px] text-ink-400">Bid security</dt>
+            <dd className="text-[16.5px] text-ink-700">{opportunity.bidSecurity?.note ?? 'Not stated'}</dd>
           </div>
         </dl>
       </Card>
 
       <Card className="mt-4 p-5">
-        <h2 className="text-[15px] font-semibold">D. Bid risks and ambiguities</h2>
+        <h2 className="text-[19px] font-semibold">D. Bid risks and ambiguities</h2>
         <ul className="mt-3 space-y-3">
           {risks.map((risk) => (
             <li key={risk.label}>
-              <p className="text-[13px] font-medium text-ink-700">{risk.label}</p>
-              <p className="text-[13px] leading-relaxed text-ink-500">{risk.detail}</p>
+              <p className="text-[16.5px] font-medium text-ink-700">{risk.label}</p>
+              <p className="text-[16.5px] leading-relaxed text-ink-500">{risk.detail}</p>
             </li>
           ))}
         </ul>
       </Card>
 
       <Card className="mt-4 p-5">
-        <h2 className="text-[15px] font-semibold">E. Clarification questions to send the buyer</h2>
-        <ol className="mt-3 list-decimal space-y-2 pl-5 text-[13px] text-ink-700">
+        <h2 className="text-[19px] font-semibold">E. Clarification questions to send the buyer</h2>
+        <ol className="mt-3 list-decimal space-y-2 pl-5 text-[16.5px] text-ink-700">
           {questions.map((question) => (
             <li key={question}>{question}</li>
           ))}
@@ -240,18 +240,18 @@ export default async function ReportPage({ params }: { params: Promise<{ slug: s
       </Card>
 
       <Card className="mt-4 p-5">
-        <h2 className="text-[15px] font-semibold">F. Research quality statement</h2>
-        <p className="mt-2 text-[13px] leading-relaxed text-ink-700">
+        <h2 className="text-[19px] font-semibold">F. Research quality statement</h2>
+        <p className="mt-2 text-[16.5px] leading-relaxed text-ink-700">
           Signed by <strong>{opportunity.reviewedBy ?? 'no reviewer'}</strong> on{' '}
           {opportunity.reviewedAt ? new Date(opportunity.reviewedAt).toLocaleString('en-GB') : 'an unrecorded date'}. The
           source was opened and the fields below were copied from it.
         </p>
         {opportunity.noticeExcerpt && (
-          <blockquote className="mt-3 border-l-2 border-line pl-3 text-[12.5px] italic leading-relaxed text-ink-500">
+          <blockquote className="mt-3 border-l-2 border-line pl-3 text-[15.5px] italic leading-relaxed text-ink-500">
             {opportunity.noticeExcerpt}
           </blockquote>
         )}
-        <p className="mt-3 text-[13px]">
+        <p className="mt-3 text-[16.5px]">
           Source:{' '}
           <a href={opportunity.source.url} target="_blank" rel="noreferrer" className="link">
             {opportunity.source.name}
@@ -270,7 +270,7 @@ export default async function ReportPage({ params }: { params: Promise<{ slug: s
             </a>
           ))}
         </div>
-        <p className="mt-4 text-[12px] leading-relaxed text-ink-400">
+        <p className="mt-4 text-[15px] leading-relaxed text-ink-400">
           This report copies what the notice states. It is not legal advice and it is not a promise of an award. Where a
           value is missing, it stays missing.
         </p>

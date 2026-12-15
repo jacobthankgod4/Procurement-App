@@ -68,10 +68,10 @@ export default async function ExtractPage({
       {draft && (
         <Card className="mt-5 p-5">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-[15px] font-semibold">Draft record (check before saving)</h2>
+            <h2 className="text-[19px] font-semibold">Draft record (check before saving)</h2>
             <Badge tone={draft.confidence >= 0.7 ? 'ok' : 'warn'}>{Math.round(draft.confidence * 100)}% confidence</Badge>
           </div>
-          <p className="mb-4 text-[12.5px] text-ink-500">
+          <p className="mb-4 text-[15.5px] text-ink-500">
             The model copied these values from the text. Compare each one with the original notice. The record is saved
             as unreviewed, so it does not count as verified.
           </p>

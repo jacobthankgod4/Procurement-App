@@ -32,15 +32,15 @@ export default async function RegisterPage({ searchParams }: { searchParams: Pro
         />
         <div className="absolute inset-0 bg-secondary/40" />
         <div className="absolute bottom-8 left-8 right-8 text-white">
-          <p className="text-[12px] font-semibold uppercase tracking-[0.1em]">ProcureNow</p>
-          <p className="mt-2 text-[22px] font-semibold leading-tight">Create a free account and keep a shortlist.</p>
+          <p className="text-[15px] font-semibold uppercase tracking-[0.1em]">ProcureNow</p>
+          <p className="mt-2 text-[27.5px] font-semibold leading-tight">Create a free account and keep a shortlist.</p>
         </div>
       </div>
 
       <div className="flex items-center justify-center px-6 py-12 sm:px-12">
         <div className="w-full max-w-md">
-          <h1 className="text-[26px] font-semibold">Create a free account</h1>
-          <p className="mt-1 text-[13.5px] text-ink-500">No card. You can search and save a shortlist straight away.</p>
+          <h1 className="text-[32.5px] font-semibold">Create a free account</h1>
+          <p className="mt-1 text-[17px] text-ink-500">No card. You can search and save a shortlist straight away.</p>
 
           {params.error && (
             <div className="mt-4">
@@ -107,7 +107,7 @@ export default async function RegisterPage({ searchParams }: { searchParams: Pro
                 <input id="password" name="password" type="password" required minLength={8} autoComplete="new-password" className="input" />
                 <p className="field-hint">At least 8 characters.</p>
               </div>
-              <label className="flex items-start gap-2 text-[12.5px] leading-relaxed text-ink-500">
+              <label className="flex items-start gap-2 text-[15.5px] leading-relaxed text-ink-500">
                 <input type="checkbox" name="terms" className="mt-0.5" required />
                 <span>
                   I accept the <Link href="/terms" className="link">terms</Link> and the{' '}
@@ -120,7 +120,7 @@ export default async function RegisterPage({ searchParams }: { searchParams: Pro
             </form>
           </Card>
 
-          <p className="mt-4 text-[13px] text-ink-500">
+          <p className="mt-4 text-[16.5px] text-ink-500">
             Already registered?{' '}
             <Link href={next ? '/login?next=' + encodeURIComponent(next) : '/login'} className="link">
               Log in

@@ -44,12 +44,12 @@ export default async function WatchlistPage() {
       )}
 
       <Card className="mt-6 p-5">
-        <h2 className="text-[14px] font-semibold">Watchlists</h2>
+        <h2 className="text-[17.5px] font-semibold">Watchlists</h2>
         <div className="mt-3 grid gap-2 sm:grid-cols-2">
           {store.watchlists.map((w) => (
             <div key={w.id} className="flex items-center justify-between rounded-lg border border-line px-3 py-2">
-              <p className="text-[13px]">{w.name}</p>
-              <span className="num text-[12px] text-ink-400">{w.opportunityIds.length}</span>
+              <p className="text-[16.5px]">{w.name}</p>
+              <span className="num text-[15px] text-ink-400">{w.opportunityIds.length}</span>
             </div>
           ))}
         </div>

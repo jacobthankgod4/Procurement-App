@@ -82,9 +82,9 @@ export default async function CheckoutCallbackPage({ searchParams }: { searchPar
             <Card className="p-5">
             <div className="flex items-center gap-2">
               <Badge tone="ok">Paid</Badge>
-              <span className="text-[13px] text-ink-700">Order {order.reference}</span>
+              <span className="text-[16.5px] text-ink-700">Order {order.reference}</span>
             </div>
-            <p className="mt-3 text-[13.5px] leading-relaxed text-ink-700">
+            <p className="mt-3 text-[17px] leading-relaxed text-ink-700">
               Your payment is confirmed. The plan is now active on your account.
             </p>
             <div className="mt-4">
@@ -111,9 +111,9 @@ export default async function CheckoutCallbackPage({ searchParams }: { searchPar
           <Card className="p-5">
             <div className="flex items-center gap-2">
               <Badge tone="warn">Pending</Badge>
-              <span className="text-[13px] text-ink-700">Order {order.reference}</span>
+              <span className="text-[16.5px] text-ink-700">Order {order.reference}</span>
             </div>
-            <p className="mt-3 text-[13.5px] leading-relaxed text-ink-700">
+            <p className="mt-3 text-[17px] leading-relaxed text-ink-700">
               {providerStatus
                 ? `Paystack reports this payment as ${providerStatus}. Access unlocks only when it reports success.`
                 : 'Paystack has not confirmed this payment yet. If you have just paid, refresh this page; the server asks Paystack again and unlocks the report as soon as the money is confirmed.'}
@@ -134,15 +134,15 @@ export default async function CheckoutCallbackPage({ searchParams }: { searchPar
         {order && (
           <div className="mt-4">
             <Card className="p-4">
-              <p className="text-[12px] text-ink-400">Order details</p>
-              <p className="mt-1 text-[13px] text-ink-700">Reference: {order.reference}</p>
-              <p className="text-[13px] text-ink-700">Amount: {money(order.amount, order.currency)}</p>
-              <p className="text-[13px] text-ink-700">Status: {order.status}</p>
+              <p className="text-[15px] text-ink-400">Order details</p>
+              <p className="mt-1 text-[16.5px] text-ink-700">Reference: {order.reference}</p>
+              <p className="text-[16.5px] text-ink-700">Amount: {money(order.amount, order.currency)}</p>
+              <p className="text-[16.5px] text-ink-700">Status: {order.status}</p>
             </Card>
           </div>
         )}
 
-        <p className="mt-6 text-[12px] text-ink-400">
+        <p className="mt-6 text-[15px] text-ink-400">
           Access is granted only after Paystack confirms the payment to our server. A browser redirect on its own
           proves nothing.
         </p>

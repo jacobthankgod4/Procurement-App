@@ -30,7 +30,7 @@ export async function SiteHeader() {
           <input
             name="q"
             placeholder="Search opportunities…"
-            className="w-44 rounded-lg border border-line bg-canvas px-3 py-1.5 text-[13px] text-ink placeholder:text-ink-400 focus:w-64 focus:outline-none focus:ring-1 focus:ring-secondary"
+            className="w-44 rounded-lg border border-line bg-canvas px-3 py-1.5 text-[16.5px] text-ink placeholder:text-ink-400 focus:w-64 focus:outline-none focus:ring-1 focus:ring-secondary"
             aria-label="Search opportunities"
           />
         </form>
@@ -40,7 +40,7 @@ export async function SiteHeader() {
             <Link
               key={href}
               href={href}
-              className="whitespace-nowrap rounded-lg px-2.5 py-2 text-[13px] font-medium text-ink-500 transition-colors hover:bg-canvas hover:text-ink"
+              className="whitespace-nowrap rounded-lg px-2.5 py-2 text-[16.5px] font-medium text-ink-500 transition-colors hover:bg-canvas hover:text-ink"
             >
               {label}
             </Link>
@@ -53,7 +53,7 @@ export async function SiteHeader() {
               <Link href="/dashboard/notifications" className="relative rounded-lg p-2 text-ink-500 hover:bg-canvas hover:text-ink" aria-label="Notifications">
                 <Bell className="h-4 w-4" aria-hidden />
                 {unread > 0 && (
-                  <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-bad px-1 text-[10px] font-semibold text-white">
+                  <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-bad px-1 text-[12.5px] font-semibold text-white">
                     {unread > 9 ? '9+' : unread}
                   </span>
                 )}
@@ -64,7 +64,7 @@ export async function SiteHeader() {
             </>
           ) : (
             <>
-              <Link href="/login" className="hidden text-[13.5px] font-medium text-ink-500 hover:text-ink sm:inline">
+              <Link href="/login" className="hidden text-[17px] font-medium text-ink-500 hover:text-ink sm:inline">
                 Log in
               </Link>
               <Link href="/register" className="btn-primary btn-sm whitespace-nowrap">
@@ -78,7 +78,7 @@ export async function SiteHeader() {
       <nav aria-label="Sections" className="border-t border-line lg:hidden">
         <div className="container-page flex gap-1 overflow-x-auto py-1.5">
           {LINKS.map(([href, label]) => (
-            <Link key={href} href={href} className="whitespace-nowrap rounded px-2 py-1 text-[12.5px] text-ink-500 hover:bg-canvas">
+            <Link key={href} href={href} className="whitespace-nowrap rounded px-2 py-1 text-[15.5px] text-ink-500 hover:bg-canvas">
               {label}
             </Link>
           ))}

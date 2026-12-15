@@ -37,21 +37,21 @@ export default async function RecommendedPage() {
             <Card key={opportunity.id} className="p-4">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <Link href={`/opportunities/${opportunity.slug}`} className="text-[14.5px] font-semibold hover:text-brand-700">
+                  <Link href={`/opportunities/${opportunity.slug}`} className="text-[18px] font-semibold hover:text-brand-700">
                     {opportunity.title}
                   </Link>
-                  <p className="mt-0.5 text-[12px] text-ink-400">
+                  <p className="mt-0.5 text-[15px] text-ink-400">
                     {opportunity.buyer} · {opportunity.countryName}
                   </p>
                 </div>
                 <div className="text-right">
                   <Badge tone={match.score >= 70 ? 'ok' : match.score >= 45 ? 'warn' : 'neutral'}>{match.score}% profile match</Badge>
-                  <p className="mt-1 text-[13px] text-ink-400">{CLASSIFICATION_LABEL[match.classification]}</p>
+                  <p className="mt-1 text-[16.5px] text-ink-400">{CLASSIFICATION_LABEL[match.classification]}</p>
                 </div>
               </div>
               <ul className="mt-3 grid gap-1.5 sm:grid-cols-2">
                 {match.reasons.map((reason) => (
-                  <li key={reason.label} className="flex gap-1.5 text-[12px] leading-snug text-ink-500">
+                  <li key={reason.label} className="flex gap-1.5 text-[15px] leading-snug text-ink-500">
                     <span className={reason.ok ? 'text-ok' : 'text-warn'} aria-hidden>
                       {reason.ok ? '✓' : '!'}
                     </span>

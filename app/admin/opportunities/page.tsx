@@ -45,21 +45,21 @@ export default async function AdminOpportunitiesPage({ searchParams }: { searchP
                 const check = checks[i]
                 return (
                   <tr key={o.id}>
-                    <td className="mono text-[12px]">{o.reference}</td>
+                    <td className="mono text-[15px]">{o.reference}</td>
                     <td>
-                      <Link href={`/opportunities/${o.slug}`} className="link text-[12.5px]">
+                      <Link href={`/opportunities/${o.slug}`} className="link text-[15.5px]">
                         {o.title}
                       </Link>
                       {o.isDemo && <Badge tone="warn" className="ml-2">Demo</Badge>}
                     </td>
-                    <td className="text-[12.5px]">{o.buyer}</td>
-                    <td className="text-[12px]">{formatDeadline(o.deadline)}</td>
+                    <td className="text-[15.5px]">{o.buyer}</td>
+                    <td className="text-[15px]">{formatDeadline(o.deadline)}</td>
                     <td><VerificationBadge status={o.verification} /></td>
                     <td>
                       {check.ok ? (
                         <Badge tone="ok">Ready</Badge>
                       ) : (
-                        <span className="text-[13px] text-bad">{check.blockers[0]}</span>
+                        <span className="text-[16.5px] text-bad">{check.blockers[0]}</span>
                       )}
                     </td>
                   </tr>

@@ -106,10 +106,10 @@ export default async function HomePage() {
           <div className="grid items-center gap-10 lg:grid-cols-[1.05fr_0.95fr]">
             <div>
               <Badge tone="brand">Procurement intelligence for suppliers</Badge>
-              <h1 className="mt-4 text-[32px] font-semibold leading-[1.08] tracking-[-0.02em] text-ink sm:text-[52px]">
+              <h1 className="mt-4 text-[40px] font-semibold leading-[1.08] tracking-[-0.02em] text-ink sm:text-[65px]">
                 Find procurement opportunities worth pursuing.
               </h1>
-              <p className="mt-4 max-w-xl text-[16px] leading-relaxed text-ink-500">
+              <p className="mt-4 max-w-xl text-[20px] leading-relaxed text-ink-500">
                 ProcureNow helps businesses discover relevant notices, understand what the buyer requires, and decide
                 whether a bid is worth the work. Free to search. Pay only when you want researched help.
               </p>
@@ -131,7 +131,7 @@ export default async function HomePage() {
                       id="q"
                       name="q"
                       placeholder="Wheelchairs, solar, ICT supply, cleaning…"
-                      className="w-full border-0 bg-transparent py-2.5 text-[14px] placeholder:text-ink-300 focus:outline-none"
+                      className="w-full border-0 bg-transparent py-2.5 text-[17.5px] placeholder:text-ink-300 focus:outline-none"
                     />
                   </div>
                   <div className="flex gap-2">
@@ -147,7 +147,7 @@ export default async function HomePage() {
                     </button>
                   </div>
                 </div>
-                <p className="mt-2 text-[12.5px] text-ink-400">
+                <p className="mt-2 text-[15.5px] text-ink-400">
                   The original notice is always one click from every record. No account needed to search.
                 </p>
               </form>
@@ -165,12 +165,12 @@ export default async function HomePage() {
               </div>
               <div className="mt-3 grid grid-cols-2 gap-3">
                 <Card className="px-3 py-2.5">
-                  <p className="text-[12px] font-medium uppercase tracking-[0.05em] text-ink-400">Published</p>
-                  <p className="num text-[20px] font-semibold leading-none">{stats.total}</p>
+                  <p className="text-[15px] font-medium uppercase tracking-[0.05em] text-ink-400">Published</p>
+                  <p className="num text-[25px] font-semibold leading-none">{stats.total}</p>
                 </Card>
                 <Card className="px-3 py-2.5">
-                  <p className="text-[12px] font-medium uppercase tracking-[0.05em] text-ink-400">Open now</p>
-                  <p className="num text-[20px] font-semibold leading-none">{stats.open}</p>
+                  <p className="text-[15px] font-medium uppercase tracking-[0.05em] text-ink-400">Open now</p>
+                  <p className="num text-[25px] font-semibold leading-none">{stats.open}</p>
                 </Card>
               </div>
             </div>
@@ -191,7 +191,7 @@ export default async function HomePage() {
               tone={stats.researchComplete ? 'ok' : 'warn'}
             />
           </div>
-          <p className="mt-3 text-[12.5px] leading-relaxed text-ink-400">
+          <p className="mt-3 text-[15.5px] leading-relaxed text-ink-400">
             Counted from the same list on every page. {stats.countries} countries and {stats.categories} categories are
             represented. {stats.verified} record(s) have a signed verification. Most records are listings only: the
             research status on each card tells you which.
@@ -230,11 +230,11 @@ export default async function HomePage() {
               ))}
             </div>
           ) : (
-            <Card className="p-6 text-[13.5px] text-ink-500">
+            <Card className="p-6 text-[17px] text-ink-500">
               No Nigerian record is published right now. We do not invent one to fill this section.
             </Card>
           )}
-          <p className="mt-3 text-[12.5px] text-ink-400">
+          <p className="mt-3 text-[15.5px] text-ink-400">
             {stats.nigeria} Nigerian record(s) published. {stats.nigeriaWithState} of them state a Nigerian state.
           </p>
         </div>
@@ -252,7 +252,7 @@ export default async function HomePage() {
               {closingSoon.length ? (
                 closingSoon.map((o) => <OpportunityCard key={o.id} opportunity={o} />)
               ) : (
-                <Card className="p-5 text-[13.5px] text-ink-500">
+                <Card className="p-5 text-[17px] text-ink-500">
                   {stats.open === 0
                     ? 'No published record has a deadline that resolves to the future right now.'
                     : 'No published record closes in the next three weeks.'}
@@ -271,15 +271,15 @@ export default async function HomePage() {
                 <Link
                   key={category}
                   href={`/opportunities?category=${encodeURIComponent(category)}`}
-                  className="flex items-center justify-between gap-2 rounded-lg border border-line bg-white px-3 py-2.5 text-[13px] hover:border-secondary-100 hover:bg-secondary-50"
+                  className="flex items-center justify-between gap-2 rounded-lg border border-line bg-white px-3 py-2.5 text-[16.5px] hover:border-secondary-100 hover:bg-secondary-50"
                 >
                   <span className="truncate">{titleCase(category)}</span>
-                  <span className="num shrink-0 rounded-full bg-canvas px-2 py-0.5 text-[12px] text-ink-500">{count}</span>
+                  <span className="num shrink-0 rounded-full bg-canvas px-2 py-0.5 text-[15px] text-ink-500">{count}</span>
                 </Link>
               ))}
             </div>
             <div className="mt-3">
-              <Link href="/categories" className="link text-[13px]">
+              <Link href="/categories" className="link text-[16.5px]">
                 All categories
               </Link>
             </div>
@@ -290,9 +290,9 @@ export default async function HomePage() {
       <section className="border-y border-line bg-canvas py-14">
         <div className="container-page">
           <div className="mx-auto max-w-2xl text-center">
-            <p className="text-[12px] font-semibold uppercase tracking-[0.12em] text-secondary">How it works</p>
-            <h2 className="mt-2 text-[26px] font-semibold leading-tight sm:text-[32px]">From notice to decision</h2>
-            <p className="mt-2 text-[14px] text-ink-500">Three steps, and you always see the source.</p>
+            <p className="text-[15px] font-semibold uppercase tracking-[0.12em] text-secondary">How it works</p>
+            <h2 className="mt-2 text-[32.5px] font-semibold leading-tight sm:text-[40px]">From notice to decision</h2>
+            <p className="mt-2 text-[17.5px] text-ink-500">Three steps, and you always see the source.</p>
           </div>
           <div className="mt-8 grid gap-4 md:grid-cols-3">
             {STEPS.map((step, index) => (
@@ -300,9 +300,9 @@ export default async function HomePage() {
                 <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-secondary text-white">
                   <step.icon className="h-4.5 w-4.5" aria-hidden />
                 </div>
-                <p className="mt-3 text-[12px] font-semibold uppercase tracking-[0.08em] text-ink-400">Step {index + 1}</p>
-                <h3 className="mt-1 text-[16px] font-semibold text-ink">{step.title}</h3>
-                <p className="mt-2 text-[13px] leading-relaxed text-ink-500">{step.body}</p>
+                <p className="mt-3 text-[15px] font-semibold uppercase tracking-[0.08em] text-ink-400">Step {index + 1}</p>
+                <h3 className="mt-1 text-[20px] font-semibold text-ink">{step.title}</h3>
+                <p className="mt-2 text-[16.5px] leading-relaxed text-ink-500">{step.body}</p>
               </Card>
             ))}
           </div>
@@ -321,26 +321,26 @@ export default async function HomePage() {
             {VERIFY.map((t) => (
               <Card key={t.title} className="p-5">
                 <CheckCircle2 className="h-4 w-4 text-ok" aria-hidden />
-                <p className="mt-2 text-[14px] font-semibold text-ink">{t.title}</p>
-                <p className="mt-1 text-[13px] leading-relaxed text-ink-500">{t.body}</p>
+                <p className="mt-2 text-[17.5px] font-semibold text-ink">{t.title}</p>
+                <p className="mt-1 text-[16.5px] leading-relaxed text-ink-500">{t.body}</p>
               </Card>
             ))}
           </div>
           <div className="mt-4 grid gap-3 sm:grid-cols-3">
             <Card className="px-4 py-3">
-              <p className="text-[12px] uppercase tracking-[0.05em] text-ink-400">Missing deadline</p>
-              <p className="num text-[20px] font-semibold">{stats.missingDeadline}</p>
+              <p className="text-[15px] uppercase tracking-[0.05em] text-ink-400">Missing deadline</p>
+              <p className="num text-[25px] font-semibold">{stats.missingDeadline}</p>
             </Card>
             <Card className="px-4 py-3">
-              <p className="text-[12px] uppercase tracking-[0.05em] text-ink-400">Requirements not extracted</p>
-              <p className="num text-[20px] font-semibold">{stats.requirementsNotExtracted}</p>
+              <p className="text-[15px] uppercase tracking-[0.05em] text-ink-400">Requirements not extracted</p>
+              <p className="num text-[25px] font-semibold">{stats.requirementsNotExtracted}</p>
             </Card>
             <Card className="px-4 py-3">
-              <p className="text-[12px] uppercase tracking-[0.05em] text-ink-400">Zone assumed from buyer country</p>
-              <p className="num text-[20px] font-semibold">{stats.assumedZone}</p>
+              <p className="text-[15px] uppercase tracking-[0.05em] text-ink-400">Zone assumed from buyer country</p>
+              <p className="num text-[25px] font-semibold">{stats.assumedZone}</p>
             </Card>
           </div>
-          <p className="mt-3 text-[12.5px] text-ink-400">
+          <p className="mt-3 text-[15.5px] text-ink-400">
             We publish these gaps because they matter to a bidder. A record with a gap is not hidden, and it is not
             labelled complete.
           </p>
@@ -360,22 +360,22 @@ export default async function HomePage() {
           </div>
           <div>
             <Badge tone="brand">The paid product</Badge>
-            <h2 className="mt-3 text-[26px] font-semibold leading-tight sm:text-[32px]">
+            <h2 className="mt-3 text-[32.5px] font-semibold leading-tight sm:text-[40px]">
               A researched report on one opportunity.
             </h2>
-            <p className="mt-3 text-[14px] leading-relaxed text-ink-500">
+            <p className="mt-3 text-[17.5px] leading-relaxed text-ink-500">
               Our notice reader opens the original notice and copies its facts into a structured report: the
               requirements, the mandatory documents, the submission route, the deadline and time zone, the eligibility
               questions, the risks and the clarification questions to send the buyer. Every report names its reviewer
               and the date the source was read.
             </p>
             <div className="mt-4 flex flex-wrap items-center gap-3">
-              <p className="num text-[26px] font-semibold leading-none">{money(report.price, report.currency)}</p>
-              <span className="text-[13px] text-ink-400">one off, our own service fee</span>
+              <p className="num text-[32.5px] font-semibold leading-none">{money(report.price, report.currency)}</p>
+              <span className="text-[16.5px] text-ink-400">one off, our own service fee</span>
             </div>
             <ul className="mt-4 grid gap-2 sm:grid-cols-2">
               {report.features.map((f) => (
-                <li key={f} className="flex gap-2 text-[13px] text-ink-700">
+                <li key={f} className="flex gap-2 text-[16.5px] text-ink-700">
                   <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ok" aria-hidden />
                   {f}
                 </li>
@@ -387,7 +387,7 @@ export default async function HomePage() {
               </LinkButton>
               <LinkButton href="/pricing">Compare products</LinkButton>
             </div>
-            <p className="mt-3 text-[12.5px] leading-relaxed text-ink-400">
+            <p className="mt-3 text-[15.5px] leading-relaxed text-ink-400">
               We sell a report only when the record passes the research check. An incomplete record is labelled
               incomplete, not sold as a finished report.
             </p>
@@ -409,7 +409,7 @@ export default async function HomePage() {
                 'Reasons name the category, the products, the place and the documents still missing.',
                 'Save a shortlist, set alerts, and open a workspace for each bid you pursue.',
               ].map((line) => (
-                <li key={line} className="flex gap-2 text-[13.5px] leading-relaxed text-ink-700">
+                <li key={line} className="flex gap-2 text-[17px] leading-relaxed text-ink-700">
                   <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-ok" aria-hidden />
                   {line}
                 </li>
@@ -432,10 +432,10 @@ export default async function HomePage() {
               {CATALOGUE.filter((p) => p.id.startsWith('bid_')).map((p) => (
                 <Card key={p.id} className="flex items-center justify-between gap-3 px-4 py-3">
                   <div>
-                    <p className="text-[13.5px] font-semibold">{p.name.replace('Bid support - ', 'Bid support · ')}</p>
-                    <p className="text-[12.5px] text-ink-500">{p.description}</p>
+                    <p className="text-[17px] font-semibold">{p.name.replace('Bid support - ', 'Bid support · ')}</p>
+                    <p className="text-[15.5px] text-ink-500">{p.description}</p>
                   </div>
-                  <p className="num shrink-0 text-[14px] font-semibold">{money(p.price, p.currency)}</p>
+                  <p className="num shrink-0 text-[17.5px] font-semibold">{money(p.price, p.currency)}</p>
                 </Card>
               ))}
             </div>
@@ -459,16 +459,16 @@ export default async function HomePage() {
               const item = CATALOGUE.find((p) => p.id === id)!
               return (
                 <Card key={id} className="flex flex-col p-5">
-                  <p className="text-[13px] font-semibold text-ink-500">{item.name}</p>
-                  <p className="num mt-1 text-[26px] font-semibold text-ink">
+                  <p className="text-[16.5px] font-semibold text-ink-500">{item.name}</p>
+                  <p className="num mt-1 text-[32.5px] font-semibold text-ink">
                     {item.price === 0 ? 'Free' : money(item.price, item.currency)}
                   </p>
-                  <p className="text-[12px] text-ink-400">
+                  <p className="text-[15px] text-ink-400">
                     {item.interval === 'month' ? 'per month' : item.price === 0 ? 'no card needed' : 'one off'}
                   </p>
                   <ul className="mt-3 flex-1 space-y-1.5">
                     {item.features.slice(0, 4).map((f) => (
-                      <li key={f} className="flex gap-2 text-[12.5px] text-ink-500">
+                      <li key={f} className="flex gap-2 text-[15.5px] text-ink-500">
                         <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ok" aria-hidden />
                         {f}
                       </li>
@@ -492,7 +492,7 @@ export default async function HomePage() {
         <div className="container-page grid gap-8 lg:grid-cols-[0.8fr_1.2fr]">
           <div>
             <SectionHeading eyebrow="Questions" title="Before you sign up" />
-            <p className="text-[13.5px] leading-relaxed text-ink-500">
+            <p className="text-[17px] leading-relaxed text-ink-500">
               More answers are in the{' '}
               <Link href="/faq" className="link">
                 FAQ
@@ -507,13 +507,13 @@ export default async function HomePage() {
           <div className="divide-y divide-line">
             {FAQ.map((item) => (
               <details key={item.q} className="group py-3">
-                <summary className="cursor-pointer list-none text-[14px] font-semibold text-ink marker:hidden">
+                <summary className="cursor-pointer list-none text-[17.5px] font-semibold text-ink marker:hidden">
                   <span className="flex items-start justify-between gap-3">
                     {item.q}
                     <SlidersHorizontal className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ink-300 group-open:rotate-90" aria-hidden />
                   </span>
                 </summary>
-                <p className="mt-2 text-[13px] leading-relaxed text-ink-500">{item.a}</p>
+                <p className="mt-2 text-[16.5px] leading-relaxed text-ink-500">{item.a}</p>
               </details>
             ))}
           </div>
@@ -523,9 +523,9 @@ export default async function HomePage() {
       <section className="container-page py-14">
         <Card className="flex flex-wrap items-center justify-between gap-4 bg-secondary p-6 text-white sm:p-8">
           <div>
-            <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-secondary-100">Ready when you are</p>
-            <h2 className="mt-1 text-[22px] font-semibold sm:text-[26px]">Create a free account and keep a shortlist.</h2>
-            <p className="mt-1 text-[13px] text-white/70">
+            <p className="text-[15px] font-semibold uppercase tracking-[0.1em] text-secondary-100">Ready when you are</p>
+            <h2 className="mt-1 text-[27.5px] font-semibold sm:text-[32.5px]">Create a free account and keep a shortlist.</h2>
+            <p className="mt-1 text-[16.5px] text-white/70">
               No card. The original notice stays free to read, with or without an account.
             </p>
           </div>

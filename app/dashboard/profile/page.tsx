@@ -108,8 +108,8 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
       </Card>
 
       <Card className="mt-4 p-5">
-        <h2 className="text-[15px] font-semibold">Private documents</h2>
-        <p className="mt-1 text-[12.5px] text-ink-500">Upload bid documents to your private storage. Requires Supabase storage.</p>
+        <h2 className="text-[19px] font-semibold">Private documents</h2>
+        <p className="mt-1 text-[15.5px] text-ink-500">Upload bid documents to your private storage. Requires Supabase storage.</p>
         {params.uploaded && <div className="mb-3"><Callout tone="ok">Document uploaded.</Callout></div>}
         {params.error && <div className="mb-3"><Callout tone="bad">{params.error}</Callout></div>}
         <form action={uploadDocumentAction} className="mt-3 flex flex-wrap items-end gap-3">

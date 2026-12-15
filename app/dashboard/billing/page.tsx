@@ -37,13 +37,13 @@ export default async function BillingPage() {
       )}
 
       <Card className="mt-5 p-5">
-        <h2 className="text-[15px] font-semibold">Available products</h2>
+        <h2 className="text-[19px] font-semibold">Available products</h2>
         <div className="mt-3 divide-y divide-line">
           {CATALOGUE.filter((p) => p.price > 0).map((item) => (
             <div key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
               <div>
-                <p className="text-[13.5px] font-medium">{item.name}</p>
-                <p className="text-[12px] text-ink-400">{item.interval === 'month' ? 'per month' : 'one off'} · {money(item.price, item.currency)}</p>
+                <p className="text-[17px] font-medium">{item.name}</p>
+                <p className="text-[15px] text-ink-400">{item.interval === 'month' ? 'per month' : 'one off'} · {money(item.price, item.currency)}</p>
               </div>
               <Link
                 href={item.selfServe ? `/checkout?plan=${item.id}` : `/dashboard/support?plan=${item.id}`}
@@ -57,7 +57,7 @@ export default async function BillingPage() {
       </Card>
 
       <Card className="mt-5 p-5">
-        <h2 className="text-[15px] font-semibold">Orders</h2>
+        <h2 className="text-[19px] font-semibold">Orders</h2>
         {list.length === 0 ? (
           <div className="mt-3">
             <Empty title="No orders yet">
@@ -78,13 +78,13 @@ export default async function BillingPage() {
             <tbody>
               {list.map((order) => (
                 <tr key={order.id}>
-                  <td className="mono text-[12px]">{order.reference}</td>
+                  <td className="mono text-[15px]">{order.reference}</td>
                   <td>{titleCase(order.productId)}</td>
                   <td className="num">{money(order.amount, order.currency)}</td>
                   <td>
                     <Badge tone={order.status === 'paid' ? 'ok' : order.status === 'failed' ? 'bad' : 'warn'}>{titleCase(order.status)}</Badge>
                   </td>
-                  <td className="num text-[12px]">{new Date(order.createdAt).toLocaleDateString()}</td>
+                  <td className="num text-[15px]">{new Date(order.createdAt).toLocaleDateString()}</td>
                 </tr>
               ))}
             </tbody>
@@ -92,7 +92,7 @@ export default async function BillingPage() {
         )}
       </Card>
 
-      <p className="mt-4 text-[12px] text-ink-400">
+      <p className="mt-4 text-[15px] text-ink-400">
         A refund request follows the <Link href="/refunds" className="link">refund policy</Link>.
       </p>
     </>

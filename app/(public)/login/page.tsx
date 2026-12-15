@@ -25,15 +25,15 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         />
         <div className="absolute inset-0 bg-secondary/40" />
         <div className="absolute bottom-8 left-8 right-8 text-white">
-          <p className="text-[12px] font-semibold uppercase tracking-[0.1em]">ProcureNow</p>
-          <p className="mt-2 text-[22px] font-semibold leading-tight">Find procurement opportunities you can bid on.</p>
+          <p className="text-[15px] font-semibold uppercase tracking-[0.1em]">ProcureNow</p>
+          <p className="mt-2 text-[27.5px] font-semibold leading-tight">Find procurement opportunities you can bid on.</p>
         </div>
       </div>
 
       <div className="flex items-center justify-center px-6 py-12 sm:px-12">
         <div className="w-full max-w-md">
-          <h1 className="text-[26px] font-semibold">Log in</h1>
-          <p className="mt-1 text-[13.5px] text-ink-500">Your saved opportunities, alerts and bid workspaces.</p>
+          <h1 className="text-[32.5px] font-semibold">Log in</h1>
+          <p className="mt-1 text-[17px] text-ink-500">Your saved opportunities, alerts and bid workspaces.</p>
 
           {params.notice && (
             <div className="mt-4">
@@ -77,7 +77,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
             </form>
           </Card>
 
-          <p className="mt-4 text-[13px] text-ink-500">
+          <p className="mt-4 text-[16.5px] text-ink-500">
             No account?{' '}
             <Link href={next ? '/register?next=' + encodeURIComponent(next) : '/register'} className="link">
               Create a free one

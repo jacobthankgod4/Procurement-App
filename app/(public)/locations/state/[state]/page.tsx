@@ -38,7 +38,7 @@ export default async function StateLocationPage({ params }: { params: Promise<{ 
         title={name}
         description={`${items.length} published procurement ${items.length === 1 ? 'opportunity' : 'opportunities'} in this Nigerian state.`}
       />
-      <div className="mb-4 text-[13px] text-ink-500">
+      <div className="mb-4 text-[16.5px] text-ink-500">
         <Link href="/locations" className="link">All locations</Link>
       </div>
       <div className="space-y-3">

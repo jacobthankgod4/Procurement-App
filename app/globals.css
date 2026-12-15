@@ -15,6 +15,7 @@
   }
   html {
     -webkit-text-size-adjust: 100%;
+    font-size: 125%;
   }
   body {
     @apply bg-white text-ink-500 antialiased;
@@ -67,28 +68,28 @@
     @apply btn text-ink-500 hover:bg-canvas hover:text-ink;
   }
   .btn-sm {
-    @apply px-3 py-1.5 text-[13px];
+    @apply px-3 py-1.5 text-[16.5px];
   }
   .input {
     @apply w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm text-ink placeholder:text-ink-300 focus:border-secondary focus:outline-none focus:ring-2 focus:ring-secondary/20;
   }
   .label {
-    @apply mb-1.5 block text-[12px] font-medium uppercase tracking-[0.06em] text-ink-400;
+    @apply mb-1.5 block text-[15px] font-medium uppercase tracking-[0.06em] text-ink-400;
   }
   .field-hint {
-    @apply mt-1 text-[12px] text-ink-400;
+    @apply mt-1 text-[15px] text-ink-400;
   }
   .badge {
-    @apply inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[13px] font-medium;
+    @apply inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[16.5px] font-medium;
   }
   .table-base {
     @apply w-full text-left text-sm;
   }
   .table-base th {
-    @apply border-b border-line px-3 py-2.5 text-[13px] font-semibold uppercase tracking-[0.05em] text-ink-400;
+    @apply border-b border-line px-3 py-2.5 text-[16.5px] font-semibold uppercase tracking-[0.05em] text-ink-400;
   }
   .table-base td {
-    @apply border-b border-line/70 px-3 py-3 align-top text-[13px] text-ink;
+    @apply border-b border-line/70 px-3 py-3 align-top text-[16.5px] text-ink;
   }
   .link {
     @apply text-secondary underline-offset-2 hover:underline;

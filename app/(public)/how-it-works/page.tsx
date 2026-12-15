@@ -47,22 +47,22 @@ export default function HowItWorksPage() {
               <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-50 text-brand-700">
                 <step.icon className="h-4 w-4" aria-hidden />
               </span>
-              <h2 className="text-[15px] font-semibold">
+              <h2 className="text-[19px] font-semibold">
                 {index + 1}. {step.title}
               </h2>
             </div>
-            <p className="mt-2.5 text-[13.5px] leading-relaxed text-ink-500">{step.body}</p>
+            <p className="mt-2.5 text-[17px] leading-relaxed text-ink-500">{step.body}</p>
           </Card>
         ))}
       </div>
 
       <section className="mt-10 grid gap-6 lg:grid-cols-2">
         <div>
-          <h2 className="text-[17px] font-semibold">What a reviewer checks</h2>
-          <p className="mt-1 text-[13px] text-ink-500">The same list every time, recorded against the record.</p>
+          <h2 className="text-[21.5px] font-semibold">What a reviewer checks</h2>
+          <p className="mt-1 text-[16.5px] text-ink-500">The same list every time, recorded against the record.</p>
           <ol className="mt-3 space-y-2">
             {CHECKLIST.map((item, index) => (
-              <li key={item} className="flex gap-2.5 text-[13px] leading-relaxed text-ink-700">
+              <li key={item} className="flex gap-2.5 text-[16.5px] leading-relaxed text-ink-700">
                 <span className="num text-ink-300">{String(index + 1).padStart(2, '0')}</span>
                 {item}
               </li>
@@ -71,8 +71,8 @@ export default function HowItWorksPage() {
         </div>
         <div className="space-y-4">
           <Card className="p-5">
-            <h3 className="text-[14px] font-semibold">What we never do</h3>
-            <ul className="mt-2 space-y-1.5 text-[13px] leading-relaxed text-ink-500">
+            <h3 className="text-[17.5px] font-semibold">What we never do</h3>
+            <ul className="mt-2 space-y-1.5 text-[16.5px] leading-relaxed text-ink-500">
               <li>Invent a deadline, a value, a contact or a requirement.</li>
               <li>Call an opportunity verified because it looks professional.</li>
               <li>Describe a match score as proof of eligibility.</li>

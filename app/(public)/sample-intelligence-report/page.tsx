@@ -73,8 +73,8 @@ const SAMPLE = {
 function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
   return (
     <section id={id} className="scroll-mt-24 border-t border-line pt-6">
-      <h2 className="text-[18px] font-semibold leading-tight">{title}</h2>
-      <div className="mt-3 text-[13.5px] leading-relaxed text-ink-700">{children}</div>
+      <h2 className="text-[22.5px] font-semibold leading-tight">{title}</h2>
+      <div className="mt-3 text-[17px] leading-relaxed text-ink-700">{children}</div>
     </section>
   )
 }
@@ -107,9 +107,9 @@ export default function SampleReportPage() {
       <div className="grid gap-6 lg:grid-cols-[1fr_300px]">
         <article className="space-y-6">
           <Card className="p-6">
-            <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-ink-400">Procurement Intelligence Report</p>
-            <h1 className="mt-2 text-[24px] font-semibold leading-tight sm:text-[28px]">{SAMPLE.title}</h1>
-            <dl className="mt-4 grid gap-3 text-[13px] sm:grid-cols-2">
+            <p className="text-[15px] font-semibold uppercase tracking-[0.1em] text-ink-400">Procurement Intelligence Report</p>
+            <h1 className="mt-2 text-[30px] font-semibold leading-tight sm:text-[35px]">{SAMPLE.title}</h1>
+            <dl className="mt-4 grid gap-3 text-[16.5px] sm:grid-cols-2">
               {[
                 ['Reference', SAMPLE.reference],
                 ['Buyer', SAMPLE.buyer],
@@ -122,13 +122,13 @@ export default function SampleReportPage() {
                 ['Last checked', SAMPLE.checked],
               ].map(([k, v]) => (
                 <div key={k}>
-                  <dt className="text-[12px] font-medium uppercase tracking-[0.05em] text-ink-400">{k}</dt>
-                  <dd className="mt-0.5 text-[13.5px]">{v}</dd>
+                  <dt className="text-[15px] font-medium uppercase tracking-[0.05em] text-ink-400">{k}</dt>
+                  <dd className="mt-0.5 text-[17px]">{v}</dd>
                 </div>
               ))}
               <div className="sm:col-span-2">
-                <dt className="text-[12px] font-medium uppercase tracking-[0.05em] text-ink-400">Original source</dt>
-                <dd className="mt-0.5 break-all text-[13.5px]">
+                <dt className="text-[15px] font-medium uppercase tracking-[0.05em] text-ink-400">Original source</dt>
+                <dd className="mt-0.5 break-all text-[17px]">
                   <a href={SAMPLE.source} className="link" rel="noreferrer noopener" target="_blank">
                     {SAMPLE.source}
                   </a>
@@ -164,14 +164,14 @@ export default function SampleReportPage() {
                   {SAMPLE.requirements.map((r) => (
                     <tr key={r.text}>
                       <td>{r.text}</td>
-                      <td className="text-[12.5px] text-ink-500">{r.kind}</td>
-                      <td className="text-[12.5px]">{r.status}</td>
+                      <td className="text-[15.5px] text-ink-500">{r.kind}</td>
+                      <td className="text-[15.5px]">{r.status}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
-            <p className="mt-3 text-[12.5px] text-ink-400">
+            <p className="mt-3 text-[15.5px] text-ink-400">
               Every line states the page of the notice it comes from in the real report. Where the notice is silent, the
               line says so.
             </p>
@@ -181,7 +181,7 @@ export default function SampleReportPage() {
             <dl className="grid gap-3 sm:grid-cols-2">
               {SAMPLE.submission.map(([k, v]) => (
                 <div key={k}>
-                  <dt className="text-[12px] font-medium uppercase tracking-[0.05em] text-ink-400">{k}</dt>
+                  <dt className="text-[15px] font-medium uppercase tracking-[0.05em] text-ink-400">{k}</dt>
                   <dd className="mt-0.5">{v}</dd>
                 </div>
               ))}
@@ -193,11 +193,11 @@ export default function SampleReportPage() {
               {SAMPLE.eligibility.map((e) => (
                 <li key={e.label} className="flex flex-wrap items-start gap-2">
                   <Badge tone={e.tone}>{e.label}</Badge>
-                  <span className="flex-1 text-[13.5px]">{e.detail}</span>
+                  <span className="flex-1 text-[17px]">{e.detail}</span>
                 </li>
               ))}
             </ul>
-            <p className="mt-3 text-[12.5px] text-ink-400">
+            <p className="mt-3 text-[15.5px] text-ink-400">
               The report names what must be confirmed. It does not promise that a bid will qualify or win.
             </p>
           </Section>
@@ -206,8 +206,8 @@ export default function SampleReportPage() {
             <dl className="space-y-3">
               {SAMPLE.risks.map(([k, v]) => (
                 <div key={k}>
-                  <dt className="text-[13px] font-semibold">{k}</dt>
-                  <dd className="text-[13.5px] text-ink-500">{v}</dd>
+                  <dt className="text-[16.5px] font-semibold">{k}</dt>
+                  <dd className="text-[17px] text-ink-500">{v}</dd>
                 </div>
               ))}
             </dl>
@@ -243,7 +243,7 @@ export default function SampleReportPage() {
                 <li key={q}>{q}</li>
               ))}
             </ol>
-            <p className="mt-2 text-[12.5px] text-ink-400">The report asks. It does not invent the buyer&apos;s answer.</p>
+            <p className="mt-2 text-[15.5px] text-ink-400">The report asks. It does not invent the buyer&apos;s answer.</p>
           </Section>
 
           <Section id="quality" title="H. Research quality statement">
@@ -261,7 +261,7 @@ export default function SampleReportPage() {
                 A named reviewer signed the record before release.
               </li>
             </ul>
-            <p className="mt-3 text-[12.5px] text-ink-500">
+            <p className="mt-3 text-[15.5px] text-ink-500">
               The sample report is demo data. A paid report carries the reviewer name, the review date, the evidence for
               each material claim, and a list of what could not be confirmed. It is not legal advice and it is not a
               guarantee of an award.
@@ -271,10 +271,10 @@ export default function SampleReportPage() {
 
         <aside className="space-y-4">
           <Card className="p-4">
-            <h2 className="text-[14px] font-semibold">The paid report</h2>
-            <p className="num mt-2 text-[24px] font-semibold leading-none">{money(REPORT.price, REPORT.currency)}</p>
-            <p className="mt-1 text-[12.5px] text-ink-400">One report, one opportunity.</p>
-            <ul className="mt-3 space-y-1.5 text-[13px] text-ink-700">
+            <h2 className="text-[17.5px] font-semibold">The paid report</h2>
+            <p className="num mt-2 text-[30px] font-semibold leading-none">{money(REPORT.price, REPORT.currency)}</p>
+            <p className="mt-1 text-[15.5px] text-ink-400">One report, one opportunity.</p>
+            <ul className="mt-3 space-y-1.5 text-[16.5px] text-ink-700">
               {REPORT.features.map((f) => (
                 <li key={f} className="flex gap-2">
                   <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ok" aria-hidden />
@@ -290,20 +290,20 @@ export default function SampleReportPage() {
                 Compare products
               </Link>
             </div>
-            <p className="mt-3 text-[12px] leading-relaxed text-ink-400">
+            <p className="mt-3 text-[15px] leading-relaxed text-ink-400">
               This is ProcureNow&apos;s own service fee. It is not a tender fee. The original public notice stays free.
             </p>
           </Card>
 
           <Card className="p-4">
-            <h2 className="flex items-center gap-2 text-[14px] font-semibold">
+            <h2 className="flex items-center gap-2 text-[17.5px] font-semibold">
               <FileText className="h-4 w-4" aria-hidden /> Download
             </h2>
-            <p className="mt-1 text-[12.5px] leading-relaxed text-ink-500">
+            <p className="mt-1 text-[15.5px] leading-relaxed text-ink-500">
               The paid report is delivered as a web page and a PDF. A printable PDF of this demo sample is not generated
               yet, so no download button is shown.
             </p>
-            <p className="mt-2 flex items-center gap-1.5 text-[12px] text-ink-400">
+            <p className="mt-2 flex items-center gap-1.5 text-[15px] text-ink-400">
               <Download className="h-3.5 w-3.5" aria-hidden /> PDF export is on the build list.
             </p>
           </Card>

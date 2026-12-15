@@ -61,9 +61,9 @@ export default async function DashboardPage() {
 
       {!profileIsReal && (
         <Card className="mb-6 p-5">
-          <h2 className="text-[15px] font-semibold">Get started (supplier onboarding)</h2>
-          <p className="mt-1 text-[12.5px] text-ink-500">Complete these steps to unlock matching and recommendations.</p>
-          <ul className="mt-3 space-y-2 text-[13px] text-ink-500">
+          <h2 className="text-[19px] font-semibold">Get started (supplier onboarding)</h2>
+          <p className="mt-1 text-[15.5px] text-ink-500">Complete these steps to unlock matching and recommendations.</p>
+          <ul className="mt-3 space-y-2 text-[16.5px] text-ink-500">
             <li>· {store.organisation.name ? '✓' : '○'} Save your business profile</li>
             <li>· {store.organisation.categories.length ? '✓' : '○'} Add at least one category</li>
             <li>· {store.organisation.products.length ? '✓' : '○'} List your products or services</li>
@@ -78,35 +78,35 @@ export default async function DashboardPage() {
 
       <div className="mt-6 grid gap-5 lg:grid-cols-2">
         <Card className="p-5">
-          <h2 className="text-[15px] font-semibold">Recommended for you</h2>
-          <p className="mt-1 text-[12.5px] text-ink-500">Ranked by the match score, which explains itself.</p>
+          <h2 className="text-[19px] font-semibold">Recommended for you</h2>
+          <p className="mt-1 text-[15.5px] text-ink-500">Ranked by the match score, which explains itself.</p>
           <ul className="mt-3 space-y-3">
             {recommended.map(({ o, match }) => (
               <li key={o.id} className="flex items-start justify-between gap-3 border-b border-line pb-3 last:border-0 last:pb-0">
                 <div>
-                  <Link href={`/opportunities/${o.slug}`} className="text-[13.5px] font-medium hover:text-brand-700">
+                  <Link href={`/opportunities/${o.slug}`} className="text-[17px] font-medium hover:text-brand-700">
                     {o.title}
                   </Link>
-                  <p className="mt-0.5 text-[13px] text-ink-400">
+                  <p className="mt-0.5 text-[16.5px] text-ink-400">
                     {o.buyer} · {o.countryName}
                   </p>
                 </div>
                 <Badge tone={match.score >= 70 ? 'ok' : match.score >= 45 ? 'warn' : 'neutral'}>{match.score}%</Badge>
               </li>
             ))}
-            {recommended.length === 0 && <li className="text-[13px] text-ink-500">Add products to your profile to see recommendations.</li>}
+            {recommended.length === 0 && <li className="text-[16.5px] text-ink-500">Add products to your profile to see recommendations.</li>}
           </ul>
         </Card>
 
         <Card className="p-5">
-          <h2 className="text-[15px] font-semibold">Your activity</h2>
+          <h2 className="text-[19px] font-semibold">Your activity</h2>
           <ul className="mt-3 space-y-2.5">
             {store.activity.slice(0, 6).map((event) => (
-              <li key={event.id} className="flex gap-2 text-[12.5px] text-ink-500">
+              <li key={event.id} className="flex gap-2 text-[15.5px] text-ink-500">
                 <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-brand" aria-hidden />
                 <span>
                   {event.what}
-                  <span className="block text-[12.5px] text-ink-400">{new Date(event.at).toLocaleString()}</span>
+                  <span className="block text-[15.5px] text-ink-400">{new Date(event.at).toLocaleString()}</span>
                 </span>
               </li>
             ))}
@@ -116,8 +116,8 @@ export default async function DashboardPage() {
 
       <div className="mt-6">
         <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-[15px] font-semibold">Closing soon</h2>
-          <Link href="/dashboard/watchlist" className="text-[12.5px] link">
+          <h2 className="text-[19px] font-semibold">Closing soon</h2>
+          <Link href="/dashboard/watchlist" className="text-[15.5px] link">
             View saved list
           </Link>
         </div>

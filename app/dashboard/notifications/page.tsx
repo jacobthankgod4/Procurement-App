@@ -36,11 +36,11 @@ export default async function NotificationsPage() {
           <Card key={notification.id} className="flex items-start justify-between gap-3 p-4">
             <div>
               <div className="flex items-center gap-2">
-                <p className="text-[13.5px] font-medium">{notification.title}</p>
+                <p className="text-[17px] font-medium">{notification.title}</p>
                 {!notification.read && <Badge tone="brand">New</Badge>}
               </div>
-              <p className="mt-1 text-[12.5px] leading-relaxed text-ink-500">{notification.body}</p>
-              <p className="mt-1 text-[12.5px] text-ink-400">{new Date(notification.createdAt).toLocaleString()}</p>
+              <p className="mt-1 text-[15.5px] leading-relaxed text-ink-500">{notification.body}</p>
+              <p className="mt-1 text-[15.5px] text-ink-400">{new Date(notification.createdAt).toLocaleString()}</p>
             </div>
           </Card>
         ))}

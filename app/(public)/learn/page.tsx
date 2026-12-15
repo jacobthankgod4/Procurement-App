@@ -63,8 +63,8 @@ export default function LearnPage() {
       sections={SECTIONS}
     >
       <div className="mt-8 rounded-xl border border-line bg-white p-4">
-        <h2 className="text-[15px] font-semibold">Procurement guides</h2>
-        <ul className="mt-3 space-y-2 text-[13.5px]">
+        <h2 className="text-[19px] font-semibold">Procurement guides</h2>
+        <ul className="mt-3 space-y-2 text-[17px]">
           <li><a className="link" href="/learn/bpp-registration">How to register as a federal government contractor in Nigeria</a></li>
           <li><a className="link" href="/learn/nocop">What is NOCOPO?</a></li>
           <li><a className="link" href="/learn/find-opportunities">How to find Nigerian government procurement opportunities</a></li>

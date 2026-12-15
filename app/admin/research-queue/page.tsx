@@ -38,25 +38,25 @@ export default async function AdminResearchQueuePage() {
             <tbody>
               {rows.slice(0, 60).map(({ o, research }) => (
                 <tr key={o.id}>
-                  <td className="mono text-[12px]">{o.reference}</td>
+                  <td className="mono text-[15px]">{o.reference}</td>
                   <td>
-                    <Link href={`/opportunities/${o.slug}`} className="link text-[12.5px]">
+                    <Link href={`/opportunities/${o.slug}`} className="link text-[15.5px]">
                       {o.title.slice(0, 60)}
                     </Link>
                   </td>
-                  <td className="text-[12.5px]">{o.country}</td>
-                  <td className="text-[12px]">{formatDeadline(o.deadline)}</td>
-                  <td className="text-[12.5px]">{research.label}</td>
-                  <td className="num text-[12.5px]">{research.score}%</td>
-                  <td className="text-[12.5px] text-ink-500">{research.blockers[0] ?? 'None'}</td>
-                  <td className="text-[12.5px]">{o.reviewedBy ?? '—'}</td>
+                  <td className="text-[15.5px]">{o.country}</td>
+                  <td className="text-[15px]">{formatDeadline(o.deadline)}</td>
+                  <td className="text-[15.5px]">{research.label}</td>
+                  <td className="num text-[15.5px]">{research.score}%</td>
+                  <td className="text-[15.5px] text-ink-500">{research.blockers[0] ?? 'None'}</td>
+                  <td className="text-[15.5px]">{o.reviewedBy ?? '—'}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
       </Card>
-      <p className="mt-3 text-[12.5px] text-ink-400">Showing the 60 lowest-scoring records. Assignment and notes are stored on the opportunity row (assigned_reviewer, review_notes, review_priority) and edited through the verification queue.</p>
+      <p className="mt-3 text-[15.5px] text-ink-400">Showing the 60 lowest-scoring records. Assignment and notes are stored on the opportunity row (assigned_reviewer, review_notes, review_priority) and edited through the verification queue.</p>
     </>
   )
 }

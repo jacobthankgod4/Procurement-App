@@ -28,8 +28,8 @@ export function DeadlineCell({ opportunity }: { opportunity: Opportunity }) {
   const style = !resolved.valid ? 'text-warn' : resolved.expired ? 'text-ink-400' : resolved.closingSoon ? 'text-warn' : 'text-ink'
   return (
     <div>
-      <p className={`num text-[13px] font-medium ${style}`}>{formatDeadline(opportunity.deadline)}</p>
-      <p className="mt-0.5 text-[13px] text-ink-400">
+      <p className={`num text-[16.5px] font-medium ${style}`}>{formatDeadline(opportunity.deadline)}</p>
+      <p className="mt-0.5 text-[16.5px] text-ink-400">
         {!resolved.valid
           ? resolved.note
           : resolved.expired
@@ -60,7 +60,7 @@ export function RequirementMeter({ opportunity }: { opportunity: Opportunity }) 
       <div className="h-1.5 overflow-hidden rounded-full bg-canvas">
         <div className="h-full rounded-full bg-secondary" style={{ width: `${pct}%` }} />
       </div>
-      <p className="mt-1 text-[13px] text-ink-400">
+      <p className="mt-1 text-[16.5px] text-ink-400">
         {mandatory.length ? `${done}/${mandatory.length} documents held` : 'None listed yet'}
       </p>
     </div>

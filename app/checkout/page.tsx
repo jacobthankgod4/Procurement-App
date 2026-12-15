@@ -103,19 +103,19 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
         )}
 
         <Card className="p-5">
-          <h2 className="text-[15px] font-semibold">What you are buying</h2>
+          <h2 className="text-[19px] font-semibold">What you are buying</h2>
           {linked && (
-            <p className="mt-2 rounded-lg bg-canvas px-3 py-2 text-[13px] text-ink-700">
+            <p className="mt-2 rounded-lg bg-canvas px-3 py-2 text-[16.5px] text-ink-700">
               Report for: <strong>{linked.title}</strong>
-              <span className="block text-[12.5px] text-ink-400">
+              <span className="block text-[15.5px] text-ink-400">
                 {linked.reference} · {linked.buyer}
               </span>
             </p>
           )}
-          <p className="mt-1 text-[13px] leading-relaxed text-ink-500">{item.description}</p>
+          <p className="mt-1 text-[16.5px] leading-relaxed text-ink-500">{item.description}</p>
           <ul className="mt-3 space-y-1.5">
             {item.features.map((f: string) => (
-              <li key={f} className="text-[13px] text-ink-700">
+              <li key={f} className="text-[16.5px] text-ink-700">
                 · {f}
               </li>
             ))}
@@ -123,9 +123,9 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
 
           <div className="mt-4 flex items-center justify-between border-t border-line pt-3">
             <div>
-              <p className="text-[12px] text-ink-400">Total due</p>
-              <p className="num text-[24px] font-semibold">{money(reportAmount, item.currency)}</p>
-              <p className="text-[13px] text-ink-400">{item.interval === 'month' ? 'per month' : 'one off'}</p>
+              <p className="text-[15px] text-ink-400">Total due</p>
+              <p className="num text-[30px] font-semibold">{money(reportAmount, item.currency)}</p>
+              <p className="text-[16.5px] text-ink-400">{item.interval === 'month' ? 'per month' : 'one off'}</p>
             </div>
             <form action={startCheckout}>
               <input type="hidden" name="plan" value={item.id} />
@@ -162,7 +162,7 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
           </Callout>
         </div>
 
-        <p className="mt-5 text-[12px] text-ink-400">
+        <p className="mt-5 text-[15px] text-ink-400">
           By paying you accept the <Link href="/terms" className="link">terms</Link> and the{' '}
           <Link href="/refunds" className="link">refund policy</Link>.
         </p>

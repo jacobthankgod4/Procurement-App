@@ -73,15 +73,15 @@ function RelatedList({ current, all }: { current: Opportunity; all: Opportunity[
     <ul className="mt-2 space-y-2.5">
       {ranked.map(({ o }) => (
         <li key={o.id} className="min-w-0">
-          <Link href={`/opportunities/${o.slug}`} className="block text-[12.5px] font-medium leading-snug text-ink-700 hover:text-brand-700">
+          <Link href={`/opportunities/${o.slug}`} className="block text-[15.5px] font-medium leading-snug text-ink-700 hover:text-brand-700">
             {o.title}
           </Link>
-          <p className="mt-0.5 text-[12px] text-ink-400">
+          <p className="mt-0.5 text-[15px] text-ink-400">
             {o.countryName} · {titleCase(o.category)}
           </p>
         </li>
       ))}
-      {ranked.length === 0 && <li className="text-[12.5px] text-ink-400">No related record yet.</li>}
+      {ranked.length === 0 && <li className="text-[15.5px] text-ink-400">No related record yet.</li>}
     </ul>
   )
 }
@@ -166,7 +166,7 @@ export default async function OpportunityPage({ params }: { params: Promise<{ sl
         }}
       />
 
-      <nav aria-label="Breadcrumb" className="mb-4 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[12.5px] text-ink-400">
+      <nav aria-label="Breadcrumb" className="mb-4 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[15.5px] text-ink-400">
         <Link href="/" className="hover:text-ink">
           Home
         </Link>
@@ -203,22 +203,22 @@ export default async function OpportunityPage({ params }: { params: Promise<{ sl
         <div className="min-w-0 space-y-5">
           {/* 1. What the buyer wants. Always the first section under the title. */}
           <section aria-labelledby="description" className="card p-5 sm:p-6">
-            <h2 id="description" className="text-[13px] font-semibold uppercase tracking-[0.08em] text-secondary">
+            <h2 id="description" className="text-[16.5px] font-semibold uppercase tracking-[0.08em] text-secondary">
               Opportunity Description
             </h2>
             {description ? (
               <>
-                <p className="mt-2.5 break-words text-[15px] leading-7 text-ink-700">{description.text}</p>
-                <p className="mt-3 text-[12px] text-ink-400">{DESCRIPTION_SOURCE_LABEL[description.source]}.</p>
+                <p className="mt-2.5 break-words text-[19px] leading-7 text-ink-700">{description.text}</p>
+                <p className="mt-3 text-[15px] text-ink-400">{DESCRIPTION_SOURCE_LABEL[description.source]}.</p>
               </>
             ) : (
               <div className="mt-2.5 space-y-2">
-                <p className="text-[15px] leading-7 text-ink-700">
+                <p className="text-[19px] leading-7 text-ink-700">
                   The buyer published no separate description for this notice, and the platform has not read a
                   description from the source page yet. The title above is all the buyer has stated about the work.
                 </p>
                 {opportunity.source?.url && (
-                  <p className="text-[13px] text-ink-500">
+                  <p className="text-[16.5px] text-ink-500">
                     {session ? (
                       <>
                         Open the{' '}
@@ -243,14 +243,14 @@ export default async function OpportunityPage({ params }: { params: Promise<{ sl
 
           {/* 2. How much is known, and the dates that matter. */}
           <section aria-labelledby="status" className="card p-5">
-            <h2 id="status" className="text-[15px] font-semibold">
+            <h2 id="status" className="text-[19px] font-semibold">
               Research status and dates
             </h2>
             <div className="mt-3 grid gap-4 sm:grid-cols-2">
               <div>
-                <p className="text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-400">Research status</p>
-                <p className="mt-1 text-[13.5px] font-medium">{research.label}</p>
-                <p className="mt-0.5 text-[12.5px] leading-snug text-ink-500">
+                <p className="text-[15px] font-semibold uppercase tracking-[0.06em] text-ink-400">Research status</p>
+                <p className="mt-1 text-[17px] font-medium">{research.label}</p>
+                <p className="mt-0.5 text-[15.5px] leading-snug text-ink-500">
                   {research.stage === 'complete'
                     ? 'The record is fully evidenced. Check each item against the original notice.'
                     : research.stage === 'listed'
@@ -259,35 +259,35 @@ export default async function OpportunityPage({ params }: { params: Promise<{ sl
                 </p>
               </div>
               <div>
-                <p className="text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-400">Source status</p>
-                <p className="mt-1 text-[13.5px]">
+                <p className="text-[15px] font-semibold uppercase tracking-[0.06em] text-ink-400">Source status</p>
+                <p className="mt-1 text-[17px]">
                   {opportunity.verification === 'source_confirmed'
                     ? 'Public source read by the automated notice reader'
                     : opportunity.verification === 'verified'
                       ? 'Checked against the source by a named reviewer'
                       : 'Not confirmed against the source'}
                 </p>
-                <p className="mt-0.5 text-[12.5px] leading-snug text-ink-500">
+                <p className="mt-0.5 text-[15.5px] leading-snug text-ink-500">
                   {opportunity.reviewedAt
                     ? `Last review entry: ${new Date(opportunity.reviewedAt).toLocaleDateString()}`
                     : 'No review entry recorded yet.'}
                 </p>
               </div>
               <div>
-                <p className="text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-400">Closing</p>
+                <p className="text-[15px] font-semibold uppercase tracking-[0.06em] text-ink-400">Closing</p>
                 <div className="mt-1">
                   <DeadlineCell opportunity={opportunity} />
                 </div>
-                {lagos && <p className="mt-1 text-[12.5px] text-ink-500">Lagos time: {lagos}</p>}
+                {lagos && <p className="mt-1 text-[15.5px] text-ink-500">Lagos time: {lagos}</p>}
                 {opportunity.deadline?.note && (
-                  <p className="mt-1 text-[12.5px] leading-relaxed text-ink-400">{opportunity.deadline.note}</p>
+                  <p className="mt-1 text-[15.5px] leading-relaxed text-ink-400">{opportunity.deadline.note}</p>
                 )}
               </div>
               <div>
-                <p className="text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-400">Published</p>
-                <p className="num mt-1 text-[13.5px]">{formatLocal(opportunity.publishedAt)}</p>
-                <p className="mt-2 text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-400">Last checked</p>
-                <p className="mt-1 text-[13.5px]">
+                <p className="text-[15px] font-semibold uppercase tracking-[0.06em] text-ink-400">Published</p>
+                <p className="num mt-1 text-[17px]">{formatLocal(opportunity.publishedAt)}</p>
+                <p className="mt-2 text-[15px] font-semibold uppercase tracking-[0.06em] text-ink-400">Last checked</p>
+                <p className="mt-1 text-[17px]">
                   {opportunity.lastCheckedAt ? new Date(opportunity.lastCheckedAt).toLocaleString() : 'Not checked yet'}
                 </p>
               </div>
@@ -300,7 +300,7 @@ export default async function OpportunityPage({ params }: { params: Promise<{ sl
               </div>
             )}
             {research.stage !== 'complete' && (
-              <p className="mt-4 text-[12.5px] leading-relaxed text-ink-500">
+              <p className="mt-4 text-[15.5px] leading-relaxed text-ink-500">
                 Read the original notice before you spend money on a bid. The{' '}
                 <Link href="/sample-intelligence-report" className="font-semibold underline">
                   sample report
@@ -338,17 +338,17 @@ export default async function OpportunityPage({ params }: { params: Promise<{ sl
 
           {/* 4. Requirements. */}
           <section aria-labelledby="requirements" className="card p-5">
-            <h2 id="requirements" className="text-[15px] font-semibold">
+            <h2 id="requirements" className="text-[19px] font-semibold">
               Requirements and buyer conditions
             </h2>
-            <p className="mt-1 text-[12.5px] leading-relaxed text-ink-500">
+            <p className="mt-1 text-[15.5px] leading-relaxed text-ink-500">
               These are copied from the original notice. Check each one against the notice before you bid.
             </p>
             {gapNote && (
-              <p className="mt-3 rounded-lg bg-canvas px-3 py-2.5 text-[12.5px] leading-relaxed text-ink-600">{gapNote}</p>
+              <p className="mt-3 rounded-lg bg-canvas px-3 py-2.5 text-[15.5px] leading-relaxed text-ink-600">{gapNote}</p>
             )}
             {requirements.length === 0 ? (
-              <p className="mt-3 text-[13px] leading-relaxed text-ink-500">
+              <p className="mt-3 text-[16.5px] leading-relaxed text-ink-500">
                 Detailed requirements have not yet been extracted from the original tender document. This does not mean
                 the buyer has none: treat every condition in the notice as binding.
               </p>
@@ -359,13 +359,13 @@ export default async function OpportunityPage({ params }: { params: Promise<{ sl
                   if (!items.length) return null
                   return (
                     <div key={group.kind}>
-                      <p className="text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-400">{group.title}</p>
+                      <p className="text-[15px] font-semibold uppercase tracking-[0.06em] text-ink-400">{group.title}</p>
                       <ul className="mt-1.5 divide-y divide-line">
                         {items.map((r) => (
                           <li key={r.id} className="flex items-start justify-between gap-3 py-2.5">
                             <div className="min-w-0">
-                              <p className="break-words text-[13.5px] leading-snug">{r.text}</p>
-                              <p className="mt-0.5 text-[12.5px] text-ink-400">
+                              <p className="break-words text-[17px] leading-snug">{r.text}</p>
+                              <p className="mt-0.5 text-[15.5px] text-ink-400">
                                 {r.mandatory ? 'Mandatory' : 'Scored'}
                                 {r.sourcePage ? ` · page ${r.sourcePage}` : ''}
                                 {' · from the notice'}
@@ -386,10 +386,10 @@ export default async function OpportunityPage({ params }: { params: Promise<{ sl
 
           {/* 5. How to submit. */}
           <section aria-labelledby="submission" className="card p-5">
-            <h2 id="submission" className="text-[15px] font-semibold">
+            <h2 id="submission" className="text-[19px] font-semibold">
               Submission details
             </h2>
-            {routeLine && <p className="mt-1 text-[13px] leading-relaxed text-ink-700">{routeLine}</p>}
+            {routeLine && <p className="mt-1 text-[16.5px] leading-relaxed text-ink-700">{routeLine}</p>}
             <div className="mt-4">
               <KeyValue
                 items={[
@@ -410,21 +410,21 @@ export default async function OpportunityPage({ params }: { params: Promise<{ sl
             </div>
             {route.instructions && (
               <div className="mt-4 border-l-2 border-line pl-3">
-                <p className="text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-400">From the notice</p>
-                <p className="mt-1 text-[12.5px] leading-relaxed text-ink-500">{route.instructions}</p>
+                <p className="text-[15px] font-semibold uppercase tracking-[0.06em] text-ink-400">From the notice</p>
+                <p className="mt-1 text-[15.5px] leading-relaxed text-ink-500">{route.instructions}</p>
               </div>
             )}
             {opportunity.tenderFee?.note && (
-              <p className="mt-3 text-[12px] leading-relaxed text-ink-400">{opportunity.tenderFee.note}</p>
+              <p className="mt-3 text-[15px] leading-relaxed text-ink-400">{opportunity.tenderFee.note}</p>
             )}
           </section>
 
           {/* 6. The evidence itself. */}
           <section aria-labelledby="source" className="card p-5">
-            <h2 id="source" className="text-[15px] font-semibold">
+            <h2 id="source" className="text-[19px] font-semibold">
               Original notice and source documents
             </h2>
-            <p className="mt-1 text-[12.5px] leading-relaxed text-ink-500">
+            <p className="mt-1 text-[15.5px] leading-relaxed text-ink-500">
               Sign in to open the source documents from this record. The buyer&apos;s own publication is the final
               authority.
             </p>
@@ -458,10 +458,10 @@ export default async function OpportunityPage({ params }: { params: Promise<{ sl
 
             {opportunity.documents.length > 0 && (
               <div className="mt-4">
-                <p className="text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-400">Documents</p>
+                <p className="text-[15px] font-semibold uppercase tracking-[0.06em] text-ink-400">Documents</p>
                 <ul className="mt-1.5 space-y-1.5">
                   {opportunity.documents.map((document) => (
-                    <li key={document.name} className="flex items-start gap-2 text-[13px]">
+                    <li key={document.name} className="flex items-start gap-2 text-[16.5px]">
                       <FileText className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ink-400" aria-hidden />
                       {session && document.url ? (
                         <a href={document.url} target="_blank" rel="noreferrer noopener" className="link break-words">
@@ -474,7 +474,7 @@ export default async function OpportunityPage({ params }: { params: Promise<{ sl
                           {document.name} <Lock className="h-3 w-3 shrink-0" aria-hidden />
                         </Link>
                       )}
-                      <span className="text-[12px] text-ink-400">
+                      <span className="text-[15px] text-ink-400">
                         {!session
                           ? '· sign in to view'
                           : document.kind === 'tender_document'
@@ -512,19 +512,19 @@ export default async function OpportunityPage({ params }: { params: Promise<{ sl
             {(opportunity.noticeText || opportunity.noticeExcerpt) &&
               (session ? (
                 <details className="mt-4 rounded-lg border border-line">
-                  <summary className="cursor-pointer px-3 py-2.5 text-[13px] font-semibold">
+                  <summary className="cursor-pointer px-3 py-2.5 text-[16.5px] font-semibold">
                     Read the captured notice text
                   </summary>
-                  <div className="max-h-[420px] overflow-y-auto whitespace-pre-wrap break-words border-t border-line px-3 py-3 text-[12.5px] leading-relaxed text-ink-600">
+                  <div className="max-h-[420px] overflow-y-auto whitespace-pre-wrap break-words border-t border-line px-3 py-3 text-[15.5px] leading-relaxed text-ink-600">
                     {opportunity.noticeText || opportunity.noticeExcerpt}
                   </div>
                 </details>
               ) : (
                 <div className="mt-4 rounded-lg border border-line bg-canvas px-3 py-3">
-                  <p className="flex items-center gap-1.5 text-[13px] font-semibold">
+                  <p className="flex items-center gap-1.5 text-[16.5px] font-semibold">
                     <Lock className="h-3.5 w-3.5 text-ink-400" aria-hidden /> Captured notice text
                   </p>
-                  <p className="mt-1 text-[12.5px] leading-relaxed text-ink-500">
+                  <p className="mt-1 text-[15.5px] leading-relaxed text-ink-500">
                     Sign in to read the notice text captured from the buyer&apos;s page.
                   </p>
                   <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -538,7 +538,7 @@ export default async function OpportunityPage({ params }: { params: Promise<{ sl
                 </div>
               ))}
             {session && opportunity.noticeExcerpt && !opportunity.noticeText && (
-              <blockquote className="mt-3 border-l-2 border-line pl-3 text-[12.5px] italic leading-relaxed text-ink-500">
+              <blockquote className="mt-3 border-l-2 border-line pl-3 text-[15.5px] italic leading-relaxed text-ink-500">
                 {opportunity.noticeExcerpt}
               </blockquote>
             )}
@@ -547,15 +547,15 @@ export default async function OpportunityPage({ params }: { params: Promise<{ sl
 
         <aside className="min-w-0 space-y-4">
           <Card className="border-secondary-100 p-4">
-            <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-secondary">Paid service</p>
-            <h2 className="mt-1 text-[15px] font-semibold">Procurement Intelligence Report</h2>
-            <p className="mt-1 text-[13px] leading-relaxed text-ink-500">
+            <p className="text-[15px] font-semibold uppercase tracking-[0.08em] text-secondary">Paid service</p>
+            <h2 className="mt-1 text-[19px] font-semibold">Procurement Intelligence Report</h2>
+            <p className="mt-1 text-[16.5px] leading-relaxed text-ink-500">
               Our research service reads the original notice and sets out its requirements, eligibility conditions,
               submission route, deadlines, risks and clarification questions in one report on this opportunity.
             </p>
-            <p className="num mt-3 text-[22px] font-semibold leading-none">{money(reportPrice(research.tier), 'NGN')}</p>
-            <p className="mt-1 text-[13px] text-ink-400">One report, one opportunity. Our own service fee, not a buyer fee.</p>
-            <ul className="mt-3 space-y-1.5 text-[13px] leading-snug text-ink-700">
+            <p className="num mt-3 text-[27.5px] font-semibold leading-none">{money(reportPrice(research.tier), 'NGN')}</p>
+            <p className="mt-1 text-[16.5px] text-ink-400">One report, one opportunity. Our own service fee, not a buyer fee.</p>
+            <ul className="mt-3 space-y-1.5 text-[16.5px] leading-snug text-ink-700">
               <li>&bull; Requirements and mandatory documents, copied from the notice</li>
               <li>&bull; Eligibility questions and gaps named</li>
               <li>&bull; Submission route, deadlines and time zone</li>
@@ -593,7 +593,7 @@ export default async function OpportunityPage({ params }: { params: Promise<{ sl
                 See a sample report
               </LinkButton>
             )}
-            <p className="mt-2 text-[12.5px] leading-relaxed text-ink-400">
+            <p className="mt-2 text-[15.5px] leading-relaxed text-ink-400">
               {research.canSellReport
                 ? research.tier === 'full'
                   ? 'Full notice research: the notice body was read and its mandatory list copied out. No award is promised.'
@@ -605,14 +605,14 @@ export default async function OpportunityPage({ params }: { params: Promise<{ sl
           </Card>
 
           <Card className="p-4">
-            <h2 className="text-[13.5px] font-semibold">Your fit</h2>
+            <h2 className="text-[17px] font-semibold">Your fit</h2>
             {profileIsReal ? (
               <>
-                <p className="num mt-1 text-[26px] font-semibold">{match.score}%</p>
-                <p className="text-[12px] text-ink-400">{CLASSIFICATION_LABEL[match.classification]}</p>
+                <p className="num mt-1 text-[32.5px] font-semibold">{match.score}%</p>
+                <p className="text-[15px] text-ink-400">{CLASSIFICATION_LABEL[match.classification]}</p>
                 <ul className="mt-3 space-y-2">
                   {match.reasons.map((r) => (
-                    <li key={r.label} className="flex gap-2 text-[12px] leading-snug">
+                    <li key={r.label} className="flex gap-2 text-[15px] leading-snug">
                       <span className={r.ok ? 'text-ok' : 'text-warn'} aria-hidden>
                         {r.ok ? '✓' : '!'}
                       </span>
@@ -623,7 +623,7 @@ export default async function OpportunityPage({ params }: { params: Promise<{ sl
                     </li>
                   ))}
                 </ul>
-                <p className="mt-3 text-[12.5px] leading-relaxed text-ink-400">
+                <p className="mt-3 text-[15.5px] leading-relaxed text-ink-400">
                   This score compares your profile with the notice. It is not an eligibility decision.
                 </p>
                 <LinkButton href="/dashboard/profile" variant="secondary" className="mt-3 w-full">
@@ -632,7 +632,7 @@ export default async function OpportunityPage({ params }: { params: Promise<{ sl
               </>
             ) : (
               <>
-                <p className="mt-1 text-[13px] leading-relaxed text-ink-500">
+                <p className="mt-1 text-[16.5px] leading-relaxed text-ink-500">
                   Create your supplier profile to assess your fit. Until then no match is calculated.
                 </p>
                 <LinkButton href={session ? '/dashboard/profile' : '/register'} variant="primary" className="mt-3 w-full">
@@ -643,8 +643,8 @@ export default async function OpportunityPage({ params }: { params: Promise<{ sl
           </Card>
 
           <Card className="p-4">
-            <h2 className="text-[13.5px] font-semibold">Key facts</h2>
-            <div className="mt-2 space-y-2 text-[12.5px]">
+            <h2 className="text-[17px] font-semibold">Key facts</h2>
+            <div className="mt-2 space-y-2 text-[15.5px]">
               <p className="flex items-start gap-2">
                 <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ink-400" aria-hidden />
                 <span>
@@ -678,7 +678,7 @@ export default async function OpportunityPage({ params }: { params: Promise<{ sl
           </Card>
 
           <Card className="p-4">
-            <h2 className="text-[13.5px] font-semibold">Related opportunities</h2>
+            <h2 className="text-[17px] font-semibold">Related opportunities</h2>
             <RelatedList current={opportunity} all={all} />
           </Card>
         </aside>

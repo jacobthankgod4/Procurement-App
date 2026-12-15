@@ -37,7 +37,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
             {session.role !== 'supplier_owner' && <Badge tone="info">{session.role.replace(/_/g, ' ')}</Badge>}
           </div>
           <div className="flex items-center gap-2">
-            <span className="hidden text-[12.5px] text-ink-400 sm:inline">{session.email}</span>
+            <span className="hidden text-[15.5px] text-ink-400 sm:inline">{session.email}</span>
             <Link href="/opportunities" className="btn-secondary btn-sm">
               Discover
             </Link>
@@ -57,7 +57,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
               <li key={item.href} className="shrink-0">
                 <Link
                   href={item.href}
-                  className="flex items-center gap-2 rounded-lg px-2.5 py-2 text-[13px] font-medium text-ink-500 transition-colors hover:bg-white hover:text-ink"
+                  className="flex items-center gap-2 rounded-lg px-2.5 py-2 text-[16.5px] font-medium text-ink-500 transition-colors hover:bg-white hover:text-ink"
                 >
                   <item.icon className="h-4 w-4" aria-hidden />
                   {item.label}

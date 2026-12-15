@@ -73,34 +73,34 @@ export default async function OpportunitiesPage({ searchParams }: { searchParams
         description="Search by keyword, category, buyer, place, type or closing date. Every record shows its source and its verification state."
       />
       {!session && (
-        <div className="mb-6 rounded-xl border border-secondary-100 bg-secondary-50 px-4 py-3 text-[13px] text-secondary-700">
+        <div className="mb-6 rounded-xl border border-secondary-100 bg-secondary-50 px-4 py-3 text-[16.5px] text-secondary-700">
           <strong>Tip:</strong> Create a free profile to see a fit score on every opportunity and get recommendations ranked for your business.
           {' '}
           <Link href="/register" className="font-semibold underline">Get started</Link>
         </div>
       )}
       {session && accountType && (
-        <div className="mb-6 rounded-xl border border-line bg-white px-4 py-3 text-[13px] text-ink-500">
+        <div className="mb-6 rounded-xl border border-line bg-white px-4 py-3 text-[16.5px] text-ink-500">
           Showing opportunities open to <strong className="text-ink">{accountType === 'individual' ? 'individual consultants' : 'companies'}</strong>.
           {' '}Change your account type in your profile, or use the bidder scope filter to see all notices.
         </div>
       )}
       <div className="mb-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <Card className="px-4 py-3">
-          <p className="text-[12px] uppercase tracking-[0.05em] text-ink-400">Published</p>
-          <p className="num text-[20px] font-semibold">{stats.total}</p>
+          <p className="text-[15px] uppercase tracking-[0.05em] text-ink-400">Published</p>
+          <p className="num text-[25px] font-semibold">{stats.total}</p>
         </Card>
         <Card className="px-4 py-3">
-          <p className="text-[12px] uppercase tracking-[0.05em] text-ink-400">Open now</p>
-          <p className="num text-[20px] font-semibold">{stats.open}</p>
+          <p className="text-[15px] uppercase tracking-[0.05em] text-ink-400">Open now</p>
+          <p className="num text-[25px] font-semibold">{stats.open}</p>
         </Card>
         <Card className="px-4 py-3">
-          <p className="text-[12px] uppercase tracking-[0.05em] text-ink-400">Nigeria</p>
-          <p className="num text-[20px] font-semibold">{stats.nigeria}</p>
+          <p className="text-[15px] uppercase tracking-[0.05em] text-ink-400">Nigeria</p>
+          <p className="num text-[25px] font-semibold">{stats.nigeria}</p>
         </Card>
         <Card className="px-4 py-3">
-          <p className="text-[12px] uppercase tracking-[0.05em] text-ink-400">Research complete</p>
-          <p className="num text-[20px] font-semibold">{stats.researchComplete}</p>
+          <p className="text-[15px] uppercase tracking-[0.05em] text-ink-400">Research complete</p>
+          <p className="num text-[25px] font-semibold">{stats.researchComplete}</p>
         </Card>
       </div>
 
@@ -237,7 +237,7 @@ export default async function OpportunitiesPage({ searchParams }: { searchParams
 
         <div>
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <p className="text-[13px] text-ink-500">
+            <p className="text-[16.5px] text-ink-500">
               <span className="num font-semibold text-ink">{results.length}</span> of {stats.total} published records
               {filters.q ? (
                 <>

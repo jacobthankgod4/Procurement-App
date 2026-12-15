@@ -34,7 +34,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
         title={name}
         description={`${items.length} published procurement ${items.length === 1 ? 'opportunity' : 'opportunities'} in this category.`}
       />
-      <div className="mb-4 text-[13px] text-ink-500">
+      <div className="mb-4 text-[16.5px] text-ink-500">
         <Link href="/categories" className="link">All categories</Link>
       </div>
       <div className="space-y-3">

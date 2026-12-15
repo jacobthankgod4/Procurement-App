@@ -39,24 +39,24 @@ export default async function AdminDataQualityPage() {
 
       <div className="mt-5 grid gap-4 lg:grid-cols-2">
         <Card className="p-5">
-          <h2 className="text-[15px] font-semibold">Counting rules</h2>
-          <p className="mt-1 text-[12.5px] text-ink-500">One module counts for every screen: home, browse and admin.</p>
+          <h2 className="text-[19px] font-semibold">Counting rules</h2>
+          <p className="mt-1 text-[15.5px] text-ink-500">One module counts for every screen: home, browse and admin.</p>
           <dl className="mt-3 space-y-2">
             {COUNTING_RULES.map((rule) => (
               <div key={rule.label} className="border-b border-line pb-2 last:border-0">
-                <dt className="text-[13px] font-medium">{rule.label}</dt>
-                <dd className="text-[12.5px] text-ink-500">{rule.rule}</dd>
+                <dt className="text-[16.5px] font-medium">{rule.label}</dt>
+                <dd className="text-[15.5px] text-ink-500">{rule.rule}</dd>
               </div>
             ))}
           </dl>
         </Card>
 
         <Card className="p-5">
-          <h2 className="text-[15px] font-semibold">Verification distribution</h2>
+          <h2 className="text-[19px] font-semibold">Verification distribution</h2>
           <ul className="mt-3 space-y-2">
             {[...byVerification.entries()].sort((a, b) => b[1] - a[1]).map(([status, count]) => (
               <li key={status} className="flex items-center justify-between gap-3 border-b border-line pb-2 last:border-0">
-                <span className="text-[13px] capitalize">{status.replace(/_/g, ' ')}</span>
+                <span className="text-[16.5px] capitalize">{status.replace(/_/g, ' ')}</span>
                 <Badge tone={status === 'verified' ? 'ok' : status === 'unreviewed' ? 'warn' : 'neutral'}>{count}</Badge>
               </li>
             ))}
@@ -76,8 +76,8 @@ export default async function AdminDataQualityPage() {
 
       <Card className="mt-4 overflow-hidden">
         <div className="border-b border-line px-4 py-3">
-          <h2 className="text-[15px] font-semibold">Lowest research scores</h2>
-          <p className="text-[12.5px] text-ink-500">The next records a reviewer should work on.</p>
+          <h2 className="text-[19px] font-semibold">Lowest research scores</h2>
+          <p className="text-[15.5px] text-ink-500">The next records a reviewer should work on.</p>
         </div>
         <div className="overflow-x-auto">
           <table className="table-base min-w-[760px]">
@@ -94,16 +94,16 @@ export default async function AdminDataQualityPage() {
             <tbody>
               {worst.map(({ o, research }) => (
                 <tr key={o.id}>
-                  <td className="mono text-[12px]">{o.reference}</td>
+                  <td className="mono text-[15px]">{o.reference}</td>
                   <td>
-                    <Link href={`/opportunities/${o.slug}`} className="link text-[12.5px]">
+                    <Link href={`/opportunities/${o.slug}`} className="link text-[15.5px]">
                       {o.title.slice(0, 70)}
                     </Link>
                   </td>
-                  <td className="text-[12px]">{formatDeadline(o.deadline)}</td>
-                  <td className="num text-[12.5px]">{research.score}%</td>
-                  <td className="text-[12.5px] text-ink-500">{research.blockers[0] ?? 'None'}</td>
-                  <td className="text-[12.5px]">
+                  <td className="text-[15px]">{formatDeadline(o.deadline)}</td>
+                  <td className="num text-[15.5px]">{research.score}%</td>
+                  <td className="text-[15.5px] text-ink-500">{research.blockers[0] ?? 'None'}</td>
+                  <td className="text-[15.5px]">
                     {o.estimatedValue ? money(o.estimatedValue, o.currency ?? 'NGN') : 'Not stated'}
                   </td>
                 </tr>

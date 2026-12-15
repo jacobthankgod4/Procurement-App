@@ -12,15 +12,15 @@ export default function ContactPage() {
       />
       <div className="grid gap-4 sm:grid-cols-2">
         <Card className="p-5">
-          <h2 className="text-[14px] font-semibold">General enquiries</h2>
-          <p className="mt-1 text-[13px] leading-relaxed text-ink-500">
-            Write to <span className="mono text-[12.5px]">procurenow.ng@gmail.com</span>. We answer in the order
+          <h2 className="text-[17.5px] font-semibold">General enquiries</h2>
+          <p className="mt-1 text-[16.5px] leading-relaxed text-ink-500">
+            Write to <span className="mono text-[15.5px]">procurenow.ng@gmail.com</span>. We answer in the order
             received.
           </p>
         </Card>
         <Card className="p-5">
-          <h2 className="text-[14px] font-semibold">Report a suspicious notice</h2>
-          <p className="mt-1 text-[13px] leading-relaxed text-ink-500">
+          <h2 className="text-[17.5px] font-semibold">Report a suspicious notice</h2>
+          <p className="mt-1 text-[16.5px] leading-relaxed text-ink-500">
             Send the link and what looked wrong. Payment requests to a personal account are treated as urgent.
           </p>
         </Card>

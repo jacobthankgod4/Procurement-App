@@ -29,14 +29,14 @@ export default async function AdminOverviewPage() {
 
       <div className="mt-5 grid gap-4 lg:grid-cols-2">
         <Card className="p-5">
-          <h2 className="text-[15px] font-semibold">Integration readiness</h2>
-          <p className="mt-1 text-[12.5px] text-ink-500">{ready.length} of {list.length} integrations have credentials.</p>
+          <h2 className="text-[19px] font-semibold">Integration readiness</h2>
+          <p className="mt-1 text-[15.5px] text-ink-500">{ready.length} of {list.length} integrations have credentials.</p>
           <ul className="mt-3 space-y-2">
             {list.map((item) => (
               <li key={item.id} className="flex items-center justify-between gap-3 border-b border-line pb-2 last:border-0">
                 <div>
-                  <p className="text-[13px] font-medium">{item.name}</p>
-                  <p className="text-[13px] text-ink-400">{item.purpose}</p>
+                  <p className="text-[16.5px] font-medium">{item.name}</p>
+                  <p className="text-[16.5px] text-ink-400">{item.purpose}</p>
                 </div>
                 <Badge tone={item.state === 'configured' ? 'ok' : item.state === 'test_mode' ? 'warn' : 'neutral'}>
                   {item.state.replace(/_/g, ' ')}
@@ -47,12 +47,12 @@ export default async function AdminOverviewPage() {
         </Card>
 
         <Card className="p-5">
-          <h2 className="text-[15px] font-semibold">Publish rule</h2>
-          <p className="mt-1 text-[12.5px] text-ink-500">
+          <h2 className="text-[19px] font-semibold">Publish rule</h2>
+          <p className="mt-1 text-[15.5px] text-ink-500">
             A record reaches the public list only when the rule below passes. The same rule is applied on every page load,
             not once at approval time.
           </p>
-          <ul className="mt-3 space-y-2 text-[12.5px] text-ink-500">
+          <ul className="mt-3 space-y-2 text-[15.5px] text-ink-500">
             <li>· Verification status is verified, corrected or deadline changed.</li>
             <li>· A primary source URL resolves to an http(s) address.</li>
             <li>· The deadline has an evidenced time zone.</li>

@@ -43,13 +43,13 @@ export default async function ApprovalsPage({ searchParams }: { searchParams: Pr
             <Card key={w.id} className="p-4">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <Link href={`/opportunities/${w.opportunitySlug}`} className="text-[14px] font-medium hover:text-brand-700">
+                  <Link href={`/opportunities/${w.opportunitySlug}`} className="text-[17.5px] font-medium hover:text-brand-700">
                     {w.opportunityTitle}
                   </Link>
-                  <p className="mt-0.5 text-[12.5px] text-ink-400">
+                  <p className="mt-0.5 text-[15.5px] text-ink-400">
                     Stage: {w.stage} · Created {new Date(w.createdAt).toLocaleDateString()}
                   </p>
-                  {w.approvalNote && <p className="mt-1 text-[12.5px] text-ink-500">Note: {w.approvalNote}</p>}
+                  {w.approvalNote && <p className="mt-1 text-[15.5px] text-ink-500">Note: {w.approvalNote}</p>}
                 </div>
                 <Badge tone={w.approvalStatus === 'approved' ? 'ok' : w.approvalStatus === 'rejected' ? 'bad' : w.approvalStatus === 'pending_approval' ? 'warn' : 'neutral'}>
                   {w.approvalStatus.replace('_', ' ')}

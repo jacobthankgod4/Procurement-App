@@ -32,10 +32,10 @@ export default async function LocationsPage() {
           .map(([code, entry]) => (
             <Link key={code} href={`/locations/country/${code}`} className="card p-4 transition-shadow hover:shadow-pop">
               <div className="flex items-center justify-between gap-3">
-                <p className="text-[14px] font-medium">{entry.name}</p>
-                <span className="num rounded-full bg-canvas px-2 py-0.5 text-[13px] text-ink-500">{entry.count}</span>
+                <p className="text-[17.5px] font-medium">{entry.name}</p>
+                <span className="num rounded-full bg-canvas px-2 py-0.5 text-[16.5px] text-ink-500">{entry.count}</span>
               </div>
-              <p className="mt-1 text-[12px] text-ink-400">
+              <p className="mt-1 text-[15px] text-ink-400">
                 {entry.states.size ? [...entry.states].slice(0, 3).join(' · ') : 'No state recorded'}
               </p>
             </Link>
@@ -43,13 +43,13 @@ export default async function LocationsPage() {
       </div>
       {byCountry.get('NG')?.states.size ? (
         <div className="mt-8">
-          <h2 className="text-[15px] font-semibold">Nigerian states</h2>
+          <h2 className="text-[19px] font-semibold">Nigerian states</h2>
           <div className="mt-3 flex flex-wrap gap-2">
             {[...byCountry.get('NG')!.states].sort().map((state) => (
               <Link
                 key={state}
                 href={`/locations/state/${state.toLowerCase().replace(/\s+/g, '-')}`}
-                className="rounded-full border border-line bg-white px-3 py-1.5 text-[13px] hover:border-secondary-300"
+                className="rounded-full border border-line bg-white px-3 py-1.5 text-[16.5px] hover:border-secondary-300"
               >
                 {state}
               </Link>

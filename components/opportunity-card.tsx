@@ -27,28 +27,28 @@ export function OpportunityCard({
               </Badge>
             )}
           </div>
-          <h3 className="mt-2 max-w-2xl text-[15.5px] font-semibold leading-snug">
+          <h3 className="mt-2 max-w-2xl text-[19.5px] font-semibold leading-snug">
             <Link href={`/opportunities/${opportunity.slug}`} className="hover:text-secondary-700">
               {opportunity.title}
             </Link>
           </h3>
-          <p className="mt-1 text-[12.5px] text-ink-500">
+          <p className="mt-1 text-[15.5px] text-ink-500">
             {opportunity.buyer} · {opportunity.countryName}
             {opportunity.state ? `, ${opportunity.state}` : ''}
           </p>
         </div>
-        <span className="rounded-md border border-line px-2 py-1 text-[12.5px] font-medium text-ink-400">
+        <span className="rounded-md border border-line px-2 py-1 text-[15.5px] font-medium text-ink-400">
           {titleCase(opportunity.type)}
         </span>
       </div>
 
-      <p className="mt-2.5 line-clamp-2 text-[13px] leading-relaxed text-ink-500">{opportunity.summary}</p>
+      <p className="mt-2.5 line-clamp-2 text-[16.5px] leading-relaxed text-ink-500">{opportunity.summary}</p>
 
       <div className="mt-3 flex flex-wrap items-end justify-between gap-3 border-t border-line pt-3">
         <DeadlineCell opportunity={opportunity} />
-        <div className="flex flex-col items-end gap-0.5 text-[13px] text-ink-400">
+        <div className="flex flex-col items-end gap-0.5 text-[16.5px] text-ink-400">
           <span className="mono">{opportunity.reference}</span>
-          <span className="text-[12px]">
+          <span className="text-[15px]">
             {opportunity.source?.name || 'Source not recorded'}
             {opportunity.lastCheckedAt ? ` · checked ${new Date(opportunity.lastCheckedAt).toLocaleDateString('en-GB')}` : ' · not checked yet'}
           </span>

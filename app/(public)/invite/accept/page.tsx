@@ -23,7 +23,7 @@ export default async function AcceptInvitationPage({ searchParams }: { searchPar
 
       {!session ? (
         <Card className="p-5">
-          <p className="text-[13.5px] text-ink-500">Sign in first. Then open this page again.</p>
+          <p className="text-[17px] text-ink-500">Sign in first. Then open this page again.</p>
           <div className="mt-3 flex gap-2">
             <Link href="/login" className="btn-primary btn-sm">Log in</Link>
             <Link href="/register" className="btn-secondary btn-sm">Create account</Link>
@@ -50,15 +50,15 @@ async function InvitationList({ email }: { email: string }) {
       {invitations.map((invite) => (
         <Card key={invite.organisationId} className="flex flex-wrap items-center justify-between gap-3 p-4">
           <div>
-            <p className="text-[14px] font-medium">{invite.organisationName}</p>
-            <p className="text-[12.5px] text-ink-400">Role: {invite.role.replace(/_/g, ' ')}</p>
+            <p className="text-[17.5px] font-medium">{invite.organisationName}</p>
+            <p className="text-[15.5px] text-ink-400">Role: {invite.role.replace(/_/g, ' ')}</p>
           </div>
           <form action={acceptInvitationAction}>
             <button type="submit" className="btn-primary btn-sm">Join team</button>
           </form>
         </Card>
       ))}
-      <p className="text-[12.5px] text-ink-500">
+      <p className="text-[15.5px] text-ink-500">
         Joining moves your profile to this team. Ask the owner first if you also keep your own account.
       </p>
     </div>

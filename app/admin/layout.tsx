@@ -36,13 +36,13 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             {session.preview && <Badge tone="warn">Preview staff view</Badge>}
           </div>
           <div className="flex items-center gap-2">
-            <span className="hidden text-[12.5px] text-ink-400 sm:inline">{session.email}</span>
+            <span className="hidden text-[15.5px] text-ink-400 sm:inline">{session.email}</span>
             <Link href="/dashboard" className="btn-secondary btn-sm">Supplier view</Link>
           </div>
         </div>
         <nav aria-label="Admin sections" className="container-page flex gap-1 overflow-x-auto py-1.5">
           {NAV.map(([href, label]) => (
-            <Link key={href} href={href} className="whitespace-nowrap rounded px-2 py-1 text-[12.5px] text-ink-500 hover:bg-canvas hover:text-ink">
+            <Link key={href} href={href} className="whitespace-nowrap rounded px-2 py-1 text-[15.5px] text-ink-500 hover:bg-canvas hover:text-ink">
               {label}
             </Link>
           ))}

@@ -33,10 +33,10 @@ export default async function VerificationQueuePage({ searchParams }: { searchPa
             <Card key={o.id} className="p-5">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <Link href={`/opportunities/${o.slug}`} className="text-[14px] font-semibold hover:text-brand-700">
+                  <Link href={`/opportunities/${o.slug}`} className="text-[17.5px] font-semibold hover:text-brand-700">
                     {o.title}
                   </Link>
-                  <p className="mt-0.5 text-[12px] text-ink-400">
+                  <p className="mt-0.5 text-[15px] text-ink-400">
                     {o.reference} · {o.buyer} · source: {o.source.name}
                   </p>
                 </div>
@@ -49,13 +49,13 @@ export default async function VerificationQueuePage({ searchParams }: { searchPa
               {!check.ok && (
                 <ul className="mt-2 space-y-0.5">
                   {check.blockers.map((b) => (
-                    <li key={b} className="text-[13px] text-bad">· {b}</li>
+                    <li key={b} className="text-[16.5px] text-bad">· {b}</li>
                   ))}
                 </ul>
               )}
 
               <details className="mt-3 rounded-lg border border-line bg-canvas p-3">
-                <summary className="cursor-pointer text-[12.5px] font-medium">Record a check</summary>
+                <summary className="cursor-pointer text-[15.5px] font-medium">Record a check</summary>
                 <form action={reviewAction} className="mt-3 space-y-3">
                   <input type="hidden" name="opportunityId" value={o.id} />
                   <div className="grid gap-3 sm:grid-cols-2">
@@ -78,7 +78,7 @@ export default async function VerificationQueuePage({ searchParams }: { searchPa
                     <ul className="space-y-1.5">
                       {CHECKLIST.map((item) => (
                         <li key={item}>
-                          <label className="flex items-start gap-2 text-[12.5px] leading-snug text-ink-700">
+                          <label className="flex items-start gap-2 text-[15.5px] leading-snug text-ink-700">
                             <input type="checkbox" name={`check:${item}`} className="mt-0.5" defaultChecked={record?.checklist.find((c) => c.item === item)?.done ?? false} />
                             {item}
                           </label>
