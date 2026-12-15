@@ -29,15 +29,21 @@ export default async function DashboardLayout({ children }: { children: React.Re
     <div className="min-h-screen bg-canvas">
       <header className="sticky top-0 z-40 border-b border-line bg-white">
         <div className="container-page flex h-14 items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <Link href="/" className="flex items-center">
+          <div className="flex min-w-0 items-center gap-3">
+            <Link href="/" className="flex shrink-0 items-center">
               <Image src="/procurenow-logo.png" alt="ProcureNow" width={2158} height={436} className="h-7 w-auto" />
             </Link>
-            {session.preview ? <Badge tone="warn">Preview session</Badge> : <Badge tone="ok">Signed in</Badge>}
-            {session.role !== 'supplier_owner' && <Badge tone="info">{session.role.replace(/_/g, ' ')}</Badge>}
+            {session.preview ? (
+              <Badge tone="warn" className="hidden sm:inline-flex">Preview session</Badge>
+            ) : (
+              <Badge tone="ok" className="hidden sm:inline-flex">Signed in</Badge>
+            )}
+            {session.role !== 'supplier_owner' && (
+              <Badge tone="info" className="hidden sm:inline-flex">{session.role.replace(/_/g, ' ')}</Badge>
+            )}
           </div>
-          <div className="flex items-center gap-2">
-            <span className="hidden text-[15.5px] text-ink-400 sm:inline">{session.email}</span>
+          <div className="flex shrink-0 items-center gap-2">
+            <span className="hidden text-[15.5px] text-ink-400 lg:inline">{session.email}</span>
             <Link href="/opportunities" className="btn-secondary btn-sm">
               Discover
             </Link>
@@ -50,9 +56,9 @@ export default async function DashboardLayout({ children }: { children: React.Re
         </div>
       </header>
 
-      <div className="container-page grid gap-6 py-6 lg:grid-cols-[220px_1fr]">
-        <nav aria-label="Dashboard" className="lg:sticky lg:top-20 lg:h-fit">
-          <ul className="flex gap-1 overflow-x-auto pb-2 lg:flex-col lg:overflow-visible lg:pb-0">
+      <div className="container-page grid grid-cols-1 gap-6 py-6 lg:grid-cols-[220px_minmax(0,1fr)]">
+        <nav aria-label="Dashboard" className="min-w-0 lg:sticky lg:top-20 lg:h-fit">
+          <ul className="flex w-full gap-1 overflow-x-auto pb-2 lg:w-auto lg:flex-col lg:overflow-visible lg:pb-0">
             {NAV.map((item) => (
               <li key={item.href} className="shrink-0">
                 <Link
@@ -66,7 +72,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
             ))}
           </ul>
         </nav>
-        <main>{children}</main>
+        <main className="min-w-0">{children}</main>
       </div>
     </div>
   )
