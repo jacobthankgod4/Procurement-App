@@ -31,6 +31,7 @@ const GAP = [
   /(?:requirements?|list)\s+(?:are|is)\s+(?:only\s+)?(?:inside|in|within|available|specified|contained|provided|set\s+out)/i,
   /(?:specified|set\s+out|detailed)\s+in\s+(?:the\s+)?(?:tender|bidding|solicitation|annex|section)\b[^.]*not\s+(?:included|provided|attached)/i,
   /refer\s+to\s+(?:the\s+)?(?:tender|bidding|solicitation)\s+documents?\s+for\s+(?:the\s+)?(?:mandatory|detailed)\s+(?:requirements?|list)/i,
+  /does\s+not\s+carry\s+(?:the\s+)?mandatory\s+list/i,
 ]
 
 export function isPlaceholderRequirement(text: string) {

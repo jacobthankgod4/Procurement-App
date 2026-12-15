@@ -167,6 +167,12 @@ export const ZONE_LABELS: Record<string, string> = {
   'Europe/Brussels': 'CET',
   'Europe/Paris': 'CET',
   'Europe/Zurich': 'CET',
+  'America/New_York': 'New York time',
+  'America/Washington': 'Washington time',
+  'Europe/Amsterdam': 'CET',
+  'Europe/Berlin': 'CET',
+  'Europe/Rome': 'CET',
+  'Europe/Madrid': 'CET',
   'Asia/Dubai': 'GST',
   UTC: 'UTC',
 }
@@ -192,4 +198,34 @@ export function formatLocal(value: string | null | undefined): string {
 export function formatDeadline(deadline: Deadline | null): string {
   if (!deadline) return 'Not published'
   return `${formatLocal(deadline.local)} · ${zoneLabel(deadline.timeZone)}`
+}
+
+/**
+ * The same closing instant shown in another zone, for a supplier who works in
+ * it. The published wall clock and its own zone stay on the page; this is an
+ * aid, not a replacement.
+ */
+export function deadlineInZone(deadline: Deadline | null, zone: string, label = ''): string | null {
+  const resolved = resolveDeadline(deadline)
+  if (!resolved.valid || !resolved.utc) return null
+  try {
+    const text = new Intl.DateTimeFormat('en-GB', {
+      timeZone: zone,
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    }).format(new Date(resolved.utc))
+    return label ? `${text} ${label}` : text
+  } catch {
+    return null
+  }
+}
+
+/** The closing wall clock as published, with no assumed conversion. */
+export function publishedDeadline(deadline: Deadline | null): string {
+  if (!deadline) return 'Not published'
+  return deadline.timeZone ? formatDeadline(deadline) : `${formatLocal(deadline.local)} · ${deadline.source === 'unstated' ? 'zone not stated' : 'zone unconfirmed'}`
 }

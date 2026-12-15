@@ -70,7 +70,9 @@ export const CATEGORIES: Category[] = [
   {
     code: 'FUR',
     name: 'Furniture and fittings',
-    terms: ['furniture', 'chair', 'table', 'desk', 'cabinet', 'shelving', 'mattress', 'seating', 'fittings', 'mobilier', 'mobiliario', 'chaise', 'meuble'],
+    // "cabinet" is left out on purpose: in French it means a firm, not a
+    // filing cabinet, and it sent consultancy notices to furniture.
+    terms: ['furniture', 'chair', 'table', 'desk', 'shelving', 'mattress', 'seating', 'fittings', 'mobilier', 'mobiliario', 'chaise', 'meuble'],
   },
   {
     code: 'OFF',
@@ -162,14 +164,71 @@ function fold(value: string): string {
 }
 
 function mentions(text: string, term: string): boolean {
-  if (term.length > 4) return text.includes(term)
-  return new RegExp('\\b' + fold(term).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).test(text)
+  const needle = fold(term).trim()
+  if (!needle) return false
+  // A long term is a stem on purpose: "rehabilitat", "agricultur". A short one
+  // needs a word edge, or "table" would match "tablettes" and put tablets in
+  // the furniture category.
+  if (needle.length >= 7) return text.includes(needle)
+  const escaped = needle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  return new RegExp('(?:^|[^a-z0-9])' + escaped + '(?:s|es)?(?![a-z0-9])').test(text)
 }
 
 /** Returns the first category whose terms appear in the text, or null. */
 export function classifyCategory(text: string): Category | null {
   const value = fold(String(text || ''))
   return CATEGORIES.find((c) => c.terms.some((t) => mentions(value, fold(t)))) ?? null
+}
+
+export interface Classification {
+  code: string
+  name: string
+  /** Higher means the text supports the category more strongly. */
+  score: number
+}
+
+/**
+ * Read a notice and pick the category its words support best.
+ *
+ * First-match-wins was wrong: "Furniture for UNDP and UN Clinic offices" hit
+ * the medical rule through the word "clinic" and lost the furniture it was
+ * actually about. The title now carries most of the weight, an early match
+ * beats a late one, and the notice body only breaks ties. A place word such as
+ * "clinic" therefore cannot outvote the goods the buyer names first.
+ */
+export function classifyNotice(input: { title?: string | null; text?: string | null }): Classification | null {
+  const title = fold(String(input.title ?? ''))
+  const body = fold(String(input.text ?? ''))
+  if (!title && !body) return null
+
+  let best: Classification | null = null
+  for (const category of CATEGORIES) {
+    let score = 0
+    let earliest = Number.POSITIVE_INFINITY
+    let titleHits = 0
+    let bodyHits = 0
+    for (const term of category.terms) {
+      const needle = fold(term)
+      if (title && mentions(title, needle)) {
+        titleHits += 1
+        const at = title.indexOf(needle)
+        if (at >= 0 && at < earliest) earliest = at
+      }
+      if (body && mentions(body, needle)) bodyHits += 1
+    }
+    if (titleHits) {
+      // 6 for a title match, 2 more when it opens the title, 1 per extra term.
+      score = 6 + Math.min(4, titleHits - 1) + (earliest <= 12 ? 2 : 0)
+    }
+    // When the title already names a category, the body may only nudge it.
+    // A body word alone may still carry a record whose title says nothing.
+    if (bodyHits) score += titleHits ? Math.min(1, bodyHits) : Math.min(2, bodyHits)
+    if (score <= 0) continue
+    // A tie keeps the category that sits earlier in the taxonomy, which is the
+    // narrower one by design.
+    if (!best || score > best.score) best = { code: category.code, name: category.name, score }
+  }
+  return best
 }
 
 export function categoryName(code: string | null | undefined): string {

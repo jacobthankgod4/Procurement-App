@@ -1,19 +1,20 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { AlertTriangle, CalendarClock, ExternalLink, MapPin } from 'lucide-react'
+import { CalendarClock, ExternalLink, FileText, MapPin } from 'lucide-react'
 import { Badge, Callout, Card, DemoNotice, KeyValue, LinkButton, PageHeader } from '@/components/ui'
 import { DeadlineCell, StatusBadge } from '@/components/opportunity-bits'
-import { getOpportunity, listOpportunities, loadForOrg } from '@/lib/data/store'
+import { availableBundleCredits, getOpportunity, listOpportunities, loadForOrg } from '@/lib/data/store'
 import { getSession } from '@/lib/auth/session'
-import { formatDeadline, formatLocal, resolveDeadline } from '@/lib/domain/deadline'
+import { deadlineInZone, formatLocal, publishedDeadline, resolveDeadline } from '@/lib/domain/deadline'
 import { scoreMatch, CLASSIFICATION_LABEL } from '@/lib/domain/matching'
-import { assessResearch, extractedRequirements, mandatoryRequirementCount } from '@/lib/domain/research'
+import { assessResearch, extractedRequirements, isGapStatement } from '@/lib/domain/research'
 import { toggleSaveAction } from '@/app/dashboard/actions'
 import { money, titleCase } from '@/lib/utils'
-import { availableBundleCredits } from '@/lib/data/store'
 import { redeemCreditAction } from '@/app/dashboard/actions'
 import { reportPrice } from '@/lib/domain/pricing'
-import { displayDescription } from '@/lib/domain/opportunity-text'
+import { DESCRIPTION_SOURCE_LABEL, describeOpportunity } from '@/lib/domain/opportunity-text'
+import { submissionRoute, submissionSummary } from '@/lib/domain/submission'
+import type { Opportunity, Requirement } from '@/lib/domain/types'
 
 export const dynamic = 'force-dynamic'
 
@@ -32,17 +33,76 @@ function feeLabel(
     : 'Not required'
 }
 
+/** Requirements grouped the way a bidder checks them. */
+const REQUIREMENT_GROUPS: { kind: Requirement['kind']; title: string }[] = [
+  { kind: 'eligibility', title: 'Eligibility' },
+  { kind: 'document', title: 'Mandatory documents' },
+  { kind: 'technical', title: 'Technical requirements' },
+  { kind: 'commercial', title: 'Commercial conditions' },
+  { kind: 'submission', title: 'Submission instructions' },
+]
+
+function RelatedList({ current, all }: { current: Opportunity; all: Opportunity[] }) {
+  const stop = new Set([
+    'supply', 'supplies', 'services', 'service', 'supply,', 'procurement', 'notice', 'tender', 'contract',
+    'project', 'request', 'provide', 'provision', 'goods', 'works', 'the', 'and', 'for', 'with', 'from',
+  ])
+  const words = (value: string) =>
+    new Set(
+      value
+        .toLowerCase()
+        .split(/[^a-z0-9]+/)
+        .filter((w) => w.length > 4 && !stop.has(w)),
+    )
+  const mine = words(current.title)
+
+  const ranked = all
+    .filter((o) => o.id !== current.id)
+    .map((o) => {
+      const theirs = words(o.title)
+      let shared = 0
+      for (const word of theirs) if (mine.has(word)) shared += 1
+      const sameCategory = o.category === current.category && current.category !== 'Other'
+      return { o, score: shared * 2 + (sameCategory ? 3 : 0) }
+    })
+    .filter((entry) => entry.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 3)
+
+  return (
+    <ul className="mt-2 space-y-2.5">
+      {ranked.map(({ o }) => (
+        <li key={o.id} className="min-w-0">
+          <Link href={`/opportunities/${o.slug}`} className="block text-[12.5px] font-medium leading-snug text-ink-700 hover:text-brand-700">
+            {o.title}
+          </Link>
+          <p className="mt-0.5 text-[12px] text-ink-400">
+            {o.countryName} · {titleCase(o.category)}
+          </p>
+        </li>
+      ))}
+      {ranked.length === 0 && <li className="text-[12.5px] text-ink-400">No related record yet.</li>}
+    </ul>
+  )
+}
+
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
   const opportunity = await getOpportunity(slug)
   if (!opportunity) return { title: 'Opportunity not found' }
-  const title = `${opportunity.title} — procurement notice`
-  const description = (displayDescription(opportunity) || '').slice(0, 155)
+  const description = describeOpportunity(opportunity)
+  const sentence = description
+    ? description.text.replace(/\s+/g, ' ').slice(0, 155).trimEnd()
+    : `${opportunity.title}. Read the closing date, the submission route and the original notice.`
+  // A search result shows about 60 characters. Long project names are cut at a
+  // word, never in the middle of one.
+  // The root layout appends "· ProcureNow", so this string is the title only.
+  const title = opportunity.title.length > 60 ? `${opportunity.title.slice(0, 60).replace(/\s+\S*$/, '')}…` : opportunity.title
   return {
     title,
-    description,
+    description: sentence,
     alternates: { canonical: `/opportunities/${opportunity.slug}` },
-    openGraph: { title, description, type: 'article' },
+    openGraph: { title, description: sentence, type: 'article' },
   }
 }
 
@@ -52,11 +112,14 @@ export default async function OpportunityPage({ params }: { params: Promise<{ sl
   if (!opportunity) notFound()
 
   const resolved = resolveDeadline(opportunity.deadline)
-  const description = displayDescription(opportunity)
-  // A match score uses the signed-in supplier's profile. An unsigned visitor
-  // has no profile, so we do not score against the seeded demo data.
+  const description = describeOpportunity(opportunity)
+  const route = submissionRoute(opportunity)
+  const routeLine = submissionSummary(route)
   const research = assessResearch(opportunity)
   const requirements = extractedRequirements(opportunity)
+  // A note that says where the mandatory list lives is useful, but it is not
+  // a buyer requirement and must not be counted or listed as one.
+  const gapNote = opportunity.requirements.find((r) => isGapStatement(r.text))?.text ?? null
   const session = await getSession()
   const credits = session ? await availableBundleCredits(session.organisationId) : 0
   const org = session ? (await loadForOrg(session.organisationId)).organisation : null
@@ -64,21 +127,23 @@ export default async function OpportunityPage({ params }: { params: Promise<{ sl
   // themselves counts.
   const profileIsReal = Boolean(org?.profileSavedAt)
   const match = scoreMatch(profileIsReal ? org : null, opportunity)
-  const related = (await listOpportunities())
-    .filter((o) => o.id !== opportunity.id && (o.category === opportunity.category || o.country === opportunity.country))
-    .slice(0, 3)
+  const all = await listOpportunities()
+  const lagos = deadlineInZone(opportunity.deadline, 'Africa/Lagos', 'WAT')
+  const category = titleCase(opportunity.category)
 
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'CreativeWork',
     name: opportunity.title,
-    description: description ?? opportunity.title,
+    description: description?.text ?? opportunity.title,
     url: `${process.env.NEXT_PUBLIC_APP_URL || ''}/opportunities/${opportunity.slug}`,
     datePublished: opportunity.publishedAt,
     about: opportunity.category,
+    publisher: { '@type': 'Organization', name: opportunity.buyer },
   }
+
   return (
-    <div className="container-page py-8">
+    <div className="container-page py-6 sm:py-8">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <script
         type="application/ld+json"
@@ -89,37 +154,39 @@ export default async function OpportunityPage({ params }: { params: Promise<{ sl
             itemListElement: [
               { '@type': 'ListItem', position: 1, name: 'Home', item: '/' },
               { '@type': 'ListItem', position: 2, name: 'Opportunities', item: '/opportunities' },
-              { '@type': 'ListItem', position: 3, name: opportunity.title, item: `/opportunities/${opportunity.slug}` },
+              { '@type': 'ListItem', position: 3, name: category, item: `/opportunities?category=${encodeURIComponent(opportunity.category)}` },
+              { '@type': 'ListItem', position: 4, name: opportunity.title, item: `/opportunities/${opportunity.slug}` },
             ],
           }),
         }}
       />
-      <nav aria-label="Breadcrumb" className="mb-4 text-[12.5px] text-ink-400">
+
+      <nav aria-label="Breadcrumb" className="mb-4 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[12.5px] text-ink-400">
+        <Link href="/" className="hover:text-ink">
+          Home
+        </Link>
+        <span aria-hidden>/</span>
         <Link href="/opportunities" className="hover:text-ink">
           Opportunities
         </Link>
-        <span aria-hidden> / </span>
-        <span className="text-ink-500">{titleCase(opportunity.category)}</span>
+        <span aria-hidden>/</span>
+        <Link href={`/opportunities?category=${encodeURIComponent(opportunity.category)}`} className="hover:text-ink">
+          {category}
+        </Link>
       </nav>
 
       <PageHeader
         eyebrow={opportunity.reference}
         title={opportunity.title}
         description={`${opportunity.buyer} · ${opportunity.countryName}${opportunity.state ? ', ' + opportunity.state : ''}`}
-        actions={
-          <>
-            <form action={toggleSaveAction}>
-              <input type="hidden" name="opportunityId" value={opportunity.id} />
-              <button type="submit" className="btn-secondary btn-sm">
-                Save opportunity
-              </button>
-            </form>
-            <LinkButton href="/bid-support" variant="primary">
-              Request bid support
-            </LinkButton>
-          </>
-        }
       />
+
+      <div className="mb-5 flex flex-wrap items-center gap-2">
+        <StatusBadge status={opportunity.status} />
+        {opportunity.type !== 'other' && <Badge tone="neutral">{titleCase(opportunity.type)}</Badge>}
+        {opportunity.deadline?.source === 'buyer country' && <Badge tone="warn">Zone assumed</Badge>}
+        {opportunity.isDemo && <Badge tone="warn">Demo data</Badge>}
+      </div>
 
       {opportunity.isDemo && (
         <div className="mb-5">
@@ -127,199 +194,303 @@ export default async function OpportunityPage({ params }: { params: Promise<{ sl
         </div>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
-        <div className="space-y-5">
-          <Card className="p-5">
-            <div className="flex flex-wrap items-center gap-2">
-              <StatusBadge status={opportunity.status} />
-              <Badge tone="neutral">{titleCase(opportunity.type)}</Badge>
-              {opportunity.deadline?.source === 'buyer country' && <Badge tone="warn">Zone assumed</Badge>}
-              {opportunity.isDemo && <Badge tone="warn">Demo data</Badge>}
-            </div>
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+        <div className="min-w-0 space-y-5">
+          {/* 1. What the buyer wants. Always the first section under the title. */}
+          <section aria-labelledby="description" className="card p-5 sm:p-6">
+            <h2 id="description" className="text-[13px] font-semibold uppercase tracking-[0.08em] text-secondary">
+              Opportunity Description
+            </h2>
             {description ? (
-              <p className="mt-3 text-[14px] leading-relaxed text-ink-700">{description}</p>
+              <>
+                <p className="mt-2.5 break-words text-[15px] leading-7 text-ink-700">{description.text}</p>
+                <p className="mt-3 text-[12px] text-ink-400">{DESCRIPTION_SOURCE_LABEL[description.source]}.</p>
+              </>
             ) : (
-              <p className="mt-3 text-[13.5px] leading-relaxed text-ink-500">
-                The buyer did not publish a separate description. Read the original notice below or open the source link
-                for the full details.
-              </p>
-            )}
-            {research.stage !== 'complete' && (
-              <div className="mt-4">
-                <Callout tone="warn" title="This record is a listing">
-                  Read the original notice before you spend money on a bid. You can see what a completed report contains in the{' '}
-                  <Link href="/sample-intelligence-report" className="font-semibold underline">
-                    sample report
-                  </Link>
-                  .
-                </Callout>
+              <div className="mt-2.5 space-y-2">
+                <p className="text-[15px] leading-7 text-ink-700">
+                  The buyer published no separate description for this notice, and the platform has not read a
+                  description from the source page yet. The title above is all the buyer has stated about the work.
+                </p>
+                {opportunity.source?.url && (
+                  <p className="text-[13px] text-ink-500">
+                    Open the{' '}
+                    <a href={opportunity.source.url} target="_blank" rel="noreferrer noopener" className="link inline-flex items-center gap-1">
+                      original notice <ExternalLink className="h-3 w-3" aria-hidden />
+                    </a>{' '}
+                    for the full details.
+                  </p>
+                )}
               </div>
             )}
-            {opportunity.scope && (
-              <div className="mt-4 rounded-lg bg-canvas p-3">
-                <p className="text-[12.5px] font-semibold uppercase tracking-[0.06em] text-ink-400">Scope</p>
-                <p className="mt-1 text-[13px] leading-relaxed text-ink-700">{opportunity.scope}</p>
-              </div>
-            )}
-            <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          </section>
+
+          {/* 2. How much is known, and the dates that matter. */}
+          <section aria-labelledby="status" className="card p-5">
+            <h2 id="status" className="text-[15px] font-semibold">
+              Research status and dates
+            </h2>
+            <div className="mt-3 grid gap-4 sm:grid-cols-2">
               <div>
-                <p className="text-[12.5px] font-semibold uppercase tracking-[0.06em] text-ink-400">Closing</p>
+                <p className="text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-400">Research status</p>
+                <p className="mt-1 text-[13.5px] font-medium">{research.label}</p>
+                <p className="mt-0.5 text-[12.5px] leading-snug text-ink-500">
+                  {research.stage === 'complete'
+                    ? 'The record is fully evidenced. Check each item against the original notice.'
+                    : research.stage === 'listed'
+                      ? 'Only the listing is recorded. The requirements are not copied out yet.'
+                      : 'Some evidence steps are still open.'}
+                </p>
+              </div>
+              <div>
+                <p className="text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-400">Source status</p>
+                <p className="mt-1 text-[13.5px]">
+                  {opportunity.verification === 'source_confirmed'
+                    ? 'Public source read by the automated notice reader'
+                    : opportunity.verification === 'verified'
+                      ? 'Checked against the source by a named reviewer'
+                      : 'Not confirmed against the source'}
+                </p>
+                <p className="mt-0.5 text-[12.5px] leading-snug text-ink-500">
+                  {opportunity.reviewedAt
+                    ? `Last review entry: ${new Date(opportunity.reviewedAt).toLocaleDateString()}`
+                    : 'No review entry recorded yet.'}
+                </p>
+              </div>
+              <div>
+                <p className="text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-400">Closing</p>
                 <div className="mt-1">
                   <DeadlineCell opportunity={opportunity} />
                 </div>
-                <p className="mt-1 text-[13px] leading-relaxed text-ink-400">{opportunity.deadline?.note}</p>
+                {lagos && <p className="mt-1 text-[12.5px] text-ink-500">Lagos time: {lagos}</p>}
+                {opportunity.deadline?.note && (
+                  <p className="mt-1 text-[12.5px] leading-relaxed text-ink-400">{opportunity.deadline.note}</p>
+                )}
               </div>
               <div>
-                <p className="text-[12.5px] font-semibold uppercase tracking-[0.06em] text-ink-400">Published</p>
-                <p className="num mt-1 text-[13px]">{formatLocal(opportunity.publishedAt)}</p>
-                <p className="mt-2 text-[12.5px] font-semibold uppercase tracking-[0.06em] text-ink-400">Last checked</p>
-                <p className="mt-1 text-[13px]">
+                <p className="text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-400">Published</p>
+                <p className="num mt-1 text-[13.5px]">{formatLocal(opportunity.publishedAt)}</p>
+                <p className="mt-2 text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-400">Last checked</p>
+                <p className="mt-1 text-[13.5px]">
                   {opportunity.lastCheckedAt ? new Date(opportunity.lastCheckedAt).toLocaleString() : 'Not checked yet'}
                 </p>
               </div>
             </div>
-          </Card>
+            {resolved.valid === false && (
+              <div className="mt-4">
+                <Callout tone="warn" title="Closing instant not fixed">
+                  {resolved.note} Confirm the closing time on the notice before you plan any work.
+                </Callout>
+              </div>
+            )}
+            {research.stage !== 'complete' && (
+              <p className="mt-4 text-[12.5px] leading-relaxed text-ink-500">
+                Read the original notice before you spend money on a bid. The{' '}
+                <Link href="/sample-intelligence-report" className="font-semibold underline">
+                  sample report
+                </Link>{' '}
+                shows what a finished research record contains.
+              </p>
+            )}
+          </section>
 
-          {(opportunity.noticeText || opportunity.noticeExcerpt) && (
-            <Card className="p-5">
-              <details open>
-                <summary className="cursor-pointer text-[15px] font-semibold">Notice text</summary>
-                <div className="mt-3 max-h-[480px] overflow-y-auto whitespace-pre-wrap text-[13px] leading-relaxed text-ink-700">
-                  {opportunity.noticeText || opportunity.noticeExcerpt}
-                </div>
-              </details>
-            </Card>
-          )}
+          {/* 3. What the supplier can do next. */}
+          <section aria-label="Actions" className="flex flex-wrap items-center gap-2">
+            <form action={toggleSaveAction}>
+              <input type="hidden" name="opportunityId" value={opportunity.id} />
+              <button type="submit" className="btn-secondary btn-sm">
+                Save opportunity
+              </button>
+            </form>
+            <LinkButton href="/bid-support" variant="primary" className="btn-sm">
+              Request bid support
+            </LinkButton>
+            {opportunity.source?.url && (
+              <a href={opportunity.source.url} target="_blank" rel="noreferrer noopener" className="btn-secondary btn-sm">
+                Open original notice
+              </a>
+            )}
+            <LinkButton href="/sample-intelligence-report" variant="ghost" className="btn-sm">
+              See a sample report
+            </LinkButton>
+          </section>
 
-          <Card className="p-5">
-            <details open>
-              <summary className="cursor-pointer text-[15px] font-semibold">Requirements</summary>
-            <p className="mt-1 text-[12.5px] text-ink-500">
-              These are the buyer&apos;s stated requirements. Check each one against the original notice.
+          {/* 4. Requirements. */}
+          <section aria-labelledby="requirements" className="card p-5">
+            <h2 id="requirements" className="text-[15px] font-semibold">
+              Requirements and buyer conditions
+            </h2>
+            <p className="mt-1 text-[12.5px] leading-relaxed text-ink-500">
+              These are copied from the original notice. Check each one against the notice before you bid.
             </p>
-            <ul className="mt-3 divide-y divide-line">
-              {requirements.map((r) => (
-                <li key={r.id} className="flex items-start justify-between gap-3 py-2.5">
-                  <div>
-                    <p className="text-[13.5px]">{r.text}</p>
-                    <p className="mt-0.5 text-[13px] text-ink-400">
-                      {titleCase(r.kind)}
-                      {r.mandatory ? ' · mandatory' : ' · scored'}
-                      {r.sourcePage ? ` · page ${r.sourcePage}` : ''}
-                    </p>
-                  </div>
-                  <Badge tone={r.status === 'satisfied' ? 'ok' : r.status === 'in_progress' ? 'info' : r.status === 'not_applicable' ? 'neutral' : 'warn'}>
-                    {titleCase(r.status)}
-                  </Badge>
-                </li>
-              ))}
-              {requirements.length === 0 && (
-                <li className="py-3 text-[13px] text-ink-500">
-                  The mandatory requirements have not been copied out of the notice yet. Treat every requirement in the
-                  original notice as binding. This platform has not checked them for you.
-                </li>
-              )}
-            </ul>
-            </details>
-          </Card>
+            {gapNote && (
+              <p className="mt-3 rounded-lg bg-canvas px-3 py-2.5 text-[12.5px] leading-relaxed text-ink-600">{gapNote}</p>
+            )}
+            {requirements.length === 0 ? (
+              <p className="mt-3 text-[13px] leading-relaxed text-ink-500">
+                Detailed requirements have not yet been extracted from the original tender document. This does not mean
+                the buyer has none: treat every condition in the notice as binding.
+              </p>
+            ) : (
+              <div className="mt-4 space-y-4">
+                {REQUIREMENT_GROUPS.map((group) => {
+                  const items = requirements.filter((r) => r.kind === group.kind)
+                  if (!items.length) return null
+                  return (
+                    <div key={group.kind}>
+                      <p className="text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-400">{group.title}</p>
+                      <ul className="mt-1.5 divide-y divide-line">
+                        {items.map((r) => (
+                          <li key={r.id} className="flex items-start justify-between gap-3 py-2.5">
+                            <div className="min-w-0">
+                              <p className="break-words text-[13.5px] leading-snug">{r.text}</p>
+                              <p className="mt-0.5 text-[12.5px] text-ink-400">
+                                {r.mandatory ? 'Mandatory' : 'Scored'}
+                                {r.sourcePage ? ` · page ${r.sourcePage}` : ''}
+                                {' · from the notice'}
+                              </p>
+                            </div>
+                            <Badge tone={r.status === 'satisfied' ? 'ok' : r.status === 'in_progress' ? 'info' : r.status === 'not_applicable' ? 'neutral' : 'warn'}>
+                              {titleCase(r.status)}
+                            </Badge>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )
+                })}
+              </div>
+            )}
+          </section>
 
-          <Card className="p-5">
-            <details open>
-              <summary className="cursor-pointer text-[15px] font-semibold">Submission and fees</summary>
-            <div className="mt-3">
+          {/* 5. How to submit. */}
+          <section aria-labelledby="submission" className="card p-5">
+            <h2 id="submission" className="text-[15px] font-semibold">
+              Submission details
+            </h2>
+            {routeLine && <p className="mt-1 text-[13px] leading-relaxed text-ink-700">{routeLine}</p>}
+            <div className="mt-4">
               <KeyValue
                 items={[
-                  ['Submission method', opportunity.submissionMethod ?? 'Not stated'],
-                  ['Submission address', opportunity.submissionAddress ?? 'Not stated'],
+                  ['Procurement method', opportunity.type === 'other' ? 'Not stated in the notice' : titleCase(opportunity.type)],
+                  ['Submission method', route.method ?? 'Not stated in the notice'],
+                  ['Portal', route.portal ?? 'No portal named'],
+                  ['Submission email', route.email ?? 'Not stated'],
+                  ['Submission address', route.address ?? 'No postal address stated'],
+                  ['Closing', publishedDeadline(opportunity.deadline)],
                   ['Tender fee', feeLabel(opportunity.tenderFee, opportunity.currency)],
                   ['Bid security', feeLabel(opportunity.bidSecurity, opportunity.currency)],
                   ['Site visit', opportunity.siteVisit ? formatLocal(opportunity.siteVisit) : 'None stated'],
                   ['Pre-bid meeting', opportunity.preBidMeeting ? formatLocal(opportunity.preBidMeeting) : 'None stated'],
-                  ['Official contact', opportunity.contact?.email ?? opportunity.contact?.name ?? 'Not published'],
+                  ['Official contact', opportunity.contact?.name ?? opportunity.contact?.email ?? 'Not published'],
                   ['Estimated value', opportunity.estimatedValue ? `${money(opportunity.estimatedValue, opportunity.currency ?? 'NGN')} (${opportunity.valueBasis ?? 'basis not stated'})` : 'Not published'],
                 ]}
               />
             </div>
+            {route.instructions && (
+              <div className="mt-4 border-l-2 border-line pl-3">
+                <p className="text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-400">From the notice</p>
+                <p className="mt-1 text-[12.5px] leading-relaxed text-ink-500">{route.instructions}</p>
+              </div>
+            )}
             {opportunity.tenderFee?.note && (
               <p className="mt-3 text-[12px] leading-relaxed text-ink-400">{opportunity.tenderFee.note}</p>
             )}
-            </details>
-          </Card>
+          </section>
 
-          <Card className="p-5">
-            <details open>
-              <summary className="cursor-pointer text-[15px] font-semibold">Source and documents</summary>
-            <p className="mt-1 text-[12.5px] text-ink-500">
-              The official notice is always free to open. Nothing on this platform replaces it.
+          {/* 6. The evidence itself. */}
+          <section aria-labelledby="source" className="card p-5">
+            <h2 id="source" className="text-[15px] font-semibold">
+              Original notice and source documents
+            </h2>
+            <p className="mt-1 text-[12.5px] leading-relaxed text-ink-500">
+              The buyer&apos;s own publication is always free to open. Nothing here replaces it.
             </p>
-            <div className="mt-3 space-y-2 text-[13px]">
-              <p>
-                <span className="text-ink-400">Primary source: </span>
-                <a href={opportunity.source.url} target="_blank" rel="noreferrer noopener" className="link inline-flex items-center gap-1">
-                  {opportunity.source.name} <ExternalLink className="h-3 w-3" aria-hidden />
-                </a>
-              </p>
-              <p>
-                <span className="text-ink-400">Retrieved: </span>
-                <span className="num">{new Date(opportunity.source.retrievedAt).toLocaleString()}</span>
-              </p>
-              <p>
-                <span className="text-ink-400">Dataset: </span>
-                <span className="mono text-[12px]">{opportunity.source.dataset}</span>
-              </p>
-
+            <div className="mt-3">
+              <KeyValue
+                columns={1}
+                items={[
+                  ['Issuing organisation', opportunity.buyer],
+                  [
+                    'Primary source',
+                    opportunity.source?.url ? (
+                      <a href={opportunity.source.url} target="_blank" rel="noreferrer noopener" className="link inline-flex items-center gap-1 break-all">
+                        {opportunity.source.name} <ExternalLink className="h-3 w-3 shrink-0" aria-hidden />
+                      </a>
+                    ) : (
+                      'Not recorded'
+                    ),
+                  ],
+                  ['Reference', opportunity.reference],
+                  ['Retrieved', opportunity.source?.retrievedAt ? new Date(opportunity.source.retrievedAt).toLocaleString() : 'Not recorded'],
+                  ['Last checked', opportunity.lastCheckedAt ? new Date(opportunity.lastCheckedAt).toLocaleString() : 'Not checked yet'],
+                ]}
+              />
             </div>
-            {opportunity.amendments.length > 0 && (
-              <Callout tone="warn" title="Recorded amendment">
-                {opportunity.amendments.map((a) => (
-                  <p key={a.date}>
-                    {a.date}: {a.summary} {a.incorporated ? '(incorporated)' : '(not yet incorporated into the record)'}
-                  </p>
-                ))}
-              </Callout>
+
+            {opportunity.documents.length > 0 && (
+              <div className="mt-4">
+                <p className="text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-400">Documents</p>
+                <ul className="mt-1.5 space-y-1.5">
+                  {opportunity.documents.map((document) => (
+                    <li key={document.name} className="flex items-start gap-2 text-[13px]">
+                      <FileText className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ink-400" aria-hidden />
+                      {document.url ? (
+                        <a href={document.url} target="_blank" rel="noreferrer noopener" className="link break-words">
+                          {document.name}
+                        </a>
+                      ) : (
+                        <span className="text-ink-500">{document.name}</span>
+                      )}
+                      <span className="text-[12px] text-ink-400">
+                        {document.kind === 'tender_document' ? '· supplier portal may be required' : '· public page'}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             )}
-            {resolved.valid === false && (
-              <div className="mt-3">
-                <Callout tone="warn" title="Deadline not fixed">
-                  {resolved.note} Check the notice before you plan any work.
+
+            {opportunity.amendments.length > 0 && (
+              <div className="mt-4">
+                <Callout tone="warn" title="Recorded amendment">
+                  {opportunity.amendments.map((a) => (
+                    <p key={a.date}>
+                      {a.date}: {a.summary} {a.incorporated ? '(incorporated)' : '(not yet incorporated into the record)'}
+                    </p>
+                  ))}
                 </Callout>
               </div>
             )}
-            {opportunity.noticeExcerpt && (
+
+            {(opportunity.noticeText || opportunity.noticeExcerpt) && (
+              <details className="mt-4 rounded-lg border border-line">
+                <summary className="cursor-pointer px-3 py-2.5 text-[13px] font-semibold">
+                  Read the captured notice text
+                </summary>
+                <div className="max-h-[420px] overflow-y-auto whitespace-pre-wrap break-words border-t border-line px-3 py-3 text-[12.5px] leading-relaxed text-ink-600">
+                  {opportunity.noticeText || opportunity.noticeExcerpt}
+                </div>
+              </details>
+            )}
+            {opportunity.noticeExcerpt && !opportunity.noticeText && (
               <blockquote className="mt-3 border-l-2 border-line pl-3 text-[12.5px] italic leading-relaxed text-ink-500">
                 {opportunity.noticeExcerpt}
               </blockquote>
             )}
-            {opportunity.documents.length > 0 && (
-              <div className="mt-3 flex flex-wrap gap-2">
-                {opportunity.documents.map((document) => (
-                  <a
-                    key={document.name}
-                    href={document.url ?? '#'}
-                    target="_blank"
-                    rel="noreferrer noopener"
-                    className="btn-secondary btn-sm"
-                  >
-                    {document.name}
-                  </a>
-                ))}
-              </div>
-            )}
-            </details>
-          </Card>
-
+          </section>
         </div>
 
-        <aside className="space-y-4">
+        <aside className="min-w-0 space-y-4">
           <Card className="border-secondary-100 p-4">
             <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-secondary">Paid service</p>
             <h2 className="mt-1 text-[15px] font-semibold">Procurement Intelligence Report</h2>
             <p className="mt-1 text-[13px] leading-relaxed text-ink-500">
-              Our notice reader opens the original notice and copies its facts into one structured report on this
-              opportunity, signed with the reviewer name and the date it was read.
+              Our research service reads the original notice and sets out its requirements, eligibility conditions,
+              submission route, deadlines, risks and clarification questions in one report on this opportunity.
             </p>
             <p className="num mt-3 text-[22px] font-semibold leading-none">{money(reportPrice(research.tier), 'NGN')}</p>
-            <p className="mt-1 text-[13px] text-ink-400">One report, one opportunity. Our own service fee.</p>
+            <p className="mt-1 text-[13px] text-ink-400">One report, one opportunity. Our own service fee, not a buyer fee.</p>
             <ul className="mt-3 space-y-1.5 text-[13px] leading-snug text-ink-700">
               <li>&bull; Requirements and mandatory documents, copied from the notice</li>
               <li>&bull; Eligibility questions and gaps named</li>
@@ -365,38 +536,45 @@ export default async function OpportunityPage({ params }: { params: Promise<{ sl
                   : 'Notice research: the public notice was read, and the report shows where the mandatory list sits and how to obtain it. No award is promised.'
                 : research.stage === 'complete' && !research.live
                   ? 'This notice has closed, so the report is no longer on sale. The record stays public for reference.'
-                  : 'This record is not fully researched yet. Read the original notice before spending money on a bid, or see what a completed report contains in the sample.'}
+                  : 'This record is not fully researched yet, so the report is not on sale. Read the original notice before bidding.'}
             </p>
           </Card>
 
           <Card className="p-4">
             <h2 className="text-[13.5px] font-semibold">Your fit</h2>
-            <p className="num mt-1 text-[26px] font-semibold">{match.score}%</p>
-            <p className="text-[12px] text-ink-400">{CLASSIFICATION_LABEL[match.classification]}</p>
-            <ul className="mt-3 space-y-2">
-              {match.reasons.map((r) => (
-                <li key={r.label} className="flex gap-2 text-[12px] leading-snug">
-                  <span className={r.ok ? 'text-ok' : 'text-warn'} aria-hidden>
-                    {r.ok ? '✓' : '!'}
-                  </span>
-                  <span>
-                    <span className="font-medium text-ink">{r.label}: </span>
-                    <span className="text-ink-500">{r.detail}</span>
-                  </span>
-                </li>
-              ))}
-            </ul>
-            <p className="mt-3 text-[12.5px] leading-relaxed text-ink-400">
-              This score compares your profile with the notice. It is not an eligibility decision.
-            </p>
-            {session ? (
-              <LinkButton href="/dashboard/profile" variant="secondary" className="mt-3 w-full">
-                Improve my profile
-              </LinkButton>
+            {profileIsReal ? (
+              <>
+                <p className="num mt-1 text-[26px] font-semibold">{match.score}%</p>
+                <p className="text-[12px] text-ink-400">{CLASSIFICATION_LABEL[match.classification]}</p>
+                <ul className="mt-3 space-y-2">
+                  {match.reasons.map((r) => (
+                    <li key={r.label} className="flex gap-2 text-[12px] leading-snug">
+                      <span className={r.ok ? 'text-ok' : 'text-warn'} aria-hidden>
+                        {r.ok ? '✓' : '!'}
+                      </span>
+                      <span>
+                        <span className="font-medium text-ink">{r.label}: </span>
+                        <span className="text-ink-500">{r.detail}</span>
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-3 text-[12.5px] leading-relaxed text-ink-400">
+                  This score compares your profile with the notice. It is not an eligibility decision.
+                </p>
+                <LinkButton href="/dashboard/profile" variant="secondary" className="mt-3 w-full">
+                  Improve my profile
+                </LinkButton>
+              </>
             ) : (
-              <LinkButton href="/register" variant="primary" className="mt-3 w-full">
-                Create a profile to see your fit
-              </LinkButton>
+              <>
+                <p className="mt-1 text-[13px] leading-relaxed text-ink-500">
+                  Create your supplier profile to assess your fit. Until then no match is calculated.
+                </p>
+                <LinkButton href={session ? '/dashboard/profile' : '/register'} variant="primary" className="mt-3 w-full">
+                  {session ? 'Complete my profile' : 'Create a profile to assess your fit'}
+                </LinkButton>
+              </>
             )}
           </Card>
 
@@ -404,20 +582,28 @@ export default async function OpportunityPage({ params }: { params: Promise<{ sl
             <h2 className="text-[13.5px] font-semibold">Key facts</h2>
             <div className="mt-2 space-y-2 text-[12.5px]">
               <p className="flex items-start gap-2">
-                <MapPin className="mt-0.5 h-3.5 w-3.5 text-ink-400" aria-hidden />
-                {opportunity.countryName}
-                {opportunity.city ? `, ${opportunity.city}` : ''}
+                <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ink-400" aria-hidden />
+                <span>
+                  {opportunity.countryName}
+                  {opportunity.state ? `, ${opportunity.state}` : ''}
+                  {opportunity.city ? `, ${opportunity.city}` : ''}
+                </span>
               </p>
               <p className="flex items-start gap-2">
-                <CalendarClock className="mt-0.5 h-3.5 w-3.5 text-ink-400" aria-hidden />
-                {formatDeadline(opportunity.deadline)}
+                <CalendarClock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ink-400" aria-hidden />
+                <span>{publishedDeadline(opportunity.deadline)}</span>
               </p>
-              <p className="flex items-start gap-2">
-                <AlertTriangle className="mt-0.5 h-3.5 w-3.5 text-ink-400" aria-hidden />
-                {mandatoryRequirementCount(opportunity)} mandatory requirement(s) recorded
+              <p>
+                <span className="text-ink-400">Category: </span>
+                {category}
+                {opportunity.subcategory ? ` · ${opportunity.subcategory}` : ''}
               </p>
-              <p className="flex items-start gap-2">
-                <span className="text-ink-400">Who may bid:</span>{' '}
+              <p>
+                <span className="text-ink-400">Reference: </span>
+                {opportunity.reference}
+              </p>
+              <p>
+                <span className="text-ink-400">Who may bid: </span>
                 {opportunity.bidderScope === 'any'
                   ? 'No restriction stated'
                   : opportunity.bidderScope === 'individual'
@@ -428,20 +614,8 @@ export default async function OpportunityPage({ params }: { params: Promise<{ sl
           </Card>
 
           <Card className="p-4">
-            <h2 className="text-[13.5px] font-semibold">Related</h2>
-            <ul className="mt-2 space-y-2">
-              {related.map((r) => (
-                <li key={r.id}>
-                  <Link href={`/opportunities/${r.slug}`} className="text-[12.5px] text-ink-500 hover:text-brand-700">
-                    {r.title}
-                  </Link>
-                  <p className="text-[12.5px] text-ink-400">
-                    {r.countryName} · {titleCase(r.category)}
-                  </p>
-                </li>
-              ))}
-              {related.length === 0 && <li className="text-[12.5px] text-ink-400">No related record yet.</li>}
-            </ul>
+            <h2 className="text-[13.5px] font-semibold">Related opportunities</h2>
+            <RelatedList current={opportunity} all={all} />
           </Card>
         </aside>
       </div>

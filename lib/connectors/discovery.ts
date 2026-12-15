@@ -3,7 +3,7 @@ import { fetchRemoteOpportunities, remoteConfigured, upsertRemoteOpportunities }
 import type { Opportunity } from '../domain/types.ts'
 import { planDeadline, resolveDeadline } from '../domain/deadline.ts'
 import { market, marketFor } from '../engines/countries.ts'
-import { SEARCH_TERMS, classifyCategory } from '../domain/categories.ts'
+import { SEARCH_TERMS, classifyNotice } from '../domain/categories.ts'
 import { classifyBidderScope } from '../domain/bidder-scope.ts'
 
 const UA = 'ProcureNow/1.0 (opportunity discovery)'
@@ -52,10 +52,12 @@ function mentions(text: string, term: string): boolean {
   if (term.length > 4) return text.includes(term)
   return new RegExp('\\b' + term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).test(text)
 }
-function sectorFor(text: string): { code: string | null; name: string; excluded: boolean } {
-  const lower = String(text || '').toLowerCase()
+function sectorFor(title: string, body = ''): { code: string | null; name: string; excluded: boolean } {
+  const lower = String(title || '').toLowerCase()
   if (EXCLUDED.some((t) => mentions(lower, t))) return { code: null, name: 'Other', excluded: true }
-  const sector = classifyCategory(lower)
+  // The title leads and the notice body only breaks ties, so a place name such
+  // as "clinic" cannot outvote the goods the buyer names first.
+  const sector = classifyNotice({ title, text: String(body || '').slice(0, 4000) })
   return { code: sector ? sector.code : null, name: sector ? sector.name : 'Other', excluded: false }
 }
 function typeFor(title: string): Opportunity['type'] {
@@ -282,7 +284,7 @@ async function afdbCandidates(): Promise<Candidate[]> {
 }
 
 function toOpportunity(c: Candidate, retrievedAt: string): Opportunity {
-  const sector = sectorFor(c.title)
+  const sector = sectorFor(c.title, c.text)
   const prefix = ID_PREFIX[c.sourceKey]
   const slug = slugify(prefix.toLowerCase() + '-' + c.externalId)
   const id = 'OPP-' + prefix + '-' + String(c.externalId).replace(/[^A-Za-z0-9-]/g, '-')
