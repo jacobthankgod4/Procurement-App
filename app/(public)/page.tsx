@@ -12,6 +12,12 @@ import { money, titleCase } from '@/lib/utils'
 
 export const dynamic = 'force-dynamic'
 
+export const metadata = {
+  title: 'Tenders in Nigeria and procurement opportunities worldwide',
+  description: 'Find procurement opportunities, read verified requirements, check your fit and prepare a compliant bid. Free to search.',
+  alternates: { canonical: '/' },
+}
+
 const STEPS = [
   {
     icon: Search,
@@ -59,7 +65,7 @@ const FAQ = [
     a: 'No. Every price on this site is our own fee for research and bid support. If a buyer charges a tender fee, the notice states where to pay it.',
   },
   {
-    q: 'What does the ₦10,000 report contain?',
+    q: 'What does the ₦4,900 report contain?',
     a: 'One report on one opportunity: the requirements, mandatory documents, submission route, deadlines, eligibility questions, risks, clarification questions and a preparation checklist. You can read the full structure in the sample report.',
   },
   {

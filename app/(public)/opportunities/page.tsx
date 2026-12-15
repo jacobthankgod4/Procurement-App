@@ -11,9 +11,17 @@ import { titleCase } from '@/lib/utils'
 
 export const dynamic = 'force-dynamic'
 
-export const metadata = {
-  title: 'Discover procurement opportunities',
-  description: 'Search and filter published procurement opportunities by category, buyer, country, type and closing date.',
+export async function generateMetadata({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const params = await searchParams
+  const hasFilter = Object.values(params).some((value) =>
+    Array.isArray(value) ? value.length > 0 : Boolean(value),
+  )
+  return {
+    title: 'Discover procurement opportunities',
+    description: 'Search and filter published procurement opportunities by category, buyer, country, type and closing date.',
+    alternates: { canonical: '/opportunities' },
+    robots: hasFilter ? { index: false, follow: true } : { index: true, follow: true },
+  }
 }
 
 type Params = { [key: string]: string | string[] | undefined }

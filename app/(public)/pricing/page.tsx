@@ -5,13 +5,36 @@ import { CATALOGUE, feeDisclosure } from '@/lib/domain/pricing'
 import { money } from '@/lib/utils'
 
 export const metadata = {
-  title: 'Pricing',
-  description: 'Free to search. Paid intelligence packs, monthly membership and bid support, each with a written scope.',
+  title: 'Pricing for procurement intelligence reports and bid support',
+  description: 'Free to search. Paid procurement intelligence reports, a five-report bundle, monthly membership and professional bid support, each with a written scope.',
+  alternates: { canonical: '/pricing' },
 }
 
 export default function PricingPage() {
+  const base = process.env.NEXT_PUBLIC_APP_URL || 'https://procurementapp-nine.vercel.app'
+  const productJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    itemListElement: CATALOGUE.map((plan, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      item: {
+        '@type': 'Product',
+        name: plan.name,
+        description: plan.description,
+        offers: {
+          '@type': 'Offer',
+          price: plan.price,
+          priceCurrency: 'NGN',
+          availability: 'https://schema.org/InStock',
+          url: base + '/pricing',
+        },
+      },
+    })),
+  }
   return (
     <div className="container-page py-10">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd) }} />
       <PageHeader
         eyebrow="Pricing"
         title="Free to search. Pay only for extra work."
@@ -32,7 +55,11 @@ export default function PricingPage() {
               {item.price === 0 ? 'Free' : money(item.price, item.currency)}
             </p>
             <p className="mt-1 text-[12px] text-ink-400">
-              {item.interval === 'month' ? 'per month, cancel anytime' : item.price === 0 ? 'no card needed' : 'one off'}
+              {item.interval === 'month'
+                ? 'per month, cancel anytime'
+                : item.price === 0
+                  ? 'no card needed'
+                  : 'one off. No subscription. Nothing renews.'}
             </p>
             <ul className="mt-4 flex-1 space-y-2">
               {item.features.map((feature) => (
@@ -51,7 +78,9 @@ export default function PricingPage() {
                   ? '/register'
                   : item.id === 'intelligence_pack'
                     ? '/opportunities?research=complete&closing=open'
-                    : `/dashboard/support?plan=${item.id}`
+                    : item.selfServe
+                      ? `/checkout?plan=${item.id}`
+                      : `/dashboard/support?plan=${item.id}`
               }
               className={item.id === 'pro' ? 'btn-primary mt-3' : 'btn-secondary mt-3'}
             >
@@ -59,9 +88,11 @@ export default function PricingPage() {
                 ? 'Create free account'
                 : item.id === 'intelligence_pack'
                   ? 'Pick a notice'
-                  : item.id === 'pro'
-                    ? 'Request membership'
-                    : 'Request a quote'}
+                  : item.selfServe
+                    ? 'Buy'
+                    : item.id === 'pro'
+                      ? 'Request membership'
+                      : 'Request a quote'}
             </Link>
             {!item.selfServe && (
               <p className="mt-2 text-[12.5px] leading-relaxed text-ink-400">

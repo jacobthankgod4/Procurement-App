@@ -6,6 +6,7 @@ import { getSession } from '@/lib/auth/session'
 import { canSettle, verifyPaystackTransaction } from '@/lib/payments/providers'
 import { findOrder, markOrderPaid, orders } from '@/lib/data/store'
 import { money } from '@/lib/utils'
+import { TrackPurchase } from '@/components/track-purchase'
 
 export const dynamic = 'force-dynamic'
 export const metadata = { title: 'Payment result' }
@@ -76,7 +77,9 @@ export default async function CheckoutCallbackPage({ searchParams }: { searchPar
         )}
 
         {order && order.status === 'paid' && (
-          <Card className="p-5">
+          <>
+            <TrackPurchase transactionId={order.reference} value={order.amount} currency={order.currency} />
+            <Card className="p-5">
             <div className="flex items-center gap-2">
               <Badge tone="ok">Paid</Badge>
               <span className="text-[13px] text-ink-700">Order {order.reference}</span>
@@ -93,6 +96,7 @@ export default async function CheckoutCallbackPage({ searchParams }: { searchPar
               </Link>
             </div>
           </Card>
+          </>
         )}
 
         {order && order.status === 'pending' && providerRefused && (

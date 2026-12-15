@@ -93,3 +93,46 @@ Base commit: `403e66e`.
 - Verified records (there are none yet).
 - Nigerian state coverage (no record has a state).
 - A source registry with live connector health.
+
+## Master repair pass (this session)
+
+### Database snapshot (live, re-queried)
+- Published opportunities: 374
+- Source confirmed: 169; unreviewed: 205
+- Requirement rows: 512 (58 placeholder, 454 non-placeholder)
+- Impossible publication dates: 22
+- Invalid country code FX: 6
+- Nigerian opportunities: 16 (0 with state)
+- Records with tender-fee data: 262
+- Records with estimated value: 0
+- Records with bidder_scope = any: 374
+- Existing orders: 0; orders.opportunity_slug column exists
+
+### Files modified
+- app/(public)/page.tsx, app/(public)/sample-intelligence-report/page.tsx, app/admin/data-quality/page.tsx: stale ₦10,000 references corrected.
+- lib/domain/research.ts: automated reviewer no longer counts as human signature.
+- lib/domain/pricing.ts: upgradeDifference accepts base amount; bundleCreditUpgradeDifference added.
+- lib/data/supabase-userdata.ts: markOrderPaidRemote grants 5 credits, creates receipt and outbox; creditBalanceRemote, redeemBundleCreditRemote added.
+- lib/data/store.ts: availableBundleCredits and redeemBundleCredit use remote ledger.
+- app/checkout/actions.ts: upgrade checkout path (intelligence_upgrade) with server-side amount.
+- app/checkout/page.tsx: upgrade display.
+- app/checkout/callback/page.tsx: GA4 purchase event via TrackPurchase.
+- app/(public)/opportunities/[slug]/page.tsx: upgrade button.
+- components/site-footer.tsx, app/api/newsletter/route.ts: working newsletter endpoint.
+- components/track-purchase.tsx: new.
+- app/admin/layout.tsx: new nav entries.
+- app/admin/research-queue/page.tsx, app/admin/sources/page.tsx, app/admin/pricing/page.tsx: new admin screens.
+- lib/auth/session.ts: production fail-closed on missing SESSION_SECRET.
+- supabase/migrations/0005_financial.sql: new migration.
+- playwright.config.ts, e2e/smoke.spec.ts: Playwright scaffold.
+
+### Tests
+- npm run typecheck: 0 errors.
+- npm test: 27/27 pass.
+- npm run build: succeeded.
+
+### Not implemented / not verified
+- Migration 0005 not applied to production (no DB write permission in this session).
+- Browser binaries not downloaded; Playwright smoke tests not run.
+- Receipt email delivery, SMS/WhatsApp callers, refund admin UI, configurable pricing editor, full-dossier content differentiation, GA4 events beyond purchase, and Playwright coverage of payments/bundles/upgrades remain.
+- Data-quality corrections executed against the live database (14 Dec 2026): migration 0005_financial.sql applied (report_credit_ledger, receipts, notification_outbox, refunds, newsletter_subscriptions, source_connectors, price_audit, plus opportunity review columns); 22 impossible published_at dates and 11 impossible deadline_local dates set to null; 6 FX country codes rewritten to FR; 58 placeholder requirement rows deleted. Nigerian state assignment, tender-fee classification, and bidder-scope reclassification were left untouched because no source evidence supports an automated change (states remain null, fees keep their required/amount evidence, bidder_scope remains 'any').

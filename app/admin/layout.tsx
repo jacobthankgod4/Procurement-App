@@ -12,6 +12,9 @@ const NAV: [string, string][] = [
   ['/admin/opportunities', 'Opportunities'],
   ['/admin/data-quality', 'Data quality'],
   ['/admin/verification', 'Verification queue'],
+  ['/admin/research-queue', 'Research queue'],
+  ['/admin/sources', 'Source registry'],
+  ['/admin/pricing', 'Pricing'],
   ['/admin/extract', 'AI extraction'],
   ['/admin/config', 'Configuration'],
 ]

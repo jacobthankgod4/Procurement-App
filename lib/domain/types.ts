@@ -95,6 +95,8 @@ export interface Opportunity {
   researchStage?: string | null
   /** A short, verbatim excerpt from the notice, so the evidence is visible. */
   noticeExcerpt?: string | null
+  /** Full readable text of the original notice, extracted at research time. */
+  noticeText?: string | null
   currency: string | null
   estimatedValue: number | null
   valueBasis: 'published' | 'estimate' | null

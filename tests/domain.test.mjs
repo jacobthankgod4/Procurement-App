@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 
 import { planDeadline, resolveDeadline, buyerZone, statedZone } from '../lib/domain/deadline.ts'
-import { priceOf, applyCoupon, entitlementsFor, feeDisclosure, plan, CATALOGUE } from '../lib/domain/pricing.ts'
+import { priceOf, applyCoupon, entitlementsFor, feeDisclosure, plan, CATALOGUE, reportPrice, BUNDLE_REPORT_COUNT, BUNDLE_PRICE, BUNDLE_EFFECTIVE_PRICE_PER_REPORT, creditsGranted, creditsRemaining, canRedeemBundleCredit, upgradeDifference } from '../lib/domain/pricing.ts'
 import { scoreMatch } from '../lib/domain/matching.ts'
 import { canPublish, canTransition } from '../lib/domain/verification.ts'
 import { canSettle, parsePaystackEvent, verifyPaystackSignature, verifyFlutterwaveSignature } from '../lib/payments/providers.ts'
@@ -95,7 +95,7 @@ test('the zone reader names the token it found', () => {
 })
 
 test('prices come from the catalogue, and a coupon never makes an item free', () => {
-  assert.equal(priceOf('pro'), 25000)
+  assert.equal(priceOf('pro'), 14900)
   assert.equal(priceOf('nope'), NaN)
   const discounted = applyCoupon(25000, { code: 'X', percentOff: 100, appliesTo: [], active: true }, 'pro')
   assert.equal(discounted, 1)
@@ -107,12 +107,23 @@ test('the fee disclosure keeps our fee and a tender fee apart', () => {
   assert.match(feeDisclosure(plan('pro')), /not a tender fee/)
 })
 
-test('only the report is sold through self-serve checkout today', () => {  const selfServe = CATALOGUE.filter((p) => p.price > 0 && p.selfServe).map((p) => p.id)
-  assert.deepEqual(selfServe, ['intelligence_pack'])
+test('only reports are sold through self-serve checkout today', () => {  const selfServe = CATALOGUE.filter((p) => p.price > 0 && p.selfServe).map((p) => p.id)
+  assert.deepEqual(selfServe, ['intelligence_pack', 'report_bundle'])
   // Membership and bid support are agreed in writing first; checkout refuses them.
   for (const id of ['pro', 'bid_basic', 'bid_standard', 'bid_advanced']) {
     assert.equal(plan(id)?.selfServe, false)
   }
+})
+
+test('the five-report bundle is a one-off product at the settled price', () => {
+  const bundle = plan('report_bundle')
+  assert.equal(bundle?.name, 'Five-report bundle')
+  assert.equal(bundle?.price, 12999)
+  assert.equal(bundle?.interval, 'one_off')
+  assert.equal(bundle?.limits.intelligenceReports, 5)
+  assert.equal(BUNDLE_REPORT_COUNT, 5)
+  assert.equal(BUNDLE_PRICE, 12999)
+  assert.equal(BUNDLE_EFFECTIVE_PRICE_PER_REPORT, 2599.8)
 })
 
 test('a post-login destination must stay on this site', () => {
@@ -132,7 +143,19 @@ test('an unpaid plan grants no paid entitlement', () => {
   assert.equal(free.intelligenceReports, 0)
   const pro = entitlementsFor(['pro'])
   assert.equal(pro.pro, true)
-  assert.equal(pro.intelligenceReports, 5)
+  assert.equal(pro.intelligenceReports, 1)
+})
+
+test('a paid bundle grants five report credits', () => {
+  const bundle = entitlementsFor(['report_bundle'])
+  assert.equal(bundle.intelligenceReports, 5)
+  assert.equal(creditsGranted(1), 5)
+  assert.equal(creditsGranted(2), 10)
+  assert.equal(creditsRemaining(5, 2), 3)
+  assert.equal(canRedeemBundleCredit(5, ['a'], 'b').ok, true)
+  assert.equal(canRedeemBundleCredit(5, ['a'], 'a').ok, false)
+  assert.equal(canRedeemBundleCredit(5, ['a', 'b', 'c', 'd', 'e'], 'f').ok, false)
+  assert.equal(upgradeDifference(), 5000)
 })
 
 test('the match score explains itself and never claims eligibility', () => {
@@ -202,4 +225,9 @@ test('the Paystack event parser reads the fields the settlement needs', () => {
   assert.equal(event.reference, 'PH-9')
   assert.equal(event.amountMinor, 10000)
   assert.equal(parsePaystackEvent({}), null)
+})
+
+test('a report price follows the research tier, not the browser', () => {
+  assert.equal(reportPrice('notice'), 4900)
+  assert.equal(reportPrice('full'), 9900)
 })

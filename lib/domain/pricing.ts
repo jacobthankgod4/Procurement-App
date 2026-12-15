@@ -1,3 +1,5 @@
+import type { ResearchTier } from './research.ts'
+
 /**
  * Commercial catalogue.
  *
@@ -7,7 +9,7 @@
  * entity charges.
  */
 
-export type PlanId = 'free' | 'intelligence_pack' | 'pro' | 'bid_basic' | 'bid_standard' | 'bid_advanced'
+export type PlanId = 'free' | 'intelligence_pack' | 'report_bundle' | 'pro' | 'bid_basic' | 'bid_standard' | 'bid_advanced'
 
 export type BillingInterval = 'one_off' | 'month' | 'none'
 
@@ -52,8 +54,8 @@ export const CATALOGUE: Plan[] = [
   {
     id: 'intelligence_pack',
     name: 'Single opportunity report',
-    description: 'A researched report on one opportunity, copied from the original notice and signed by its reviewer.',
-    price: 10000,
+    description: 'A researched report on one opportunity, copied from the original notice and signed by its reviewer. Price depends on the research tier: notice-level or full dossier.',
+    price: 4900,
     currency: 'NGN',
     interval: 'one_off',
     features: [
@@ -69,10 +71,29 @@ export const CATALOGUE: Plan[] = [
     selfServe: true,
   },
   {
+    id: 'report_bundle',
+    name: 'Five-report bundle',
+    description: 'Five single opportunity reports bought together at a lower per-report price. One-time payment: no subscription, nothing renews.',
+    price: 12999,
+    currency: 'NGN',
+    interval: 'one_off',
+    features: [
+      'Five research credits, each for one eligible notice-tier intelligence report',
+      'Effective price of NGN 2,599.80 per report',
+      'Each report copied from the original notice and signed by its reviewer',
+      'Full research dossier available for the upgrade difference',
+      'Reviewer name and date on each report',
+    ],
+    limits: { savedOpportunities: null, intelligenceReports: 5, bidWorkspaces: null },
+    active: true,
+    requiresScopeAgreement: false,
+    selfServe: true,
+  },
+  {
     id: 'pro',
     name: 'Pro membership',
     description: 'Alerts, filters, watchlists and a workspace for each bid, billed monthly.',
-    price: 25000,
+    price: 14900,
     currency: 'NGN',
     interval: 'month',
     features: [
@@ -80,10 +101,11 @@ export const CATALOGUE: Plan[] = [
       'Advanced filters',
       'Unlimited watchlists',
       'Deadline reminders',
-      '5 intelligence packs each month',
+      'One full research dossier each month',
+      'Supplier matching',
       'Bid workspace and document folders',
     ],
-    limits: { savedOpportunities: null, intelligenceReports: 5, bidWorkspaces: null },
+    limits: { savedOpportunities: null, intelligenceReports: 1, bidWorkspaces: null },
     active: true,
     requiresScopeAgreement: false,
     selfServe: false,
@@ -135,6 +157,72 @@ export function plan(id: string): Plan | null {
 
 export function priceOf(id: string): number {
   return plan(id)?.price ?? NaN
+}
+
+/**
+ * Price of a single opportunity report, derived from its research tier.
+ * Notice-level research is cheaper than a full dossier. The tier is a fact
+ * about what was read, not a choice the buyer makes.
+ */
+export function reportPrice(tier: ResearchTier): number {
+  return tier === 'full' ? 9900 : 4900
+}
+
+/** Number of reports granted by one five-report bundle. */
+export const BUNDLE_REPORT_COUNT = 5
+
+/** Total price of one five-report bundle, in Naira. */
+export const BUNDLE_PRICE = 12999
+
+/** Effective price per report inside a five-report bundle. */
+export const BUNDLE_EFFECTIVE_PRICE_PER_REPORT = 2599.8
+
+/** Price of upgrading a notice-tier report to a full dossier. */
+export function upgradeDifference(baseAmount?: number): number {
+  const full = reportPrice('full')
+  const base = baseAmount ?? reportPrice('notice')
+  // Integer kobo to avoid floating-point drift, then back to naira.
+  return (Math.round(full * 100) - Math.round(base * 100)) / 100
+}
+
+/** Upgrade amount when the original report was bought with a bundle credit. */
+export function bundleCreditUpgradeDifference(): number {
+  return upgradeDifference(BUNDLE_EFFECTIVE_PRICE_PER_REPORT)
+}
+
+/**
+ * Five report credits granted only after a verified successful payment for the
+ * bundle. A credit redeems one eligible notice-tier intelligence report.
+ * Duplicate redemption of the same notice, and redemption beyond the credit
+ * balance, are refused.
+ */
+export interface ReportCreditRedemption {
+  bundleReference: string
+  opportunitySlug: string
+  redeemedAt: string
+}
+
+export function creditsGranted(paidBundleCount: number): number {
+  return Math.max(0, Math.floor(paidBundleCount)) * BUNDLE_REPORT_COUNT
+}
+
+export function creditsRemaining(granted: number, redeemed: number): number {
+  return Math.max(0, granted - Math.max(0, redeemed))
+}
+
+export function canRedeemBundleCredit(
+  granted: number,
+  redeemedSlugs: string[],
+  slug: string,
+): { ok: boolean; reason?: string } {
+  if (!slug) return { ok: false, reason: 'Choose the notice the credit is for.' }
+  if (redeemedSlugs.includes(slug)) {
+    return { ok: false, reason: 'That notice already has a report unlocked by a credit.' }
+  }
+  if (redeemedSlugs.length >= granted) {
+    return { ok: false, reason: 'All report credits for this bundle have been used.' }
+  }
+  return { ok: true }
 }
 
 export interface Coupon {

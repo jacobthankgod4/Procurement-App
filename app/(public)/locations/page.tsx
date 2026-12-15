@@ -3,7 +3,11 @@ import { PageHeader } from '@/components/ui'
 import { listOpportunities } from '@/lib/data/store'
 
 export const dynamic = 'force-dynamic'
-export const metadata = { title: 'Browse by location' }
+export const metadata = {
+  title: 'Browse procurement opportunities by location',
+  description: 'Filter published procurement notices by country and Nigerian state.',
+  alternates: { canonical: '/locations' },
+}
 
 export default async function LocationsPage() {
   const all = await listOpportunities()
@@ -26,7 +30,7 @@ export default async function LocationsPage() {
         {[...byCountry.entries()]
           .sort((a, b) => b[1].count - a[1].count)
           .map(([code, entry]) => (
-            <Link key={code} href={`/opportunities?country=${code}`} className="card p-4 transition-shadow hover:shadow-pop">
+            <Link key={code} href={`/locations/country/${code}`} className="card p-4 transition-shadow hover:shadow-pop">
               <div className="flex items-center justify-between gap-3">
                 <p className="text-[14px] font-medium">{entry.name}</p>
                 <span className="num rounded-full bg-canvas px-2 py-0.5 text-[13px] text-ink-500">{entry.count}</span>
@@ -37,6 +41,22 @@ export default async function LocationsPage() {
             </Link>
           ))}
       </div>
+      {byCountry.get('NG')?.states.size ? (
+        <div className="mt-8">
+          <h2 className="text-[15px] font-semibold">Nigerian states</h2>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {[...byCountry.get('NG')!.states].sort().map((state) => (
+              <Link
+                key={state}
+                href={`/locations/state/${state.toLowerCase().replace(/\s+/g, '-')}`}
+                className="rounded-full border border-line bg-white px-3 py-1.5 text-[13px] hover:border-secondary-300"
+              >
+                {state}
+              </Link>
+            ))}
+          </div>
+        </div>
+      ) : null}
     </div>
   )
 }

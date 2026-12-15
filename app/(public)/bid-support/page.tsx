@@ -3,7 +3,11 @@ import { Callout, Card, LinkButton, PageHeader } from '@/components/ui'
 import { CATALOGUE, feeDisclosure } from '@/lib/domain/pricing'
 import { money } from '@/lib/utils'
 
-export const metadata = { title: 'Bid support services' }
+export const metadata = {
+  title: 'Bid preparation and tender documentation support in Nigeria',
+  description: 'Human bid support for Nigerian procurement: compliance review, document preparation and quotation before payment.',
+  alternates: { canonical: '/bid-support' },
+}
 
 export default function BidSupportPage() {
   const packages = CATALOGUE.filter((p) => p.requiresScopeAgreement)

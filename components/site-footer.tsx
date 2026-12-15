@@ -54,12 +54,15 @@ export function SiteFooter() {
                 Be the first to know our latest updates, tips, and exclusive offers.
               </h3>
             </div>
-            <form className="flex w-full max-w-md gap-2" action="#" method="post">
+            <form className="flex w-full max-w-md gap-2" action="/api/newsletter" method="post" id="newsletter-form">
               <input
                 type="email"
+                name="email"
+                required
                 placeholder="Enter your email"
                 className="flex-1 rounded-lg border-0 bg-white px-4 py-2.5 text-[13px] text-ink placeholder:text-ink-400 focus:outline-none focus:ring-2 focus:ring-white/40"
               />
+              <input type="hidden" name="consent" value="true" />
               <button type="submit" className="rounded-lg bg-white px-5 py-2.5 text-[13px] font-medium text-secondary hover:bg-secondary-50">
                 Subscribe
               </button>

@@ -76,7 +76,10 @@ const REVIEWED: string[] = ['verified', 'corrected', 'deadline_changed', 'source
 export function assessResearch(opportunity: Opportunity): ResearchAssessment {
   const extracted = extractedRequirements(opportunity)
   const documents = opportunity.documents ?? []
-  const signed = REVIEWED.includes(opportunity.verification) && Boolean(opportunity.reviewedBy)
+  // An automated notice reader is not a human reviewer. A record is only
+  // "signed" when an identifiable person is named as the reviewer.
+  const automated = /automated|notice reader|bot/i.test(String(opportunity.reviewedBy ?? ''))
+  const signed = REVIEWED.includes(opportunity.verification) && Boolean(opportunity.reviewedBy) && !automated
   const zoneEvidenced = Boolean(opportunity.deadline?.timeZone) && opportunity.deadline?.source !== 'buyer country'
 
   const steps = [

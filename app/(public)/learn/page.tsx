@@ -1,6 +1,10 @@
 import { ProsePage } from '@/components/prose-page'
 
-export const metadata = { title: 'Procurement learning centre' }
+export const metadata = {
+  title: 'Procurement learning centre for suppliers',
+  description: 'Practical guides on reading notices, preparing documents, and judging whether a bid is worth your time.',
+  alternates: { canonical: '/learn' },
+}
 
 const SECTIONS = [
   {
@@ -57,6 +61,16 @@ export default function LearnPage() {
       title="Practical notes for suppliers"
       intro="Short guides on reading a notice, preparing documents and judging whether a bid is worth your time."
       sections={SECTIONS}
-    />
+    >
+      <div className="mt-8 rounded-xl border border-line bg-white p-4">
+        <h2 className="text-[15px] font-semibold">Procurement guides</h2>
+        <ul className="mt-3 space-y-2 text-[13.5px]">
+          <li><a className="link" href="/learn/bpp-registration">How to register as a federal government contractor in Nigeria</a></li>
+          <li><a className="link" href="/learn/nocop">What is NOCOPO?</a></li>
+          <li><a className="link" href="/learn/find-opportunities">How to find Nigerian government procurement opportunities</a></li>
+          <li><a className="link" href="/learn/bid-security-tender-fee">Bid security and tender fee explained</a></li>
+        </ul>
+      </div>
+    </ProsePage>
   )
 }

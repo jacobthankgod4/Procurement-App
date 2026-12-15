@@ -146,6 +146,7 @@ export async function researchOpportunity(record: Opportunity): Promise<Research
     tenderFee: feeOrGap(facts?.tenderFee, 'tender fee', readOn),
     bidSecurity: feeOrGap(facts?.bidSecurity, 'bid security', readOn),
     noticeExcerpt: read.excerpt || record.noticeExcerpt || null,
+    noticeText: read.text || record.noticeText || null,
     reviewedBy: reviewer,
     reviewedAt: new Date().toISOString(),
     lastCheckedAt: new Date().toISOString(),

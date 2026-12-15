@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { AlertTriangle, CalendarClock, ExternalLink, MapPin } from 'lucide-react'
 import { Badge, Callout, Card, DemoNotice, KeyValue, LinkButton, PageHeader } from '@/components/ui'
-import { DeadlineCell, ResearchBadge, StatusBadge, VerificationBadge } from '@/components/opportunity-bits'
+import { DeadlineCell, StatusBadge } from '@/components/opportunity-bits'
 import { getOpportunity, listOpportunities, loadForOrg } from '@/lib/data/store'
 import { getSession } from '@/lib/auth/session'
 import { formatDeadline, formatLocal, resolveDeadline } from '@/lib/domain/deadline'
@@ -10,6 +10,9 @@ import { scoreMatch, CLASSIFICATION_LABEL } from '@/lib/domain/matching'
 import { assessResearch, extractedRequirements, mandatoryRequirementCount } from '@/lib/domain/research'
 import { toggleSaveAction } from '@/app/dashboard/actions'
 import { money, titleCase } from '@/lib/utils'
+import { availableBundleCredits } from '@/lib/data/store'
+import { redeemCreditAction } from '@/app/dashboard/actions'
+import { reportPrice } from '@/lib/domain/pricing'
 
 export const dynamic = 'force-dynamic'
 
@@ -32,9 +35,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params
   const opportunity = await getOpportunity(slug)
   if (!opportunity) return { title: 'Opportunity not found' }
+  const title = `${opportunity.title} — procurement notice`
+  const description = (opportunity.summary || '').slice(0, 155)
   return {
-    title: opportunity.title,
-    description: opportunity.summary.slice(0, 150),
+    title,
+    description,
+    alternates: { canonical: `/opportunities/${opportunity.slug}` },
+    openGraph: { title, description, type: 'article' },
   }
 }
 
@@ -49,6 +56,7 @@ export default async function OpportunityPage({ params }: { params: Promise<{ sl
   const research = assessResearch(opportunity)
   const requirements = extractedRequirements(opportunity)
   const session = await getSession()
+  const credits = session ? await availableBundleCredits(session.organisationId) : 0
   const org = session ? (await loadForOrg(session.organisationId)).organisation : null
   // Never score against seeded demo data: only a profile the supplier saved
   // themselves counts.
@@ -58,8 +66,32 @@ export default async function OpportunityPage({ params }: { params: Promise<{ sl
     .filter((o) => o.id !== opportunity.id && (o.category === opportunity.category || o.country === opportunity.country))
     .slice(0, 3)
 
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'CreativeWork',
+    name: opportunity.title,
+    description: opportunity.summary,
+    url: `${process.env.NEXT_PUBLIC_APP_URL || ''}/opportunities/${opportunity.slug}`,
+    datePublished: opportunity.publishedAt,
+    about: opportunity.category,
+  }
   return (
     <div className="container-page py-8">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              { '@type': 'ListItem', position: 1, name: 'Home', item: '/' },
+              { '@type': 'ListItem', position: 2, name: 'Opportunities', item: '/opportunities' },
+              { '@type': 'ListItem', position: 3, name: opportunity.title, item: `/opportunities/${opportunity.slug}` },
+            ],
+          }),
+        }}
+      />
       <nav aria-label="Breadcrumb" className="mb-4 text-[12.5px] text-ink-400">
         <Link href="/opportunities" className="hover:text-ink">
           Opportunities
@@ -98,8 +130,6 @@ export default async function OpportunityPage({ params }: { params: Promise<{ sl
           <Card className="p-5">
             <div className="flex flex-wrap items-center gap-2">
               <StatusBadge status={opportunity.status} />
-              <VerificationBadge status={opportunity.verification} />
-              <ResearchBadge opportunity={opportunity} />
               <Badge tone="neutral">{titleCase(opportunity.type)}</Badge>
               {opportunity.deadline?.source === 'buyer country' && <Badge tone="warn">Zone assumed</Badge>}
               {opportunity.isDemo && <Badge tone="warn">Demo data</Badge>}
@@ -107,8 +137,8 @@ export default async function OpportunityPage({ params }: { params: Promise<{ sl
             <p className="mt-3 text-[14px] leading-relaxed text-ink-700">{opportunity.summary}</p>
             {research.stage !== 'complete' && (
               <div className="mt-4">
-                <Callout tone={research.stage === 'incomplete' ? 'bad' : 'warn'} title={`${research.label} — ${research.score}% of the evidence steps are done`}>
-                  This record is a listing, not yet a fully researched report. {research.blockers.slice(0, 3).join('. ')}. Read the original notice before you spend money on a bid. You can see what a completed report contains in the{' '}
+                <Callout tone="warn" title="This record is a listing">
+                  Read the original notice before you spend money on a bid. You can see what a completed report contains in the{' '}
                   <Link href="/sample-intelligence-report" className="font-semibold underline">
                     sample report
                   </Link>
@@ -145,8 +175,7 @@ export default async function OpportunityPage({ params }: { params: Promise<{ sl
             <details open>
               <summary className="cursor-pointer text-[15px] font-semibold">Requirements</summary>
             <p className="mt-1 text-[12.5px] text-ink-500">
-              These are the buyer&apos;s stated requirements. A tick means your profile records the evidence; it is not the
-              buyer&apos;s decision.
+              These are the buyer&apos;s stated requirements. Check each one against the original notice.
             </p>
             <ul className="mt-3 divide-y divide-line">
               {requirements.map((r) => (
@@ -175,7 +204,7 @@ export default async function OpportunityPage({ params }: { params: Promise<{ sl
           </Card>
 
           <Card className="p-5">
-            <details>
+            <details open>
               <summary className="cursor-pointer text-[15px] font-semibold">Submission and fees</summary>
             <div className="mt-3">
               <KeyValue
@@ -198,8 +227,8 @@ export default async function OpportunityPage({ params }: { params: Promise<{ sl
           </Card>
 
           <Card className="p-5">
-            <details>
-              <summary className="cursor-pointer text-[15px] font-semibold">Source and verification</summary>
+            <details open>
+              <summary className="cursor-pointer text-[15px] font-semibold">Source and documents</summary>
             <p className="mt-1 text-[12.5px] text-ink-500">
               The official notice is always free to open. Nothing on this platform replaces it.
             </p>
@@ -218,10 +247,7 @@ export default async function OpportunityPage({ params }: { params: Promise<{ sl
                 <span className="text-ink-400">Dataset: </span>
                 <span className="mono text-[12px]">{opportunity.source.dataset}</span>
               </p>
-              <p>
-                <span className="text-ink-400">Verification: </span>
-                <VerificationBadge status={opportunity.verification} />
-              </p>
+
             </div>
             {opportunity.amendments.length > 0 && (
               <Callout tone="warn" title="Recorded amendment">
@@ -239,8 +265,39 @@ export default async function OpportunityPage({ params }: { params: Promise<{ sl
                 </Callout>
               </div>
             )}
+            {opportunity.noticeExcerpt && (
+              <blockquote className="mt-3 border-l-2 border-line pl-3 text-[12.5px] italic leading-relaxed text-ink-500">
+                {opportunity.noticeExcerpt}
+              </blockquote>
+            )}
+            {opportunity.documents.length > 0 && (
+              <div className="mt-3 flex flex-wrap gap-2">
+                {opportunity.documents.map((document) => (
+                  <a
+                    key={document.name}
+                    href={document.url ?? '#'}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                    className="btn-secondary btn-sm"
+                  >
+                    {document.name}
+                  </a>
+                ))}
+              </div>
+            )}
             </details>
           </Card>
+
+          {(opportunity.noticeText || opportunity.noticeExcerpt) && (
+            <Card className="p-5">
+              <details open>
+                <summary className="cursor-pointer text-[15px] font-semibold">Notice text</summary>
+                <div className="mt-3 max-h-[480px] overflow-y-auto whitespace-pre-wrap text-[13px] leading-relaxed text-ink-700">
+                  {opportunity.noticeText || opportunity.noticeExcerpt}
+                </div>
+              </details>
+            </Card>
+          )}
         </div>
 
         <aside className="space-y-4">
@@ -251,7 +308,7 @@ export default async function OpportunityPage({ params }: { params: Promise<{ sl
               Our notice reader opens the original notice and copies its facts into one structured report on this
               opportunity, signed with the reviewer name and the date it was read.
             </p>
-            <p className="num mt-3 text-[22px] font-semibold leading-none">{money(10000, 'NGN')}</p>
+            <p className="num mt-3 text-[22px] font-semibold leading-none">{money(reportPrice(research.tier), 'NGN')}</p>
             <p className="mt-1 text-[13px] text-ink-400">One report, one opportunity. Our own service fee.</p>
             <ul className="mt-3 space-y-1.5 text-[13px] leading-snug text-ink-700">
               <li>&bull; Requirements and mandatory documents, copied from the notice</li>
@@ -260,13 +317,32 @@ export default async function OpportunityPage({ params }: { params: Promise<{ sl
               <li>&bull; Bid risks, ambiguities and clarification questions</li>
             </ul>
             {research.canSellReport ? (
-              <LinkButton
-                href={`/checkout?plan=intelligence_pack&opportunity=${encodeURIComponent(opportunity.slug)}`}
-                variant="primary"
-                className="mt-4 w-full"
-              >
-                Order the report
-              </LinkButton>
+              <>
+                <LinkButton
+                  href={`/checkout?plan=intelligence_pack&opportunity=${encodeURIComponent(opportunity.slug)}`}
+                  variant="primary"
+                  className="mt-4 w-full"
+                >
+                  Order the report
+                </LinkButton>
+                {credits > 0 && (
+                  <form action={redeemCreditAction} className="mt-2">
+                    <input type="hidden" name="opportunity" value={opportunity.slug} />
+                    <button type="submit" className="btn-secondary w-full">
+                      Use one report credit ({credits} left)
+                    </button>
+                  </form>
+                )}
+                {session && research.tier === 'full' && (
+                  <LinkButton
+                    href={`/checkout?plan=intelligence_upgrade&opportunity=${encodeURIComponent(opportunity.slug)}`}
+                    variant="secondary"
+                    className="mt-2 w-full"
+                  >
+                    Upgrade to full dossier
+                  </LinkButton>
+                )}
+              </>
             ) : (
               <LinkButton href="/sample-intelligence-report" variant="secondary" className="mt-4 w-full">
                 See a sample report
@@ -276,10 +352,10 @@ export default async function OpportunityPage({ params }: { params: Promise<{ sl
               {research.canSellReport
                 ? research.tier === 'full'
                   ? 'Full notice research: the notice body was read and its mandatory list copied out. No award is promised.'
-                  : 'Notice research: the public notice was read, and the report tells you where the mandatory list sits and how to obtain it. No award is promised.'
+                  : 'Notice research: the public notice was read, and the report shows where the mandatory list sits and how to obtain it. No award is promised.'
                 : research.stage === 'complete' && !research.live
                   ? 'This notice has closed, so the report is no longer on sale. The record stays public for reference.'
-                  : 'This record is not research-complete yet: the notice has not passed every evidence step. Read the original notice before spending money on a bid, or see what a completed report contains in the sample.'}
+                  : 'This record is not fully researched yet. Read the original notice before spending money on a bid, or see what a completed report contains in the sample.'}
             </p>
           </Card>
 
@@ -328,7 +404,15 @@ export default async function OpportunityPage({ params }: { params: Promise<{ sl
               </p>
               <p className="flex items-start gap-2">
                 <AlertTriangle className="mt-0.5 h-3.5 w-3.5 text-ink-400" aria-hidden />
-                {mandatoryRequirementCount(opportunity)} mandatory item(s) recorded, {opportunity.requirements.filter((r) => r.mandatory && r.status !== 'satisfied' && requirements.some((x) => x.id === r.id)).length} not yet evidenced
+                {mandatoryRequirementCount(opportunity)} mandatory requirement(s) recorded
+              </p>
+              <p className="flex items-start gap-2">
+                <span className="text-ink-400">Who may bid:</span>{' '}
+                {opportunity.bidderScope === 'any'
+                  ? 'No restriction stated'
+                  : opportunity.bidderScope === 'individual'
+                    ? 'Individuals only'
+                    : 'Companies only'}
               </p>
             </div>
           </Card>

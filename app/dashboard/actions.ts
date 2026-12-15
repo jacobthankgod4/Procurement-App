@@ -4,7 +4,7 @@ import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { z } from 'zod'
 import { getSession } from '@/lib/auth/session'
-import { addSearch, addSupportRequest, inviteMember, markNotificationsRead, setApprovalStatus, toggleRequirement, toggleSaved, updateOrganisation } from '@/lib/data/store'
+import { addSearch, addSupportRequest, availableBundleCredits, inviteMember, markNotificationsRead, redeemBundleCredit, setApprovalStatus, toggleRequirement, toggleSaved, updateOrganisation } from '@/lib/data/store'
 import { uploadDocumentRemote } from '@/lib/data/supabase-userdata'
 import { sendEmail } from '@/lib/messaging/brevo'
 
@@ -177,6 +177,19 @@ export async function supportRequestAction(formData: FormData) {
   }
   revalidatePath('/dashboard/support')
   redirect('/dashboard/support?sent=1')
+}
+
+export async function redeemCreditAction(formData: FormData) {
+  const session = await getSession()
+  if (!session) redirect('/login')
+  const slug = String(formData.get('opportunity') ?? '')
+  if (!slug) redirect('/opportunities?error=' + encodeURIComponent('Choose a notice first.'))
+  const result = await redeemBundleCredit(session.organisationId, slug)
+  if (!result.ok) {
+    redirect('/opportunities/' + encodeURIComponent(slug) + '?error=' + encodeURIComponent(result.reason ?? 'The credit could not be used.'))
+  }
+  revalidatePath('/dashboard/reports/' + slug)
+  redirect('/dashboard/reports/' + encodeURIComponent(slug))
 }
 
 export async function uploadDocumentAction(formData: FormData) {

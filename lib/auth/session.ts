@@ -27,9 +27,11 @@ export interface Session {
 
 function secret() {
   if (process.env.SESSION_SECRET) return process.env.SESSION_SECRET
-  // A hosted build always has the service role key. Deriving from it is far
-  // safer than signing every session with a secret that is printed in the
-  // source code, because a forged cookie would grant staff access.
+  // In production a dedicated secret is required. Fail closed rather than
+  // signing sessions with a shared or derived value.
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('SESSION_SECRET is required in production. Set it in the deployment environment.')
+  }
   if (process.env.SUPABASE_SERVICE_ROLE_KEY) {
     return createHash('sha256').update('procurenow-session:' + process.env.SUPABASE_SERVICE_ROLE_KEY).digest('hex')
   }

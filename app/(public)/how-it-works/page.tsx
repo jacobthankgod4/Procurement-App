@@ -2,7 +2,11 @@ import { FileSearch, FolderCheck, Search, ShieldCheck } from 'lucide-react'
 import { Card, LinkButton, PageHeader } from '@/components/ui'
 import { CHECKLIST } from '@/lib/domain/verification'
 
-export const metadata = { title: 'How it works' }
+export const metadata = {
+  title: 'How ProcureNow works for suppliers',
+  description: 'Find published notices, read requirements, check your fit and prepare a compliant bid with optional human support.',
+  alternates: { canonical: '/how-it-works' },
+}
 
 const STEPS = [
   {

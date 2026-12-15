@@ -220,6 +220,39 @@ export async function removeSearchRemote(orgId: string, id: string): Promise<boo
   }
 }
 
+export async function creditBalanceRemote(orgId: string): Promise<number | null> {
+  if (!userDataConfigured()) return null
+  try {
+    const { data } = await db().from('report_credit_ledger').select('quantity').eq('organisation_id', orgId)
+    if (!data) return 0
+    return data.reduce((sum: number, r: any) => sum + Number(r.quantity ?? 0), 0)
+  } catch {
+    return null
+  }
+}
+
+export async function redeemBundleCreditRemote(orgId: string, slug: string): Promise<{ ok: boolean; reason?: string }> {
+  if (!userDataConfigured()) return { ok: false, reason: 'Supabase not configured.' }
+  try {
+    const balance = await creditBalanceRemote(orgId)
+    if (balance === null || balance <= 0) return { ok: false, reason: 'No report credits are left on this account.' }
+    // duplicate redemption check
+    const { data: existing } = await db().from('report_credit_ledger').select('id').eq('organisation_id', orgId).eq('credit_type', 'redemption').eq('opportunity_slug', slug)
+    if (existing && existing.length > 0) return { ok: false, reason: 'That report is already unlocked.' }
+    await db().from('report_credit_ledger').insert({
+      organisation_id: orgId,
+      credit_type: 'redemption',
+      quantity: -1,
+      opportunity_slug: slug,
+      currency: 'NGN',
+      note: 'Bundle credit redeemed for notice-tier report.',
+    })
+    return { ok: true }
+  } catch (e: any) {
+    return { ok: false, reason: e?.message ?? 'Redemption failed.' }
+  }
+}
+
 export async function getOrders(orgId: string): Promise<Order[]> {
   if (!userDataConfigured()) return []
   try {
@@ -291,11 +324,44 @@ export async function findOrderRemote(reference: string): Promise<Order | null> 
 export async function markOrderPaidRemote(reference: string, providerReference: string): Promise<{ ok: boolean; reason?: string; order?: Order }> {
   if (!userDataConfigured()) return { ok: false, reason: 'Supabase not configured.' }
   try {
+    const { data: row } = await db().from('orders').select('*').eq('reference', reference).maybeSingle()
+    if (!row) return { ok: false, reason: 'Unknown order reference.' }
     const order = await findOrderRemote(reference)
     if (!order) return { ok: false, reason: 'Unknown order reference.' }
     if (order.status === 'paid') return { ok: true, order }
     if (order.status === 'failed' || order.status === 'abandoned') return { ok: false, reason: `Order is ${order.status} and cannot be paid.` }
     await db().from('orders').update({ status: 'paid', paid_at: new Date().toISOString(), provider_reference: providerReference }).eq('reference', reference)
+
+    const orgId = String(row.organisation_id)
+    // Bundle: grant exactly five credits to the immutable ledger.
+    if (order.productId === 'report_bundle') {
+      await db().from('report_credit_ledger').insert({
+        organisation_id: orgId,
+        order_id: row.id,
+        credit_type: 'bundle_grant',
+        quantity: 5,
+        currency: order.currency,
+        note: 'Five-report bundle paid and verified.',
+      })
+    }
+    // Receipt record.
+    await db().from('receipts').upsert({
+      order_id: row.id,
+      organisation_id: orgId,
+      product_name: order.productId,
+      amount: order.amount,
+      currency: order.currency,
+    }, { onConflict: 'order_id' })
+    // Outbox: receipt email.
+    await db().from('notification_outbox').insert({
+      organisation_id: orgId,
+      channel: 'email',
+      recipient: '',
+      template: 'receipt',
+      payload: { reference: order.reference, amount: order.amount, currency: order.currency },
+      status: 'pending',
+    })
+
     const updated = await findOrderRemote(reference)
     return { ok: true, order: updated ?? order }
   } catch (e: any) {

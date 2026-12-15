@@ -3,8 +3,8 @@
 import { redirect } from 'next/navigation'
 import { headers } from 'next/headers'
 import { getSession } from '@/lib/auth/session'
-import { plan, priceOf } from '@/lib/domain/pricing'
-import { reportOnSale } from '@/lib/domain/research'
+import { plan, reportPrice, upgradeDifference, BUNDLE_EFFECTIVE_PRICE_PER_REPORT } from '@/lib/domain/pricing'
+import { reportOnSale, assessResearch } from '@/lib/domain/research'
 import { addOrder, getOpportunity, orders } from '@/lib/data/store'
 import { initialisePaystack, paystackConfigured } from '@/lib/payments/providers'
 import type { Order } from '@/lib/domain/types'
@@ -15,7 +15,35 @@ export async function startCheckout(formData: FormData) {
   const session = await getSession()
   if (!session) redirect('/login')
 
-  const item = plan(planId)
+  // Upgrade path: pay the difference between a notice-tier report and a full dossier.
+  const isUpgrade = planId === 'intelligence_upgrade'
+  let upgradeBase = 0
+  let upgradeAmount = 0
+  if (isUpgrade) {
+    if (!opportunitySlug) redirect('/pricing?error=' + encodeURIComponent('Choose the notice to upgrade.'))
+    const opportunity = await getOpportunity(opportunitySlug)
+    if (!opportunity) redirect('/pricing?error=' + encodeURIComponent('Unknown notice.'))
+    // Determine base price from an existing paid order or a redeemed bundle credit.
+    const existing = (await orders(session.organisationId)).find(
+      (o) => o.status === 'paid' && o.opportunitySlug === opportunitySlug,
+    )
+    if (existing && existing.productId === 'report_bundle') {
+      upgradeBase = BUNDLE_EFFECTIVE_PRICE_PER_REPORT
+    } else if (existing) {
+      upgradeBase = reportPrice('notice')
+    } else {
+      // bundle credit redemption creates an intelligence_pack order with amount 0
+      const creditOrder = (await orders(session.organisationId)).find(
+        (o) => o.status === 'paid' && o.productId === 'intelligence_pack' && o.amount === 0 && o.opportunitySlug === opportunitySlug,
+      )
+      upgradeBase = creditOrder ? BUNDLE_EFFECTIVE_PRICE_PER_REPORT : reportPrice('notice')
+    }
+    upgradeAmount = upgradeDifference(upgradeBase)
+  }
+
+  const item = (isUpgrade
+    ? { id: 'intelligence_upgrade', name: 'Upgrade to full research dossier', description: 'Pay the difference to unlock the full dossier.', price: upgradeAmount, currency: 'NGN', interval: 'one_off' as const, features: [], limits: { savedOpportunities: null, intelligenceReports: 0, bidWorkspaces: 0 }, active: true, requiresScopeAgreement: false, selfServe: true }
+    : plan(planId)) as any
   if (!item) redirect('/pricing?error=' + encodeURIComponent('Unknown product.'))
   if (item.price === 0) redirect('/register')
   // Membership and bid support are agreed in writing before money moves. A
@@ -29,9 +57,23 @@ export async function startCheckout(formData: FormData) {
   if (item.id === 'intelligence_pack' && !opportunitySlug) {
     redirect('/pricing?error=' + encodeURIComponent('Choose the notice the report is for.'))
   }
+  if (isUpgrade) {
+    const opportunity = await getOpportunity(opportunitySlug)
+    if (!reportOnSale(opportunity) || assessResearch(opportunity!).tier !== 'full') {
+      redirect('/checkout?plan=intelligence_upgrade&opportunity=' + encodeURIComponent(opportunitySlug) + '&error=' + encodeURIComponent('That notice is not available as a full dossier.'))
+    }
+  }
+
+  if (isUpgrade) {
+    const alreadyUpgraded = (await orders(session.organisationId)).find(
+      (o) => o.status === 'paid' && o.productId === 'intelligence_upgrade' && o.opportunitySlug === opportunitySlug,
+    )
+    if (alreadyUpgraded) redirect('/dashboard/reports/' + encodeURIComponent(opportunitySlug))
+  }
 
   // Charge only for a notice that is genuinely on sale: researched, signed and
   // still open. A hand-made checkout link must not buy a report we cannot deliver.
+  let reportAmount: number | null = null
   if (item.id === 'intelligence_pack') {
     const opportunity = await getOpportunity(opportunitySlug)
     if (!reportOnSale(opportunity)) {
@@ -44,6 +86,9 @@ export async function startCheckout(formData: FormData) {
       (o) => o.status === 'paid' && o.opportunitySlug === opportunitySlug,
     )
     if (alreadyPaid) redirect('/dashboard/reports/' + encodeURIComponent(opportunitySlug))
+    // The amount is derived on the server from the research tier of the chosen
+    // notice. A value sent by the browser is never trusted.
+    reportAmount = reportPrice(assessResearch(opportunity!).tier)
   }
 
   if (!paystackConfigured()) {
@@ -65,7 +110,7 @@ export async function startCheckout(formData: FormData) {
     id: crypto.randomUUID(),
     reference,
     productId: item.id,
-    amount: priceOf(item.id),
+    amount: reportAmount ?? item.price,
     currency: item.currency,
     status: 'pending',
     provider: 'paystack',

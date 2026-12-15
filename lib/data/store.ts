@@ -3,6 +3,7 @@ import path from 'node:path'
 import { DEMO_OPPORTUNITIES, DEMO_ORGANISATION, DEMO_ORDERS, DEMO_SEARCHES, DEMO_WATCHLISTS } from './demo.ts'
 import type { OpportunityStatus, Order, Opportunity, Organisation, SavedSearch, VerificationStatus, Watchlist } from '../domain/types.ts'
 import { resolveDeadline } from '../domain/deadline.ts'
+import { assessResearch, reportOnSale } from '../domain/research.ts'
 import type { VerificationRecord } from '../domain/verification.ts'
 import { fetchRemoteOpportunities, remoteConfigured, clearRemoteCache } from './supabase-opportunities.ts'
 import * as remote from './supabase-userdata.ts'
@@ -241,6 +242,10 @@ export async function markOrderPaid(reference: string, providerReference: string
   order.status = 'paid'
   order.paidAt = new Date().toISOString()
   order.providerReference = providerReference
+  // Bundle: grant five credits (recorded as activity; remote ledger handles persistence).
+  if (order.productId === 'report_bundle') {
+    store.activity.unshift({ id: crypto.randomUUID(), at: new Date().toISOString(), what: `Five report credits granted for order ${order.reference}.` })
+  }
   store.activity.unshift({ id: crypto.randomUUID(), at: new Date().toISOString(), what: `Order ${order.reference} paid after provider verification.` })
   writeFile(store)
   return { ok: true, order }
@@ -252,6 +257,58 @@ export async function orders(orgId?: string): Promise<Order[]> {
     if (r.length) return r
   }
   return loadFile().orders
+}
+
+/** Number of unused report credits from paid five-report bundles. */
+export async function availableBundleCredits(orgId?: string): Promise<number> {
+  const id = orgId ?? 'org-demo'
+  if (id !== 'org-demo' && remote.userDataConfigured()) {
+    const bal = await remote.creditBalanceRemote(id)
+    if (bal !== null) return Math.max(0, bal)
+  }
+  const list = await orders(orgId)
+  const granted = list.filter((o) => o.status === 'paid' && o.productId === 'report_bundle').length * 5
+  const used = list.filter((o) => o.status === 'paid' && o.productId === 'intelligence_pack' && o.amount === 0).length
+  return Math.max(0, granted - used)
+}
+
+/** Redeem one report credit against an eligible notice. */
+export async function redeemBundleCredit(orgId: string | undefined, slug: string): Promise<{ ok: boolean; reason?: string }> {
+  const id = orgId ?? 'org-demo'
+  const opportunity = await getOpportunity(slug)
+  if (!reportOnSale(opportunity)) {
+    return { ok: false, reason: 'That notice is not on sale, so a credit cannot be used for it.' }
+  }
+  if (assessResearch(opportunity!).tier !== 'notice') {
+    return { ok: false, reason: 'This credit covers a notice-tier report only. Full dossiers need the upgrade difference.' }
+  }
+  const list = await orders(id)
+  if (list.some((o) => o.status === 'paid' && o.opportunitySlug === slug)) {
+    return { ok: false, reason: 'That report is already unlocked.' }
+  }
+  const credits = await availableBundleCredits(id)
+  if (credits <= 0) {
+    return { ok: false, reason: 'No report credits are left on this account.' }
+  }
+  if (id !== 'org-demo' && remote.userDataConfigured()) {
+    const r = await remote.redeemBundleCreditRemote(id, slug)
+    if (!r.ok) return r
+  }
+  const order: Order = {
+    id: crypto.randomUUID(),
+    reference: `PH-${Date.now()}-${Math.random().toString(36).slice(2, 8).toUpperCase()}`,
+    productId: 'intelligence_pack',
+    amount: 0,
+    currency: 'NGN',
+    status: 'paid',
+    provider: 'paystack',
+    providerReference: 'bundle-credit',
+    opportunitySlug: slug,
+    createdAt: new Date().toISOString(),
+    paidAt: new Date().toISOString(),
+  }
+  await addOrder(order, id)
+  return { ok: true }
 }
 
 export async function verificationFor(opportunityId: string, orgId?: string): Promise<VerificationRecord | null> {

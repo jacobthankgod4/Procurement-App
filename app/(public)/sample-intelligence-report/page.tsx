@@ -7,7 +7,7 @@ import { money } from '@/lib/utils'
 export const metadata = {
   title: 'Sample Procurement Intelligence Report',
   description:
-    'See the structure, depth and limits of the ₦10,000 Procurement Intelligence Report before you buy one. The sample uses clearly labelled demo data.',
+    'See the structure, depth and limits of the Procurement Intelligence Report before you buy one. The sample uses clearly labelled demo data. Notice-level reports from ₦4,900; full dossiers ₦9,900.'
 }
 
 const REPORT = CATALOGUE.find((p) => p.id === 'intelligence_pack')!
@@ -84,7 +84,7 @@ export default function SampleReportPage() {
     <div className="container-page py-10">
       <PageHeader
         eyebrow="Sample report"
-        title="See exactly what ₦10,000 buys"
+        title="See exactly what the report contains"
         description="This is the full structure of the Procurement Intelligence Report. Every value is demo data, marked as demo, so you can judge the deliverable before you pay."
         actions={
           <>

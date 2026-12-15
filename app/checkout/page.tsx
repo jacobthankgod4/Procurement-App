@@ -3,7 +3,8 @@ import { redirect } from 'next/navigation'
 import { SiteHeader } from '@/components/site-header'
 import { Callout, Card, PageHeader } from '@/components/ui'
 import { getSession } from '@/lib/auth/session'
-import { feeDisclosure, plan } from '@/lib/domain/pricing'
+import { feeDisclosure, plan, reportPrice, upgradeDifference, BUNDLE_EFFECTIVE_PRICE_PER_REPORT } from '@/lib/domain/pricing'
+import { assessResearch } from '@/lib/domain/research'
 import { paystackConfigured } from '@/lib/payments/providers'
 import { getOpportunity, orders } from '@/lib/data/store'
 import { reportOnSale } from '@/lib/domain/research'
@@ -23,7 +24,18 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
     if (params.opportunity) target.set('opportunity', params.opportunity)
     redirect(`/login?next=${encodeURIComponent(`/checkout?${target.toString()}`)}`)
   }
-  const item = plan(params.plan ?? '')
+  const isUpgrade = params.plan === 'intelligence_upgrade'
+  let upgradeAmount = upgradeDifference()
+  if (isUpgrade && session && params.opportunity) {
+    const existing = (await orders(session.organisationId)).find(
+      (o) => o.status === 'paid' && o.opportunitySlug === params.opportunity,
+    )
+    const base = existing?.productId === 'report_bundle' ? BUNDLE_EFFECTIVE_PRICE_PER_REPORT : reportPrice('notice')
+    upgradeAmount = upgradeDifference(base)
+  }
+  const item = (isUpgrade
+    ? { id: 'intelligence_upgrade', name: 'Upgrade to full research dossier', description: 'Pay the difference to unlock the full dossier.', price: upgradeAmount, currency: 'NGN', interval: 'one_off' as const, features: ['Full dossier unlock'], limits: { savedOpportunities: null, intelligenceReports: 0, bidWorkspaces: 0 }, active: true, requiresScopeAgreement: false, selfServe: true }
+    : plan(params.plan ?? '')) as any
   if (!item) {
     return (
       <div className="container-page max-w-2xl py-12">
@@ -45,6 +57,8 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
     if (paid) redirect(`/dashboard/reports/${encodeURIComponent(linked.slug)}`)
   }
   const reportBlocked = item.id === 'intelligence_pack' && !reportOnSale(linked)
+  const reportAmount =
+    item.id === 'intelligence_pack' && linked ? reportPrice(assessResearch(linked).tier) : item.price
   const byQuotation = !item.selfServe
 
   const configured = paystackConfigured()
@@ -100,7 +114,7 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
           )}
           <p className="mt-1 text-[13px] leading-relaxed text-ink-500">{item.description}</p>
           <ul className="mt-3 space-y-1.5">
-            {item.features.map((f) => (
+            {item.features.map((f: string) => (
               <li key={f} className="text-[13px] text-ink-700">
                 · {f}
               </li>
@@ -110,7 +124,7 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
           <div className="mt-4 flex items-center justify-between border-t border-line pt-3">
             <div>
               <p className="text-[12px] text-ink-400">Total due</p>
-              <p className="num text-[24px] font-semibold">{money(item.price, item.currency)}</p>
+              <p className="num text-[24px] font-semibold">{money(reportAmount, item.currency)}</p>
               <p className="text-[13px] text-ink-400">{item.interval === 'month' ? 'per month' : 'one off'}</p>
             </div>
             <form action={startCheckout}>

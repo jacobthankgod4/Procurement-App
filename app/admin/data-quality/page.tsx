@@ -68,7 +68,7 @@ export default async function AdminDataQualityPage() {
         <div className="mt-4">
           <Callout tone="warn" title="The full-price report is not on sale for most records">
             {stats.total - stats.researchComplete} of {stats.total} published records do not pass the research check. The
-            detail page does not offer the ₦10,000 report for those records. The sample report explains what a completed
+            detail page does not offer the ₦4,900 report for those records. The sample report explains what a completed
             report contains.
           </Callout>
         </div>
