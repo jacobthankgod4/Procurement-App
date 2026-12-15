@@ -15,10 +15,10 @@
   }
   html {
     -webkit-text-size-adjust: 100%;
-    font-size: 125%;
   }
   body {
     @apply bg-white text-ink-500 antialiased;
+    font-size: 1.25rem;
     font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
   }
   h1,
