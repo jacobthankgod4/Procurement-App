@@ -23,17 +23,17 @@ export default function ResetPasswordPage() {
   const [password, setPassword] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [hasSession, setHasSession] = useState(false)
+  const [client] = useState(() => browserClient())
 
   useEffect(() => {
-    const supabase = browserClient()
     // Supabase parses the hash fragment and establishes a session automatically.
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data: sub } = client.auth.onAuthStateChange((_event, session) => {
       if (session) {
         setHasSession(true)
         setReady(true)
       }
     })
-    supabase.auth.getSession().then(({ data }) => {
+    client.auth.getSession().then(({ data }) => {
       if (data.session) {
         setHasSession(true)
       }
@@ -42,15 +42,14 @@ export default function ResetPasswordPage() {
     return () => {
       sub.subscription.unsubscribe()
     }
-  }, [])
+  }, [client])
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault()
     setError(null)
     setSubmitting(true)
     try {
-      const supabase = browserClient()
-      const { error: updateError } = await supabase.auth.updateUser({ password })
+      const { error: updateError } = await client.auth.updateUser({ password })
       if (updateError) {
         setError(updateError.message)
         return
