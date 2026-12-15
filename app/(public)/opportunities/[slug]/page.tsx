@@ -13,6 +13,7 @@ import { money, titleCase } from '@/lib/utils'
 import { availableBundleCredits } from '@/lib/data/store'
 import { redeemCreditAction } from '@/app/dashboard/actions'
 import { reportPrice } from '@/lib/domain/pricing'
+import { displayDescription } from '@/lib/domain/opportunity-text'
 
 export const dynamic = 'force-dynamic'
 
@@ -36,7 +37,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const opportunity = await getOpportunity(slug)
   if (!opportunity) return { title: 'Opportunity not found' }
   const title = `${opportunity.title} — procurement notice`
-  const description = (opportunity.summary || '').slice(0, 155)
+  const description = (displayDescription(opportunity) || '').slice(0, 155)
   return {
     title,
     description,
@@ -51,6 +52,7 @@ export default async function OpportunityPage({ params }: { params: Promise<{ sl
   if (!opportunity) notFound()
 
   const resolved = resolveDeadline(opportunity.deadline)
+  const description = displayDescription(opportunity)
   // A match score uses the signed-in supplier's profile. An unsigned visitor
   // has no profile, so we do not score against the seeded demo data.
   const research = assessResearch(opportunity)
@@ -70,7 +72,7 @@ export default async function OpportunityPage({ params }: { params: Promise<{ sl
     '@context': 'https://schema.org',
     '@type': 'CreativeWork',
     name: opportunity.title,
-    description: opportunity.summary,
+    description: description ?? opportunity.title,
     url: `${process.env.NEXT_PUBLIC_APP_URL || ''}/opportunities/${opportunity.slug}`,
     datePublished: opportunity.publishedAt,
     about: opportunity.category,
@@ -134,7 +136,14 @@ export default async function OpportunityPage({ params }: { params: Promise<{ sl
               {opportunity.deadline?.source === 'buyer country' && <Badge tone="warn">Zone assumed</Badge>}
               {opportunity.isDemo && <Badge tone="warn">Demo data</Badge>}
             </div>
-            <p className="mt-3 text-[14px] leading-relaxed text-ink-700">{opportunity.summary}</p>
+            {description ? (
+              <p className="mt-3 text-[14px] leading-relaxed text-ink-700">{description}</p>
+            ) : (
+              <p className="mt-3 text-[13.5px] leading-relaxed text-ink-500">
+                The buyer did not publish a separate description. Read the original notice below or open the source link
+                for the full details.
+              </p>
+            )}
             {research.stage !== 'complete' && (
               <div className="mt-4">
                 <Callout tone="warn" title="This record is a listing">
@@ -170,6 +179,17 @@ export default async function OpportunityPage({ params }: { params: Promise<{ sl
               </div>
             </div>
           </Card>
+
+          {(opportunity.noticeText || opportunity.noticeExcerpt) && (
+            <Card className="p-5">
+              <details open>
+                <summary className="cursor-pointer text-[15px] font-semibold">Notice text</summary>
+                <div className="mt-3 max-h-[480px] overflow-y-auto whitespace-pre-wrap text-[13px] leading-relaxed text-ink-700">
+                  {opportunity.noticeText || opportunity.noticeExcerpt}
+                </div>
+              </details>
+            </Card>
+          )}
 
           <Card className="p-5">
             <details open>
@@ -288,16 +308,6 @@ export default async function OpportunityPage({ params }: { params: Promise<{ sl
             </details>
           </Card>
 
-          {(opportunity.noticeText || opportunity.noticeExcerpt) && (
-            <Card className="p-5">
-              <details open>
-                <summary className="cursor-pointer text-[15px] font-semibold">Notice text</summary>
-                <div className="mt-3 max-h-[480px] overflow-y-auto whitespace-pre-wrap text-[13px] leading-relaxed text-ink-700">
-                  {opportunity.noticeText || opportunity.noticeExcerpt}
-                </div>
-              </details>
-            </Card>
-          )}
         </div>
 
         <aside className="space-y-4">
