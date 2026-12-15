@@ -20,6 +20,11 @@ function client() {
   })
 }
 
+function siteUrl(path: string) {
+  const base = process.env.NEXT_PUBLIC_APP_URL?.trim() || 'https://procurementapp-nine.vercel.app'
+  return base.replace(/\/$/, '') + path
+}
+
 export async function signIn(email: string, password: string): Promise<{ ok: boolean; userId?: string; reason?: string }> {
   if (!supabaseConfigured()) return { ok: false, reason: 'Supabase is not configured.' }
   const { data, error } = await client().auth.signInWithPassword({ email, password })
@@ -32,7 +37,10 @@ export async function signUp(email: string, password: string, name: string): Pro
   const { data, error } = await client().auth.signUp({
     email,
     password,
-    options: { data: { full_name: name } },
+    options: {
+      data: { full_name: name },
+      emailRedirectTo: siteUrl('/login'),
+    },
   })
   if (error) return { ok: false, reason: error.message }
   return { ok: true, userId: data.user?.id, needsConfirmation: !data.session }
