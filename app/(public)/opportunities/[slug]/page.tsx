@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { CalendarClock, ExternalLink, FileText, MapPin } from 'lucide-react'
+import { CalendarClock, ExternalLink, FileText, Lock, MapPin } from 'lucide-react'
 import { Badge, Callout, Card, DemoNotice, KeyValue, LinkButton, PageHeader } from '@/components/ui'
 import { DeadlineCell, StatusBadge } from '@/components/opportunity-bits'
 import { availableBundleCredits, getOpportunity, listOpportunities, loadForOrg } from '@/lib/data/store'
@@ -121,6 +121,11 @@ export default async function OpportunityPage({ params }: { params: Promise<{ sl
   // a buyer requirement and must not be counted or listed as one.
   const gapNote = opportunity.requirements.find((r) => isGapStatement(r.text))?.text ?? null
   const session = await getSession()
+  // Source documents need an account. After sign-in the visitor returns to
+  // the source section of this same opportunity.
+  const here = `/opportunities/${opportunity.slug}`
+  const loginHref = `/login?next=${encodeURIComponent(here + '#source')}`
+  const registerHref = `/register?next=${encodeURIComponent(here + '#source')}`
   const credits = session ? await availableBundleCredits(session.organisationId) : 0
   const org = session ? (await loadForOrg(session.organisationId)).organisation : null
   // Never score against seeded demo data: only a profile the supplier saved
@@ -214,11 +219,22 @@ export default async function OpportunityPage({ params }: { params: Promise<{ sl
                 </p>
                 {opportunity.source?.url && (
                   <p className="text-[13px] text-ink-500">
-                    Open the{' '}
-                    <a href={opportunity.source.url} target="_blank" rel="noreferrer noopener" className="link inline-flex items-center gap-1">
-                      original notice <ExternalLink className="h-3 w-3" aria-hidden />
-                    </a>{' '}
-                    for the full details.
+                    {session ? (
+                      <>
+                        Open the{' '}
+                        <a href={opportunity.source.url} target="_blank" rel="noreferrer noopener" className="link inline-flex items-center gap-1">
+                          original notice <ExternalLink className="h-3 w-3" aria-hidden />
+                        </a>{' '}
+                        for the full details.
+                      </>
+                    ) : (
+                      <>
+                        <Link href={loginHref} className="link">
+                          Log in
+                        </Link>{' '}
+                        to view the original notice and source documents.
+                      </>
+                    )}
                   </p>
                 )}
               </div>
@@ -305,11 +321,16 @@ export default async function OpportunityPage({ params }: { params: Promise<{ sl
             <LinkButton href="/bid-support" variant="primary" className="btn-sm">
               Request bid support
             </LinkButton>
-            {opportunity.source?.url && (
-              <a href={opportunity.source.url} target="_blank" rel="noreferrer noopener" className="btn-secondary btn-sm">
-                Open original notice
-              </a>
-            )}
+            {opportunity.source?.url &&
+              (session ? (
+                <a href={opportunity.source.url} target="_blank" rel="noreferrer noopener" className="btn-secondary btn-sm">
+                  Open original notice
+                </a>
+              ) : (
+                <LinkButton href={loginHref} variant="secondary" className="btn-sm">
+                  Sign in to view the original notice
+                </LinkButton>
+              ))}
             <LinkButton href="/sample-intelligence-report" variant="ghost" className="btn-sm">
               See a sample report
             </LinkButton>
@@ -404,7 +425,8 @@ export default async function OpportunityPage({ params }: { params: Promise<{ sl
               Original notice and source documents
             </h2>
             <p className="mt-1 text-[12.5px] leading-relaxed text-ink-500">
-              The buyer&apos;s own publication is always free to open. Nothing here replaces it.
+              Sign in to open the source documents from this record. The buyer&apos;s own publication is the final
+              authority.
             </p>
             <div className="mt-3">
               <KeyValue
@@ -414,9 +436,15 @@ export default async function OpportunityPage({ params }: { params: Promise<{ sl
                   [
                     'Primary source',
                     opportunity.source?.url ? (
-                      <a href={opportunity.source.url} target="_blank" rel="noreferrer noopener" className="link inline-flex items-center gap-1 break-all">
-                        {opportunity.source.name} <ExternalLink className="h-3 w-3 shrink-0" aria-hidden />
-                      </a>
+                      session ? (
+                        <a href={opportunity.source.url} target="_blank" rel="noreferrer noopener" className="link inline-flex items-center gap-1 break-all">
+                          {opportunity.source.name} <ExternalLink className="h-3 w-3 shrink-0" aria-hidden />
+                        </a>
+                      ) : (
+                        <Link href={loginHref} className="link inline-flex items-center gap-1 break-all">
+                          {opportunity.source.name} <Lock className="h-3 w-3 shrink-0" aria-hidden />
+                        </Link>
+                      )
                     ) : (
                       'Not recorded'
                     ),
@@ -435,19 +463,37 @@ export default async function OpportunityPage({ params }: { params: Promise<{ sl
                   {opportunity.documents.map((document) => (
                     <li key={document.name} className="flex items-start gap-2 text-[13px]">
                       <FileText className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ink-400" aria-hidden />
-                      {document.url ? (
+                      {session && document.url ? (
                         <a href={document.url} target="_blank" rel="noreferrer noopener" className="link break-words">
                           {document.name}
                         </a>
-                      ) : (
+                      ) : session ? (
                         <span className="text-ink-500">{document.name}</span>
+                      ) : (
+                        <Link href={loginHref} className="link inline-flex items-center gap-1 break-words">
+                          {document.name} <Lock className="h-3 w-3 shrink-0" aria-hidden />
+                        </Link>
                       )}
                       <span className="text-[12px] text-ink-400">
-                        {document.kind === 'tender_document' ? '· supplier portal may be required' : '· public page'}
+                        {!session
+                          ? '· sign in to view'
+                          : document.kind === 'tender_document'
+                            ? '· buyer portal (login may be required)'
+                            : "· opens the buyer's page"}
                       </span>
                     </li>
                   ))}
                 </ul>
+                {!session && (
+                  <div className="mt-3 flex flex-wrap items-center gap-2">
+                    <LinkButton href={loginHref} variant="primary" className="btn-sm">
+                      Log in to view documents
+                    </LinkButton>
+                    <LinkButton href={registerHref} variant="secondary" className="btn-sm">
+                      Create a free account
+                    </LinkButton>
+                  </div>
+                )}
               </div>
             )}
 
@@ -463,17 +509,35 @@ export default async function OpportunityPage({ params }: { params: Promise<{ sl
               </div>
             )}
 
-            {(opportunity.noticeText || opportunity.noticeExcerpt) && (
-              <details className="mt-4 rounded-lg border border-line">
-                <summary className="cursor-pointer px-3 py-2.5 text-[13px] font-semibold">
-                  Read the captured notice text
-                </summary>
-                <div className="max-h-[420px] overflow-y-auto whitespace-pre-wrap break-words border-t border-line px-3 py-3 text-[12.5px] leading-relaxed text-ink-600">
-                  {opportunity.noticeText || opportunity.noticeExcerpt}
+            {(opportunity.noticeText || opportunity.noticeExcerpt) &&
+              (session ? (
+                <details className="mt-4 rounded-lg border border-line">
+                  <summary className="cursor-pointer px-3 py-2.5 text-[13px] font-semibold">
+                    Read the captured notice text
+                  </summary>
+                  <div className="max-h-[420px] overflow-y-auto whitespace-pre-wrap break-words border-t border-line px-3 py-3 text-[12.5px] leading-relaxed text-ink-600">
+                    {opportunity.noticeText || opportunity.noticeExcerpt}
+                  </div>
+                </details>
+              ) : (
+                <div className="mt-4 rounded-lg border border-line bg-canvas px-3 py-3">
+                  <p className="flex items-center gap-1.5 text-[13px] font-semibold">
+                    <Lock className="h-3.5 w-3.5 text-ink-400" aria-hidden /> Captured notice text
+                  </p>
+                  <p className="mt-1 text-[12.5px] leading-relaxed text-ink-500">
+                    Sign in to read the notice text captured from the buyer&apos;s page.
+                  </p>
+                  <div className="mt-3 flex flex-wrap items-center gap-2">
+                    <LinkButton href={loginHref} variant="primary" className="btn-sm">
+                      Log in to read it
+                    </LinkButton>
+                    <LinkButton href={registerHref} variant="secondary" className="btn-sm">
+                      Create a free account
+                    </LinkButton>
+                  </div>
                 </div>
-              </details>
-            )}
-            {opportunity.noticeExcerpt && !opportunity.noticeText && (
+              ))}
+            {session && opportunity.noticeExcerpt && !opportunity.noticeText && (
               <blockquote className="mt-3 border-l-2 border-line pl-3 text-[12.5px] italic leading-relaxed text-ink-500">
                 {opportunity.noticeExcerpt}
               </blockquote>
