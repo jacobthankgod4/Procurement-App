@@ -26,15 +26,6 @@ export async function SiteHeader() {
           <Image src="/procurenow-logo.png" alt="ProcureNow" width={2158} height={436} className="h-9 w-[179px] max-w-none" priority />
         </Link>
 
-        <form action="/opportunities" method="get" className="hidden items-center xl:flex">
-          <input
-            name="q"
-            placeholder="Search opportunities…"
-            className="w-44 rounded-lg border border-line bg-canvas px-3 py-1.5 text-[16.5px] text-ink placeholder:text-ink-400 focus:w-64 focus:outline-none focus:ring-1 focus:ring-secondary"
-            aria-label="Search opportunities"
-          />
-        </form>
-
         <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
           {LINKS.map(([href, label]) => (
             <Link
