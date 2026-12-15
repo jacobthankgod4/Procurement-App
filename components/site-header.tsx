@@ -21,9 +21,9 @@ export async function SiteHeader() {
     : 0
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur">
-      <div className="container-page flex h-16 items-center justify-between gap-4">
+      <div className="container-page flex h-20 items-center justify-between gap-4">
         <Link href="/" className="flex items-center" aria-label="ProcureNow home">
-          <Image src="/procurenow-logo.png" alt="ProcureNow" width={2158} height={436} className="h-9 w-auto" priority />
+          <Image src="/procurenow-logo.png" alt="ProcureNow" width={2158} height={436} className="h-9 w-[179px] max-w-none" priority />
         </Link>
 
         <form action="/opportunities" method="get" className="hidden items-center xl:flex">
@@ -53,7 +53,7 @@ export async function SiteHeader() {
               <Link href="/dashboard/notifications" className="relative rounded-lg p-2 text-ink-500 hover:bg-canvas hover:text-ink" aria-label="Notifications">
                 <Bell className="h-4 w-4" aria-hidden />
                 {unread > 0 && (
-                  <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-bad px-1 text-[12.5px] font-semibold text-white">
+                  <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-bad px-1 text-[12.5px] font-semibold text-white">
                     {unread > 9 ? '9+' : unread}
                   </span>
                 )}
